@@ -74,7 +74,8 @@
 
   #img-smooth { opacity: 1; z-index: 1; }
   #img-happy  { opacity: 0; z-index: 2; }
-  #img-ruffle { opacity: 0; z-index: 3; }
+  #img-nuzzle { opacity: 0; z-index: 3; }
+  #img-ruffle { opacity: 0; z-index: 4; }
 
   /* Effects overlay canvas (shimmer, hearts, feathers, realistic poop, guide arrow) */
   #fx-canvas {
@@ -336,6 +337,7 @@
     <div class="photo-wrap" id="photo-wrap">
       <img id="img-smooth" class="pigeon-img" src="pigeon-smooth.jpg" alt="실사 서울 비둘기" draggable="false" />
       <img id="img-happy" class="pigeon-img" src="pigeon-happy.jpg" alt="행복한 실사 비둘기" draggable="false" />
+      <img id="img-nuzzle" class="pigeon-img" src="pigeon-nuzzle.jpg" alt="눈 감고 비비는 실사 비둘기" draggable="false" />
       <img id="img-ruffle" class="pigeon-img" src="pigeon-ruffled.jpg" alt="깃털 솟은 실사 비둘기" draggable="false" />
     </div>
     <canvas id="fx-canvas"></canvas>
@@ -394,6 +396,12 @@
     } catch (_) {}
   }
   const sfxCoo = () => { playTone(315, 0.09, 'sine', 0.042); setTimeout(() => playTone(420, 0.12, 'sine', 0.036), 65); };
+  const sfxPurr = () => {
+    playTone(150, 0.11, 'sine', 0.045);
+    setTimeout(() => playTone(165, 0.10, 'sine', 0.042), 75);
+    setTimeout(() => playTone(180, 0.14, 'sine', 0.038), 150);
+    try { if (navigator.vibrate) navigator.vibrate([16, 20, 18]); } catch (_) {}
+  };
   const sfxRuffle = () => { playTone(195, 0.11, 'sawtooth', 0.04); setTimeout(() => playTone(155, 0.13, 'triangle', 0.04), 50); };
   const sfxPlop = () => { playTone(175, 0.12, 'triangle', 0.06); setTimeout(() => playTone(115, 0.14, 'sine', 0.045), 70); };
   const sfxClean = () => { playTone(580, 0.08, 'sine', 0.05); setTimeout(() => playTone(830, 0.14, 'sine', 0.05), 70); };
@@ -417,6 +425,7 @@
   const photoWrap = document.getElementById('photo-wrap');
   const imgSmooth = document.getElementById('img-smooth');
   const imgHappy = document.getElementById('img-happy');
+  const imgNuzzle = document.getElementById('img-nuzzle');
   const imgRuffle = document.getElementById('img-ruffle');
   const canvas = document.getElementById('fx-canvas');
   const ctx = canvas.getContext('2d');
@@ -446,7 +455,9 @@
   // ===== Game State =====
   let happiness = 0;     // 0..100
   let happyBlend = 0;    // 0..1 blends pigeon-happy.jpg
+  let nuzzleBlend = 0;   // 0..1 blends pigeon-nuzzle.jpg (eyes shut & nuzzling!)
   let ruffleLevel = 0;   // 0..1 blends pigeon-ruffled.jpg
+  let nuzzleTimer = 0;   // seconds left in cozy nuzzle purr
   let shake = 0;
   let speechTimer = 0;
   let toastTimer = null;
@@ -486,6 +497,9 @@
     } else if (ruffleLevel > 0.35) {
       hintChipEl.textContent = '깃털이 솟았어요! 머리(왼) → 꼬리(오)로 다시 빗어 주세요!';
       statePillEl.textContent = '💢 깃털 상태: 삐쭉 솟음!';
+    } else if (nuzzleBlend > 0.45) {
+      hintChipEl.textContent = '눈 꼭 감고 구룩구룩 비비는 중이에요… 🥰';
+      statePillEl.textContent = '🥰 구룩구룩 · 비비는 중';
     } else if (happyBlend > 0.35) {
       hintChipEl.textContent = '너무 좋아하고 있어요! 계속 순결로 복복복~';
       statePillEl.textContent = '🥰 깃털 상태: 윤기 좌르르';
@@ -605,11 +619,20 @@
         combo += 1;
         if (combo > bestCombo) { bestCombo = combo; setVal(KEYS.bestCombo, bestCombo); }
         setVal(KEYS.pets, totalPets);
-        sfxCoo();
+        if (combo >= 3 || happiness >= 35) {
+          nuzzleTimer = 1.65;
+          sfxPurr();
+          spawnFloat(W * 0.30, H * 0.44, '구룩구룩~', '#ffe8f0');
+        } else {
+          sfxCoo();
+        }
         spawnParticle('heart', x, y - 16, (Math.random() - 0.5) * 26, -48 - Math.random() * 20, 18, '#ff7aa2', 0.9);
         if (wasRuffled) {
           spawnFloat(x, y - 28, '매끈하게 정리!', '#d8ffea');
           setSpeech('휴~ 살았구…', false, 1.0);
+        } else if (nuzzleTimer > 0.2) {
+          const purrLines = ['구룩… 너무 좋구…', '눈 꼭 감고 비빌래구 🥰', '꾸룩구룩~', '녹아내리는구…'];
+          setSpeech(purrLines[Math.floor(Math.random() * purrLines.length)], false, 1.35);
         } else {
           const lines = ['구구구…', '보들보들~', '눈 감기는구…', '좋구구~ 💕'];
           setSpeech(lines[Math.floor(Math.random() * lines.length)], false, 1.1);
@@ -624,6 +647,8 @@
       // ❌ Wrong direction Tail -> Head! Ruffle feathers straight UP!
       ruffleLevel = Math.min(1, ruffleLevel + 0.22);
       happyBlend = Math.max(0, happyBlend - 0.35);
+      nuzzleTimer = 0;
+      nuzzleBlend = Math.max(0, nuzzleBlend - 0.55);
       badAccum += Math.abs(dx);
       goodAccum = 0;
 
@@ -668,16 +693,30 @@
     lastT = now;
     const t = now / 1000;
 
-    // Gentle living breath + tiny shake when grumpy/pooping
+    // Gentle living breath + cozy nuzzle sway when purring + tiny shake when grumpy/pooping
     shake = Math.max(0, shake - dt * 2.2);
-    const sx = shake > 0 ? Math.sin(t * 48) * 6 * shake : 0;
-    const sy = shake > 0 ? Math.cos(t * 42) * 3 * shake : 0;
+    if (nuzzleTimer > 0) {
+      nuzzleTimer = Math.max(0, nuzzleTimer - dt);
+      nuzzleBlend = Math.min(1, nuzzleBlend + dt * 4.5);
+    } else {
+      nuzzleBlend = Math.max(0, nuzzleBlend - dt * 1.4);
+    }
+    const nuzRot = nuzzleBlend > 0.05 ? Math.sin(t * 7.5) * 1.15 * nuzzleBlend : 0;
+    const nuzY = nuzzleBlend > 0.05 ? Math.sin(t * 15) * 1.8 * nuzzleBlend : 0;
+    // Cute happy waddle (뒤뚱뒤뚱!) when happy / nuzzling and not ruffled
+    const waddleAmt = ruffleLevel < 0.25 ? Math.max(nuzzleBlend, happyBlend * 0.65) : 0;
+    const waddleX = waddleAmt > 0.15 ? Math.sin(t * 5.2) * 10 * waddleAmt : 0;
+    const waddleRot = waddleAmt > 0.15 ? Math.sin(t * 5.2) * 2.4 * waddleAmt : 0;
+    const waddleHop = waddleAmt > 0.15 ? -Math.abs(Math.sin(t * 5.2)) * 5.5 * waddleAmt : 0;
+    const sx = (shake > 0 ? Math.sin(t * 48) * 6 * shake : 0) + waddleX;
+    const sy = (shake > 0 ? Math.cos(t * 42) * 3 * shake : 0) + nuzY + waddleHop;
     const breathe = 1 + Math.sin(t * 2.1) * 0.008;
-    photoWrap.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) scale(${breathe.toFixed(4)})`;
+    photoWrap.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) rotate(${(nuzRot + waddleRot).toFixed(2)}deg) scale(${breathe.toFixed(4)})`;
 
     // Cross-fade photorealistic feather states!
     if (!pointerDown && happyBlend > 0) happyBlend = Math.max(0, happyBlend - dt * 0.22);
     imgHappy.style.opacity = happyBlend.toFixed(3);
+    imgNuzzle.style.opacity = nuzzleBlend.toFixed(3);
     imgRuffle.style.opacity = ruffleLevel.toFixed(3);
 
     if (speechTimer > 0) {
