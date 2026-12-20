@@ -5,17 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>비둘기 복복복</title>
 <style>
-  :root {
-    --sky-top: #cfe9f8;
-    --sky-bot: #f5efe0;
-    --grass: #7fb069;
-    --bench: #9c6644;
-    --bench-dark: #754a2e;
-    --ink: #2b2420;
-    --accent: #4c8c72;
-    --cream: #fffdf8;
-  }
-
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -28,9 +17,9 @@
     padding: 0;
     width: 100%;
     height: 100%;
-    background: #1f2b2e;
+    background: #141a15;
     font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
-    color: var(--ink);
+    color: #fffdf8;
     overflow: hidden;
   }
 
@@ -40,27 +29,70 @@
     max-width: 560px;
     height: 100dvh;
     margin: 0 auto;
-    display: flex;
-    flex-direction: column;
     overflow: hidden;
-    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 60%, #e6dcc8 100%);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    background: #1c241d;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55);
   }
 
-  #game-canvas {
+  /* Photorealistic stacked image stage */
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+  }
+  .stage:active { cursor: grabbing; }
+
+  .photo-wrap {
+    position: absolute;
+    inset: 0;
+    transform-origin: 48% 58%;
+    will-change: transform;
+  }
+
+  .pigeon-img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    display: block;
-    touch-action: none;
-    cursor: grab;
+    object-fit: cover;
+    object-position: 48% 50%;
+    pointer-events: none;
+    transition: opacity 0.14s ease-out;
   }
 
-  #game-canvas:active {
-    cursor: grabbing;
+  #img-smooth { opacity: 1; z-index: 1; }
+  #img-happy  { opacity: 0; z-index: 2; }
+  #img-ruffle { opacity: 0; z-index: 3; }
+
+  /* Effects overlay canvas (shimmer, hearts, feathers, realistic poop, guide arrow) */
+  #fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
   }
 
+  /* Gentle vignette so HUD is crisp & readable over daylight photo */
+  .top-scrim {
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 150px;
+    background: linear-gradient(180deg, rgba(16, 22, 17, 0.62) 0%, rgba(16, 22, 17, 0) 100%);
+    z-index: 6;
+    pointer-events: none;
+  }
+  .bot-scrim {
+    position: absolute;
+    bottom: 0; left: 0; right: 0; height: 145px;
+    background: linear-gradient(0deg, rgba(16, 20, 16, 0.72) 0%, rgba(16, 20, 16, 0) 100%);
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  /* Floating HUD */
   .top-hud {
     position: relative;
     z-index: 10;
@@ -71,10 +103,7 @@
     gap: 8px;
     pointer-events: none;
   }
-
-  .top-hud > * {
-    pointer-events: auto;
-  }
+  .top-hud > * { pointer-events: auto; }
 
   .hud-left {
     display: flex;
@@ -89,45 +118,46 @@
   }
 
   .pill {
-    background: rgba(255, 253, 248, 0.86);
-    border: 1.5px solid rgba(76, 108, 92, 0.28);
+    background: rgba(20, 26, 21, 0.62);
+    border: 1.5px solid rgba(255, 252, 240, 0.34);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border-radius: 999px;
     padding: 5px 11px;
     font-size: 13px;
     font-weight: 700;
-    color: #2f2a24;
+    color: #fffdf8;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
   }
 
   .happy-card {
-    background: rgba(255, 253, 248, 0.88);
-    border: 1.5px solid rgba(76, 108, 92, 0.28);
+    background: rgba(20, 26, 21, 0.62);
+    border: 1.5px solid rgba(255, 252, 240, 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border-radius: 14px;
     padding: 6px 10px;
     display: flex;
     align-items: center;
     gap: 8px;
     width: fit-content;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.07);
   }
 
   .happy-label {
     font-size: 12px;
     font-weight: 700;
-    color: #3a4f44;
+    color: #f3f7f2;
     white-space: nowrap;
   }
 
   .happy-bar {
     width: 96px;
-    height: 9px;
+    height: 8px;
     border-radius: 999px;
-    background: #e4e9e2;
+    background: rgba(255,255,255,0.22);
     overflow: hidden;
   }
 
@@ -135,19 +165,16 @@
     height: 100%;
     width: 0%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #67b99a, #f4a261);
-    transition: width 0.12s ease;
-  }
-
-  .hud-btns {
-    display: flex;
-    gap: 6px;
+    background: linear-gradient(90deg, #74c69d, #ffd166);
+    transition: width 0.14s ease;
   }
 
   .icon-btn {
-    background: rgba(255, 253, 248, 0.88);
-    border: 1.5px solid rgba(76, 108, 92, 0.3);
-    color: #2e3b34;
+    background: rgba(20, 26, 21, 0.65);
+    border: 1.5px solid rgba(255, 252, 240, 0.36);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fffdf8;
     border-radius: 999px;
     height: 34px;
     padding: 0 11px;
@@ -157,118 +184,119 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+  }
+  .icon-btn:active { transform: scale(0.93); }
+
+  /* Speech Bubble anchored above pigeon head */
+  .speech {
+    position: absolute;
+    left: 26%;
+    top: 23%;
+    z-index: 9;
+    background: rgba(255, 253, 248, 0.94);
+    color: #24211d;
+    border: 2px solid #52b788;
+    border-radius: 18px;
+    padding: 7px 14px;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 15px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.92);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    white-space: nowrap;
+  }
+  .speech.show {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  .speech.angry {
+    border-color: #e05a47;
+    color: #8a2417;
   }
 
-  .icon-btn:active {
-    transform: scale(0.93);
-  }
-
-  .spacer {
-    flex: 1;
+  /* Bottom Bar */
+  .bottom-area {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    padding: 0 14px calc(14px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
     pointer-events: none;
   }
+  .bottom-area > * { pointer-events: auto; }
 
   .hint-chip {
-    position: relative;
-    z-index: 9;
-    align-self: center;
-    margin-bottom: 8px;
-    background: rgba(43, 36, 32, 0.82);
+    background: rgba(18, 22, 18, 0.78);
+    border: 1px solid rgba(255, 250, 235, 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: #fffdf8;
     border-radius: 999px;
     padding: 6px 15px;
-    font-size: 13px;
+    font-size: 12.8px;
     font-weight: 600;
-    pointer-events: none;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.16);
     white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.3);
   }
 
-  .dock {
-    position: relative;
-    z-index: 10;
-    padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
-    background: rgba(255, 252, 245, 0.92);
-    border-top: 2px solid rgba(117, 74, 46, 0.16);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+  .action-row {
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
 
-  .skins {
-    display: flex;
-    gap: 6px;
+  .state-pill {
     flex: 1;
-    overflow-x: auto;
-    min-width: 0;
-  }
-
-  .skin-btn {
-    height: 44px;
-    padding: 0 12px;
-    border-radius: 13px;
-    border: 2px solid rgba(117, 74, 46, 0.2);
-    background: #f4eee1;
-    color: #3a3028;
-    font-family: "Jua", "Pretendard", sans-serif;
-    font-size: 13.5px;
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-    display: inline-flex;
+    height: 46px;
+    border-radius: 14px;
+    background: rgba(20, 26, 21, 0.68);
+    border: 1.5px solid rgba(255, 252, 240, 0.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
     align-items: center;
-    gap: 5px;
-    transition: transform 0.1s ease, border-color 0.15s ease;
-  }
-
-  .skin-btn:active {
-    transform: scale(0.95);
-  }
-
-  .skin-btn.active {
-    background: #e3f2ec;
-    border-color: #4c8c72;
-    color: #214e3d;
-  }
-
-  .skin-btn.locked {
-    opacity: 0.55;
+    justify-content: center;
+    gap: 6px;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 14.5px;
+    color: #eef5ee;
   }
 
   .tissue-btn {
-    height: 44px;
-    padding: 0 14px;
-    border-radius: 13px;
-    border: 2px solid #d49635;
-    background: linear-gradient(180deg, #fff5dc 0%, #ffe29e 100%);
-    color: #5c3a0f;
+    height: 46px;
+    padding: 0 18px;
+    border-radius: 14px;
+    border: 2px solid #f4c152;
+    background: linear-gradient(180deg, #fff6dc 0%, #ffd982 100%);
+    color: #4f310c;
     font-family: "Jua", "Pretendard", sans-serif;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-    box-shadow: 0 3px 0 #d49635;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     transition: transform 0.1s ease;
+    white-space: nowrap;
   }
-
-  .tissue-btn:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 #d49635;
-  }
-
+  .tissue-btn:active { transform: scale(0.95); }
   .tissue-btn.urgent {
-    animation: wobble 0.65s ease-in-out infinite;
-    background: linear-gradient(180deg, #ffe7a8 0%, #ffc864 100%);
+    animation: wobble 0.6s ease-in-out infinite;
+    background: linear-gradient(180deg, #ffe7a8 0%, #ffb947 100%);
   }
 
   @keyframes wobble {
     0%, 100% { transform: rotate(0deg) scale(1); }
-    25% { transform: rotate(-3deg) scale(1.04); }
-    75% { transform: rotate(3deg) scale(1.04); }
+    25% { transform: rotate(-3deg) scale(1.05); }
+    75% { transform: rotate(3deg) scale(1.05); }
   }
 
   .toast {
@@ -276,7 +304,8 @@
     top: calc(82px + env(safe-area-inset-top));
     left: 50%;
     transform: translateX(-50%) translateY(-10px);
-    background: rgba(38, 32, 28, 0.9);
+    background: rgba(18, 22, 18, 0.9);
+    border: 1.5px solid rgba(255, 240, 200, 0.45);
     color: #fffdf8;
     padding: 7px 14px;
     border-radius: 999px;
@@ -288,16 +317,21 @@
     z-index: 40;
     white-space: nowrap;
   }
-
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 <div class="app">
-  <canvas id="game-canvas"></canvas>
+  <div class="stage" id="stage">
+    <div class="photo-wrap" id="photo-wrap">
+      <img id="img-smooth" class="pigeon-img" src="pigeon-smooth.jpg" alt="실사 서울 비둘기" draggable="false" />
+      <img id="img-happy" class="pigeon-img" src="pigeon-happy.jpg" alt="행복한 실사 비둘기" draggable="false" />
+      <img id="img-ruffle" class="pigeon-img" src="pigeon-ruffled.jpg" alt="깃털 솟은 실사 비둘기" draggable="false" />
+    </div>
+    <canvas id="fx-canvas"></canvas>
+    <div class="top-scrim"></div>
+    <div class="bot-scrim"></div>
+  </div>
 
   <header class="top-hud">
     <div class="hud-left">
@@ -311,19 +345,18 @@
         <div class="happy-bar"><div class="happy-fill" id="happy-fill"></div></div>
       </div>
     </div>
-    <div class="hud-btns">
-      <button class="icon-btn" id="cert-btn">💌 인증서</button>
-    </div>
+    <button class="icon-btn" id="cert-btn">💌 인증서</button>
   </header>
 
-  <div class="spacer"></div>
+  <div class="speech" id="speech">구구구~</div>
 
-  <div class="hint-chip" id="hint-chip">머리(왼쪽) → 꼬리(오른쪽)로 부드럽게 쓰담아 주세요!</div>
-
-  <footer class="dock">
-    <div class="skins" id="skins-bar"></div>
-    <button class="tissue-btn" id="tissue-btn">🧻 물티슈</button>
-  </footer>
+  <div class="bottom-area">
+    <div class="hint-chip" id="hint-chip">머리(왼쪽) → 꼬리(오른쪽)로 부드럽게 쓰담아 주세요!</div>
+    <div class="action-row">
+      <div class="state-pill" id="state-pill">🕊️ 깃털 상태: 매끈함</div>
+      <button class="tissue-btn" id="tissue-btn">🧻 물티슈</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -350,46 +383,46 @@
       osc.stop(audioCtx.currentTime + dur);
     } catch (_) {}
   }
-  const sfxCoo = () => { playTone(320, 0.09, 'sine', 0.04); setTimeout(() => playTone(430, 0.11, 'sine', 0.035), 65); };
-  const sfxRuffle = () => { playTone(210, 0.11, 'sawtooth', 0.04); setTimeout(() => playTone(165, 0.12, 'triangle', 0.04), 50); };
-  const sfxPlop = () => { playTone(180, 0.12, 'triangle', 0.06); setTimeout(() => playTone(120, 0.14, 'sine', 0.04), 70); };
-  const sfxClean = () => { playTone(590, 0.08, 'sine', 0.05); setTimeout(() => playTone(820, 0.14, 'sine', 0.05), 70); };
+  const sfxCoo = () => { playTone(315, 0.09, 'sine', 0.042); setTimeout(() => playTone(420, 0.12, 'sine', 0.036), 65); };
+  const sfxRuffle = () => { playTone(195, 0.11, 'sawtooth', 0.04); setTimeout(() => playTone(155, 0.13, 'triangle', 0.04), 50); };
+  const sfxPlop = () => { playTone(175, 0.12, 'triangle', 0.06); setTimeout(() => playTone(115, 0.14, 'sine', 0.045), 70); };
+  const sfxClean = () => { playTone(580, 0.08, 'sine', 0.05); setTimeout(() => playTone(830, 0.14, 'sine', 0.05), 70); };
 
   // ===== Individual localStorage keys =====
   const KEYS = {
     pets: 'pigeon_pet_total',
     cleans: 'pigeon_pet_cleans',
     bestCombo: 'pigeon_pet_best_combo',
-    skin: 'pigeon_pet_skin',
   };
-  function getNum(k) {
-    try { return parseInt(localStorage.getItem(k) || '0', 10) || 0; } catch (_) { return 0; }
-  }
-  function setVal(k, v) {
-    try { localStorage.setItem(k, String(v)); } catch (_) {}
-  }
+  const getNum = (k) => { try { return parseInt(localStorage.getItem(k) || '0', 10) || 0; } catch (_) { return 0; } };
+  const setVal = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) {} };
 
   let totalPets = getNum(KEYS.pets);
   let totalCleans = getNum(KEYS.cleans);
   let bestCombo = getNum(KEYS.bestCombo);
   let combo = 0;
 
-  const SKINS = [
-    { id: 'seoul', name: '서울 둘기', unlock: 0, body: '#8f99a3', dark: '#5f6973', wing: '#6e7882', neck1: '#49a078', neck2: '#8a5ca8', beak: '#d98a5f' },
-    { id: 'white', name: '눈송이 둘기', unlock: 15, body: '#f7f5f0', dark: '#d6d2c9', wing: '#e5e1d8', neck1: '#f0b8c2', neck2: '#c9e0ea', beak: '#e69f73' },
-    { id: 'choco', name: '라떼 둘기', unlock: 35, body: '#b08b6e', dark: '#7c5c43', wing: '#916e54', neck1: '#d99852', neck2: '#6b9479', beak: '#d47c55' },
-  ];
-  let currentSkinId = (() => {
-    try { return localStorage.getItem(KEYS.skin) || 'seoul'; } catch (_) { return 'seoul'; }
-  })();
-  const getSkin = () => SKINS.find((s) => s.id === currentSkinId) || SKINS[0];
-
-  // ===== Canvas & Sizing =====
-  const canvas = document.getElementById('game-canvas');
+  // ===== DOM =====
+  const stage = document.getElementById('stage');
+  const photoWrap = document.getElementById('photo-wrap');
+  const imgSmooth = document.getElementById('img-smooth');
+  const imgHappy = document.getElementById('img-happy');
+  const imgRuffle = document.getElementById('img-ruffle');
+  const canvas = document.getElementById('fx-canvas');
   const ctx = canvas.getContext('2d');
+  const petValEl = document.getElementById('pet-val');
+  const cleanValEl = document.getElementById('clean-val');
+  const comboValEl = document.getElementById('combo-val');
+  const happyFillEl = document.getElementById('happy-fill');
+  const hintChipEl = document.getElementById('hint-chip');
+  const statePillEl = document.getElementById('state-pill');
+  const tissueBtn = document.getElementById('tissue-btn');
+  const speechEl = document.getElementById('speech');
+  const toastEl = document.getElementById('toast');
+
   let W = 390, H = 780, DPR = 1;
   function resize() {
-    const r = canvas.getBoundingClientRect();
+    const r = stage.getBoundingClientRect();
     W = Math.max(300, r.width);
     H = Math.max(500, r.height);
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -401,55 +434,33 @@
   resize();
 
   // ===== Game State =====
-  let happiness = 0; // 0..100 -> at 100, pigeon gets SO relaxed it drops a silly poop!
-  let mood = 'normal'; // 'normal' | 'happy' | 'grumpy' | 'pooping'
-  let moodTimer = 0;
-  let blush = 0;
-  let squish = 0;
-  let speechText = '';
+  let happiness = 0;     // 0..100
+  let happyBlend = 0;    // 0..1 blends pigeon-happy.jpg
+  let ruffleLevel = 0;   // 0..1 blends pigeon-ruffled.jpg
+  let shake = 0;
   let speechTimer = 0;
-  let blinkTimer = 2.0;
-  let blink = 0;
-
-  // Individual sleek feathers along head -> back -> tail (can ruffle UP if stroked backwards!)
-  // Each feather: ruff (0 sleek flat .. 1 popped straight up!)
-  const FEATHER_COUNT = 11;
-  const feathers = Array.from({ length: FEATHER_COUNT }, (_, i) => ({
-    idx: i,
-    ruff: 0,
-    shimmer: 0,
-  }));
-
-  // Poops waiting to be cleaned on the park bench!
-  const poops = []; // { id, x, y, scale, cleaned, sparkles }
-
-  // Particles & floating texts
+  let toastTimer = null;
+  let poops = []; // { rx, ry, scale } normalized on wooden bench right behind tail
   const particles = [];
   const floatTexts = [];
+  let handPos = null;
 
-  // Stroke tracking
   let pointerDown = false;
   let lastX = 0, lastY = 0;
-  let smoothAccum = 0;
-  let badAccum = 0;
-  let handPos = null; // { x, y, dir }
-
-  // ===== DOM =====
-  const petValEl = document.getElementById('pet-val');
-  const cleanValEl = document.getElementById('clean-val');
-  const comboValEl = document.getElementById('combo-val');
-  const happyFillEl = document.getElementById('happy-fill');
-  const hintChipEl = document.getElementById('hint-chip');
-  const skinsBarEl = document.getElementById('skins-bar');
-  const tissueBtn = document.getElementById('tissue-btn');
-  const toastEl = document.getElementById('toast');
-  let toastTimer = null;
+  let goodAccum = 0, badAccum = 0;
 
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
+  }
+
+  function setSpeech(text, angry = false, dur = 1.25) {
+    speechEl.textContent = text;
+    speechEl.classList.toggle('angry', angry);
+    speechEl.classList.add('show');
+    speechTimer = dur;
   }
 
   function updateHUD() {
@@ -459,112 +470,61 @@
     happyFillEl.style.width = `${Math.min(100, happiness)}%`;
     tissueBtn.classList.toggle('urgent', poops.length > 0);
 
-    const anyRuffled = feathers.some((f) => f.ruff > 0.35);
     if (poops.length > 0) {
-      hintChipEl.textContent = '응가를 톡 누르거나 물티슈 버튼으로 치워 주세요! 🧻';
-    } else if (anyRuffled) {
+      hintChipEl.textContent = '벤치 위 응가를 톡 누르거나 물티슈로 치워 주세요! 🧻';
+      statePillEl.textContent = '💩 벤치 청소 필요!';
+    } else if (ruffleLevel > 0.35) {
       hintChipEl.textContent = '깃털이 솟았어요! 머리(왼) → 꼬리(오)로 다시 빗어 주세요!';
+      statePillEl.textContent = '💢 깃털 상태: 삐쭉 솟음!';
+    } else if (happyBlend > 0.35) {
+      hintChipEl.textContent = '너무 좋아하고 있어요! 계속 순결로 복복복~';
+      statePillEl.textContent = '🥰 깃털 상태: 윤기 좌르르';
     } else {
       hintChipEl.textContent = '머리(왼쪽) → 꼬리(오른쪽)로 부드럽게 쓰담아 주세요!';
+      statePillEl.textContent = '🕊️ 깃털 상태: 매끈함';
     }
   }
 
-  function renderSkins() {
-    skinsBarEl.innerHTML = '';
-    SKINS.forEach((sk) => {
-      const unlocked = totalPets >= sk.unlock;
-      const btn = document.createElement('button');
-      btn.className = 'skin-btn' + (currentSkinId === sk.id ? ' active' : '') + (unlocked ? '' : ' locked');
-      btn.textContent = unlocked ? `🕊️ ${sk.name}` : `🔒 ${sk.unlock}회`;
-      btn.addEventListener('click', () => {
-        if (!unlocked) {
-          showToast(`복복 ${sk.unlock}번 하면 '${sk.name}'이 놀러 와요!`);
-          return;
-        }
-        currentSkinId = sk.id;
-        setVal(KEYS.skin, sk.id);
-        renderSkins();
-        showToast(`${sk.name}로 갈아탔어요! 구구~`);
-      });
-      skinsBarEl.appendChild(btn);
-    });
+  function spawnParticle(kind, x, y, vx, vy, r, color, maxLife = 0.9) {
+    particles.push({ kind, x, y, vx, vy, r, color, rot: Math.random() * Math.PI * 2, life: 0, maxLife });
   }
 
-  function getPigeonGeom() {
-    const cx = W * 0.48;
-    const cy = H * 0.56;
-    const sc = Math.min(W / 390, H / 720) * 1.08;
-    return { cx, cy, sc };
-  }
-
-  function spawnParticle(kind, x, y, vx, vy, color, r, maxLife = 0.8) {
-    particles.push({ kind, x, y, vx, vy, color, r, life: 0, maxLife });
-  }
-
-  function spawnFloat(x, y, text, color = '#2f5d47') {
+  function spawnFloat(x, y, text, color = '#fff9d6') {
     floatTexts.push({ x, y, text, color, life: 0, maxLife: 0.95 });
   }
 
-  function setSpeech(text, dur = 1.4) {
-    speechText = text;
-    speechTimer = dur;
-  }
-
-  // ===== Poop Spawn & Clean =====
+  // ===== Poop =====
   function dropPoop() {
-    const { cx, cy, sc } = getPigeonGeom();
-    const px = cx + (108 + Math.random() * 28) * sc;
-    const py = cy + (76 + Math.random() * 14) * sc;
-    poops.push({ x: px, y: py, scale: 0.1, wob: 0 });
-    mood = 'pooping';
-    moodTimer = 0.95;
-    squish = 1;
-    sfxPlop();
-    setSpeech('구우… 실례했구… 😳', 1.8);
-    spawnFloat(px, py - 24 * sc, '응가 투하!', '#7a5230');
-    showToast('💩 어머! 너무 편해서 응가를 쌌어요. 치워 주세요!');
-    updateHUD();
-  }
-
-  function cleanAllPoops() {
-    if (poops.length === 0) {
-      showToast('치울 응가가 없어요! 아주 깨끗해요 ✨');
-      return;
-    }
-    const count = poops.length;
-    poops.forEach((p) => {
-      for (let i = 0; i < 8; i++) {
-        const a = (Math.PI * 2 * i) / 8;
-        spawnParticle('spark', p.x, p.y, Math.cos(a) * 55, Math.sin(a) * 45 - 20, '#ffd966', 4, 0.55);
-      }
-      spawnFloat(p.x, p.y - 22, '싹싹 깨끗! ✨', '#2b7a5b');
+    poops.push({
+      rx: 0.78 + (Math.random() - 0.5) * 0.08,
+      ry: 0.75 + (Math.random() - 0.5) * 0.03,
+      scale: 0.08,
     });
-    poops.length = 0;
-    totalCleans += count;
-    setVal(KEYS.cleans, totalCleans);
-    sfxClean();
-    setSpeech('깨끗해졌구~ 고맙구! 💕', 1.4);
-    happiness = 0;
+    shake = 0.45;
+    sfxPlop();
+    setSpeech('구우… 실례했구 😳', false, 1.8);
+    spawnFloat(W * 0.78, H * 0.71, '응가 투하!', '#fff0c4');
+    showToast('💩 너무 편해서 응가를 쌌어요! 물티슈로 치워 주세요');
     updateHUD();
   }
 
-  function tryCleanPoopAt(x, y) {
+  function tryCleanAt(x, y) {
     for (let i = poops.length - 1; i >= 0; i--) {
       const p = poops[i];
-      const dx = x - p.x;
-      const dy = y - p.y;
-      if (dx * dx + dy * dy < 38 * 38) {
+      const px = p.rx * W;
+      const py = p.ry * H;
+      if ((x - px) ** 2 + (y - py) ** 2 < 46 * 46) {
         poops.splice(i, 1);
         totalCleans += 1;
         setVal(KEYS.cleans, totalCleans);
         sfxClean();
-        for (let k = 0; k < 8; k++) {
-          const a = (Math.PI * 2 * k) / 8;
-          spawnParticle('spark', p.x, p.y, Math.cos(a) * 52, Math.sin(a) * 42 - 18, '#ffd966', 4, 0.55);
+        for (let k = 0; k < 10; k++) {
+          const a = (Math.PI * 2 * k) / 10;
+          spawnParticle('spark', px, py, Math.cos(a) * 58, Math.sin(a) * 48 - 18, 4, '#ffe680', 0.6);
         }
-        spawnFloat(p.x, p.y - 20, '깨끗! ✨', '#2b7a5b');
-        setSpeech('싹싹 치워 줬구! 🕊️', 1.3);
-        if (poops.length === 0) happiness = Math.max(0, happiness - 100);
+        spawnFloat(px, py - 24, '싹싹 깨끗! ✨', '#d6ffea');
+        setSpeech('깨끗해졌구! 고맙구 💕', false, 1.3);
+        if (poops.length === 0) happiness = 0;
         updateHUD();
         return true;
       }
@@ -572,381 +532,205 @@
     return false;
   }
 
-  // ===== Stroke Handling (Head Left -> Tail Right!) =====
-  function onStrokePoint(x, y, isStart) {
+  function cleanAllPoops() {
+    if (poops.length === 0) {
+      showToast('치울 응가가 없어요! 아주 깨끗해요 ✨');
+      return;
+    }
+    poops.forEach((p) => {
+      const px = p.rx * W, py = p.ry * H;
+      for (let k = 0; k < 10; k++) {
+        const a = (Math.PI * 2 * k) / 10;
+        spawnParticle('spark', px, py, Math.cos(a) * 58, Math.sin(a) * 48 - 18, 4, '#ffe680', 0.6);
+      }
+      spawnFloat(px, py - 24, '싹싹 깨끗! ✨', '#d6ffea');
+    });
+    totalCleans += poops.length;
+    poops = [];
+    setVal(KEYS.cleans, totalCleans);
+    sfxClean();
+    setSpeech('깨끗해졌구! 고맙구 💕', false, 1.3);
+    happiness = 0;
+    updateHUD();
+  }
+
+  // ===== Stroke Input =====
+  function onPoint(x, y, isStart) {
     if (isStart) {
-      if (tryCleanPoopAt(x, y)) return;
+      if (tryCleanAt(x, y)) return;
       pointerDown = true;
-      lastX = x;
-      lastY = y;
-      smoothAccum = 0;
-      badAccum = 0;
+      lastX = x; lastY = y;
+      goodAccum = 0; badAccum = 0;
       handPos = { x, y, dir: 0 };
       return;
     }
     if (!pointerDown) return;
-
-    // Swipe over poop also cleans it!
-    tryCleanPoopAt(x, y);
+    tryCleanAt(x, y);
 
     const dx = x - lastX;
-    const dy = y - lastY;
-    lastX = x;
-    lastY = y;
-
-    const { cx, cy, sc } = getPigeonGeom();
-    // Check if finger is over pigeon's head/back/tail area
-    const relX = (x - cx) / sc;
-    const relY = (y - cy) / sc;
-    const inBody = relX > -125 && relX < 130 && relY > -95 && relY < 85;
+    lastX = x; lastY = y;
     handPos = { x, y, dir: dx >= 0 ? 1 : -1 };
-    if (!inBody) return;
 
-    // Map finger X (-105..+105) to feather index (0..FEATHER_COUNT-1)
-    const fi = Math.max(0, Math.min(FEATHER_COUNT - 1, Math.floor(((relX + 100) / 200) * FEATHER_COUNT)));
+    // Bird body zone covers head (left ~22%) through tail (right ~86%)
+    const rx = x / W, ry = y / H;
+    if (rx < 0.14 || rx > 0.90 || ry < 0.28 || ry > 0.78) return;
 
-    if (dx > 2.0) {
-      // ✅ CORRECT DIRECTION: Head (left) -> Tail (right)! Smooth & happy!
-      feathers[fi].ruff = Math.max(0, feathers[fi].ruff - 0.55);
-      feathers[fi].shimmer = 1;
-      smoothAccum += dx;
+    if (dx > 1.8) {
+      // ✅ Smooth Head -> Tail stroke!
+      ruffleLevel = Math.max(0, ruffleLevel - 0.12);
+      happyBlend = Math.min(1, happyBlend + 0.11);
+      goodAccum += dx;
       badAccum = 0;
-      blush = Math.min(1, blush + 0.08);
-      squish = Math.min(0.6, squish + 0.05);
 
-      if (smoothAccum > 28) {
-        smoothAccum = 0;
-        const hadRuffle = feathers.some((f) => f.ruff > 0.2);
-        // Smooth all nearby feathers down smoothly!
-        feathers.forEach((f, idx) => {
-          if (Math.abs(idx - fi) <= 2) f.ruff = Math.max(0, f.ruff - 0.65);
-        });
+      // Subtle silky feather sheen sparkle
+      if (Math.random() < 0.45) {
+        spawnParticle('spark', x, y, (Math.random() - 0.5) * 18, -16 - Math.random() * 14, 2.8, '#fff7cc', 0.45);
+      }
+
+      if (goodAccum > 30) {
+        goodAccum = 0;
+        const wasRuffled = ruffleLevel > 0.25;
+        ruffleLevel = Math.max(0, ruffleLevel - 0.45);
         totalPets += 1;
         combo += 1;
-        if (combo > bestCombo) {
-          bestCombo = combo;
-          setVal(KEYS.bestCombo, bestCombo);
-        }
+        if (combo > bestCombo) { bestCombo = combo; setVal(KEYS.bestCombo, bestCombo); }
         setVal(KEYS.pets, totalPets);
-        mood = 'happy';
-        moodTimer = 0.7;
         sfxCoo();
-        spawnParticle('heart', x, y - 16, (Math.random() - 0.5) * 26, -42 - Math.random() * 20, '#ff7aa2', 14, 0.85);
-        if (hadRuffle) {
-          spawnFloat(cx, cy - 110 * sc, '매끈~ 정리 완료!', '#397c5f');
+        spawnParticle('heart', x, y - 16, (Math.random() - 0.5) * 26, -48 - Math.random() * 20, 18, '#ff7aa2', 0.9);
+        if (wasRuffled) {
+          spawnFloat(x, y - 28, '매끈하게 정리!', '#d8ffea');
+          setSpeech('휴~ 살았구…', false, 1.0);
         } else {
-          const lines = ['구구구…', '보들보들~', '좋구구~', '기분 최고구!'];
-          setSpeech(lines[Math.floor(Math.random() * lines.length)], 1.0);
+          const lines = ['구구구…', '보들보들~', '눈 감기는구…', '좋구구~ 💕'];
+          setSpeech(lines[Math.floor(Math.random() * lines.length)], false, 1.1);
         }
-        // Check skin unlock!
-        SKINS.forEach((sk) => {
-          if (sk.unlock === totalPets) {
-            renderSkins();
-            showToast(`🎉 새 친구 '${sk.name}'이 열렸어요!`);
-          }
-        });
-        // Build happiness -> drop silly poop at 100!
         if (poops.length < 3) {
           happiness = Math.min(100, happiness + 11);
-          if (happiness >= 100) {
-            happiness = 100;
-            dropPoop();
-          }
+          if (happiness >= 100) dropPoop();
         }
         updateHUD();
       }
-    } else if (dx < -2.4) {
-      // ❌ WRONG DIRECTION: Tail (right) -> Head (left)! Feathers POP UP!
-      feathers[fi].ruff = Math.min(1, feathers[fi].ruff + 0.65);
-      if (fi > 0) feathers[fi - 1].ruff = Math.min(1, feathers[fi - 1].ruff + 0.45);
+    } else if (dx < -2.2) {
+      // ❌ Wrong direction Tail -> Head! Ruffle feathers straight UP!
+      ruffleLevel = Math.min(1, ruffleLevel + 0.22);
+      happyBlend = Math.max(0, happyBlend - 0.35);
       badAccum += Math.abs(dx);
-      smoothAccum = 0;
+      goodAccum = 0;
 
       if (badAccum > 18) {
         badAccum = 0;
         combo = 0;
-        mood = 'grumpy';
-        moodTimer = 0.9;
+        shake = 0.6;
         sfxRuffle();
-        setSpeech('구룩?! 역결이구!! 💢', 1.2);
-        spawnParticle('feather', x, y - 12, (Math.random() - 0.5) * 65, -45 - Math.random() * 30, getSkin().body, 7, 0.85);
-        spawnFloat(cx, cy - 112 * sc, '깃털 솟음!!', '#c94a38');
+        setSpeech('구룩?! 역결이구!! 💢', true, 1.25);
+        // Tiny realistic gray down feathers fluttering off!
+        for (let i = 0; i < 3; i++) {
+          spawnParticle('feather', x + (Math.random()-0.5)*24, y - 8, (Math.random()-0.5)*52, -46 - Math.random()*36, 9 + Math.random()*4, '#9fa8b2', 1.1);
+        }
+        spawnFloat(W * 0.48, H * 0.33, '깃털 솟음!!', '#ffd0c4');
         updateHUD();
       }
     }
   }
 
-  canvas.addEventListener('pointerdown', (e) => {
-    const r = canvas.getBoundingClientRect();
-    onStrokePoint(e.clientX - r.left, e.clientY - r.top, true);
+  stage.addEventListener('pointerdown', (e) => {
+    const r = stage.getBoundingClientRect();
+    onPoint(e.clientX - r.left, e.clientY - r.top, true);
   });
-  canvas.addEventListener('pointermove', (e) => {
-    const r = canvas.getBoundingClientRect();
-    onStrokePoint(e.clientX - r.left, e.clientY - r.top, false);
+  stage.addEventListener('pointermove', (e) => {
+    const r = stage.getBoundingClientRect();
+    onPoint(e.clientX - r.left, e.clientY - r.top, false);
   });
   window.addEventListener('pointerup', () => { pointerDown = false; handPos = null; });
   window.addEventListener('pointercancel', () => { pointerDown = false; handPos = null; });
 
   tissueBtn.addEventListener('click', cleanAllPoops);
 
-  // ===== Drawing =====
-  function drawBackground(time) {
-    // Cozy sunny park sky & clouds
-    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.66);
-    sky.addColorStop(0, '#c8e6f7');
-    sky.addColorStop(0.55, '#e8f1ee');
-    sky.addColorStop(1, '#f4ebd8');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, H);
+  // ===== Render Loop =====
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    const t = now / 1000;
 
-    // Soft clouds
-    ctx.fillStyle = 'rgba(255,255,255,0.72)';
-    const cloudOffset = (time * 8) % (W + 160);
-    [0.18, 0.72].forEach((rx, i) => {
-      const cx = (rx * W + cloudOffset * (i === 0 ? 0.6 : 0.4)) % (W + 120) - 60;
-      const cy = H * (i === 0 ? 0.16 : 0.24);
-      ctx.beginPath();
-      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-      ctx.arc(cx + 22, cy - 6, 30, 0, Math.PI * 2);
-      ctx.arc(cx + 48, cy, 22, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    // Gentle living breath + tiny shake when grumpy/pooping
+    shake = Math.max(0, shake - dt * 2.2);
+    const sx = shake > 0 ? Math.sin(t * 48) * 6 * shake : 0;
+    const sy = shake > 0 ? Math.cos(t * 42) * 3 * shake : 0;
+    const breathe = 1 + Math.sin(t * 2.1) * 0.008;
+    photoWrap.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) scale(${breathe.toFixed(4)})`;
 
-    // Distant park trees
-    const treeY = H * 0.50;
-    ctx.fillStyle = '#9ac28c';
-    for (let i = 0; i < 6; i++) {
-      const tx = (i / 5) * W;
-      ctx.beginPath(); ctx.arc(tx, treeY, 54 + (i % 2) * 18, 0, Math.PI * 2); ctx.fill();
+    // Cross-fade photorealistic feather states!
+    if (!pointerDown && happyBlend > 0) happyBlend = Math.max(0, happyBlend - dt * 0.22);
+    imgHappy.style.opacity = happyBlend.toFixed(3);
+    imgRuffle.style.opacity = ruffleLevel.toFixed(3);
+
+    if (speechTimer > 0) {
+      speechTimer -= dt;
+      if (speechTimer <= 0) speechEl.classList.remove('show');
     }
-    ctx.fillStyle = '#7fb069';
-    ctx.fillRect(0, treeY + 6, W, H * 0.18);
 
-    // Warm wooden park bench where the plump pigeon sits
-    const benchTop = H * 0.60;
-    ctx.fillStyle = '#7c5033';
-    ctx.fillRect(0, benchTop - 36, W, 24);
-    ctx.fillStyle = '#a46e48';
-    ctx.fillRect(0, benchTop, W, 110);
-    ctx.fillStyle = '#8b5a38';
-    ctx.fillRect(0, benchTop + 14, W, 6);
-    ctx.fillRect(0, benchTop + 56, W, 6);
-    ctx.fillStyle = '#5e3b24';
-    ctx.fillRect(0, benchTop + 110, W, H - (benchTop + 110));
+    poops.forEach((p) => { p.scale = Math.min(1, p.scale + dt * 5.2); });
 
-    // Subtle direction guide arrow above pigeon
-    const { cx, cy, sc } = getPigeonGeom();
-    const ay = cy - 118 * sc;
-    ctx.save();
-    ctx.globalAlpha = 0.48 + 0.15 * Math.sin(time * 3);
-    ctx.strokeStyle = '#3b6e58';
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(cx - 56 * sc, ay);
-    ctx.lineTo(cx + 56 * sc, ay);
-    ctx.moveTo(cx + 46 * sc, ay - 9);
-    ctx.lineTo(cx + 56 * sc, ay);
-    ctx.lineTo(cx + 46 * sc, ay + 9);
-    ctx.stroke();
-    ctx.restore();
-  }
+    // Clear FX canvas
+    ctx.clearRect(0, 0, W, H);
 
-  function drawPigeon(time) {
-    const { cx, cy, sc } = getPigeonGeom();
-    const sk = getSkin();
-    const breathe = Math.sin(time * 2.4) * 3.5 * sc;
-    const sqX = 1 + squish * 0.08;
-    const sqY = 1 - squish * 0.07;
-
-    ctx.save();
-    ctx.translate(cx, cy + breathe);
-    ctx.scale(sc * sqX, sc * sqY);
-
-    // Ground shadow
-    ctx.fillStyle = 'rgba(42, 24, 12, 0.25)';
-    ctx.beginPath();
-    ctx.ellipse(6, 78, 96, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Cute pink pigeon feet
-    ctx.strokeStyle = '#d47c6a';
-    ctx.lineWidth = 7;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-22, 58); ctx.lineTo(-26, 76); ctx.lineTo(-40, 79);
-    ctx.moveTo(-26, 76); ctx.lineTo(-14, 80);
-    ctx.moveTo(16, 58); ctx.lineTo(14, 76); ctx.lineTo(0, 79);
-    ctx.moveTo(14, 76); ctx.lineTo(26, 80);
-    ctx.stroke();
-
-    // Plump Tail (right side)
-    ctx.fillStyle = sk.dark;
-    ctx.beginPath();
-    ctx.moveTo(64, 14);
-    ctx.lineTo(138, 34);
-    ctx.lineTo(130, 56);
-    ctx.lineTo(54, 42);
-    ctx.closePath();
-    ctx.fill();
-
-    // Plump Pigeon Body
-    const bodyG = ctx.createRadialGradient(-18, -8, 12, 0, 12, 108);
-    bodyG.addColorStop(0, sk.body);
-    bodyG.addColorStop(1, sk.dark);
-    ctx.fillStyle = bodyG;
-    ctx.beginPath();
-    ctx.ellipse(6, 18, 86, 56, -0.05, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Iridescent shiny neck collar
-    const neckG = ctx.createLinearGradient(-74, -44, -36, 18);
-    neckG.addColorStop(0, sk.neck1);
-    neckG.addColorStop(1, sk.neck2);
-    ctx.fillStyle = neckG;
-    ctx.beginPath();
-    ctx.ellipse(-54, -18, 32, 34, -0.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Round Head (left side!)
-    ctx.fillStyle = sk.body;
-    ctx.beginPath();
-    ctx.arc(-68, -46, 36, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Cute beak (pointing left)
-    ctx.fillStyle = sk.beak;
-    ctx.beginPath();
-    ctx.moveTo(-101, -48);
-    ctx.lineTo(-124, -40);
-    ctx.lineTo(-100, -34);
-    ctx.closePath();
-    ctx.fill();
-    // White cere above beak
-    ctx.fillStyle = '#fff9f2';
-    ctx.beginPath();
-    ctx.ellipse(-102, -48, 6, 4, -0.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Wing + subtle dark stripes
-    ctx.fillStyle = sk.wing;
-    ctx.beginPath();
-    ctx.ellipse(16, 22, 62, 33, 0.08, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(40,46,52,0.28)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(8, 22, 26, -0.6, 0.9);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(28, 24, 24, -0.5, 0.9);
-    ctx.stroke();
-
-    // Individual Back Feathers (the star mechanic: pop STRAIGHT UP when ruffled!!)
-    feathers.forEach((f, i) => {
-      const t = i / (FEATHER_COUNT - 1);
-      const fx = -52 + t * 130;
-      const fy = -32 + Math.sin(t * Math.PI) * -6 + t * 38;
-      const ruffAngle = -0.15 - f.ruff * 1.15; // sleek flat -> popped UP!
-      const len = 24 + f.ruff * 16;
-
+    // Subtle direction guide arrow floating gently above pigeon's back
+    if (totalPets < 8 || ruffleLevel > 0.35) {
+      const ax0 = W * 0.32, ax1 = W * 0.68, ay = H * 0.34;
       ctx.save();
-      ctx.translate(fx, fy);
-      ctx.rotate(ruffAngle);
-      ctx.fillStyle = f.shimmer > 0.1 ? '#eef7f2' : (i % 2 === 0 ? sk.body : sk.wing);
-      ctx.strokeStyle = f.ruff > 0.2 ? '#444b52' : 'rgba(50,56,62,0.25)';
-      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 0.55 + 0.2 * Math.sin(t * 3.2);
+      ctx.strokeStyle = ruffleLevel > 0.35 ? '#ffd166' : '#ffffff';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.setLineDash([7, 7]);
       ctx.beginPath();
-      ctx.ellipse(0, -len * 0.15, len * 0.62, 7.5 + f.ruff * 2.5, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(ax0, ay);
+      ctx.quadraticCurveTo(W * 0.50, ay - 22, ax1, ay + 14);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(ax1 - 11, ay + 7);
+      ctx.lineTo(ax1, ay + 14);
+      ctx.lineTo(ax1 - 6, ay + 25);
       ctx.stroke();
       ctx.restore();
-    });
-
-    // Eye (happy closed arc / grumpy glare / cute blinking / round shiny)
-    ctx.strokeStyle = '#221c18';
-    ctx.fillStyle = '#221c18';
-    ctx.lineWidth = 3.2;
-    ctx.lineCap = 'round';
-    if (mood === 'happy') {
-      ctx.beginPath();
-      ctx.arc(-76, -50, 7, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-    } else if (mood === 'grumpy') {
-      ctx.fillStyle = '#ff6b4a';
-      ctx.beginPath(); ctx.arc(-76, -50, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#1b1412';
-      ctx.beginPath(); ctx.arc(-78, -50, 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-85, -60); ctx.lineTo(-68, -54);
-      ctx.stroke();
-    } else if (blink > 0) {
-      ctx.beginPath(); ctx.moveTo(-83, -50); ctx.lineTo(-69, -50); ctx.stroke();
-    } else {
-      ctx.fillStyle = '#f28c4b';
-      ctx.beginPath(); ctx.arc(-76, -50, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#181412';
-      ctx.beginPath(); ctx.arc(-77, -50, 3.4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(-78.5, -51.5, 1.4, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Rosy cheek blush
-    if (blush > 0.05) {
-      ctx.fillStyle = `rgba(255, 130, 150, ${blush * 0.52})`;
-      ctx.beginPath(); ctx.ellipse(-70, -34, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // Speech bubble
-    if (speechTimer > 0 && speechText) {
-      ctx.fillStyle = '#fffdf8';
-      ctx.strokeStyle = mood === 'grumpy' ? '#c94a38' : '#4c8c72';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.roundRect(-124, -138, 168, 40, 20);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#2b2420';
-      ctx.font = '700 14.5px "Jua", "Pretendard", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(speechText, -40, -118);
-    }
-
-    ctx.restore();
-  }
-
-  function drawPoops(time) {
+    // Draw realistic-ish cute bird poop on the wooden bench
     poops.forEach((p) => {
-      const s = p.scale;
+      const px = p.rx * W, py = p.ry * H, s = p.scale;
       ctx.save();
-      ctx.translate(p.x, p.y);
+      ctx.translate(px, py);
       ctx.scale(s, s);
-      // Silly clean white-and-gray cartoon bird poop on bench
-      ctx.fillStyle = 'rgba(0,0,0,0.18)';
-      ctx.beginPath(); ctx.ellipse(0, 8, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#f5f2ea';
-      ctx.strokeStyle = '#9a9386';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.ellipse(0, 3, 18, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#756f66';
-      ctx.beginPath(); ctx.ellipse(-1, -4, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fffdf7';
-      ctx.beginPath(); ctx.arc(0, -10, 5.5, 0, Math.PI * 2); ctx.fill();
-      // Gentle stink wiggle line
-      ctx.strokeStyle = 'rgba(130, 120, 100, 0.55)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      const wob = Math.sin(time * 5 + p.x) * 3;
-      ctx.moveTo(-6 + wob, -20); ctx.lineTo(-4 - wob, -30);
-      ctx.moveTo(6 - wob, -19); ctx.lineTo(8 + wob, -29);
-      ctx.stroke();
+      // Soft wet shadow on wood
+      ctx.fillStyle = 'rgba(20, 14, 8, 0.35)';
+      ctx.beginPath(); ctx.ellipse(0, 8, 22, 7.5, 0.08, 0, Math.PI * 2); ctx.fill();
+      // White uric ring
+      ctx.fillStyle = 'rgba(248, 245, 236, 0.96)';
+      ctx.beginPath(); ctx.ellipse(0, 3, 20, 9.5, 0.08, 0, Math.PI * 2); ctx.fill();
+      // Darker green-gray center swirl
+      ctx.fillStyle = '#5e6255';
+      ctx.beginPath(); ctx.ellipse(-2, -3, 11, 6, -0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fcfbf5';
+      ctx.beginPath(); ctx.arc(1, -8, 5, 0, Math.PI * 2); ctx.fill();
+      // Highlight
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.beginPath(); ctx.arc(-4, -5, 2.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     });
-  }
 
-  function drawParticles() {
-    particles.forEach((p) => {
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.kind === 'feather') {
+        p.vy += 42 * dt;
+        p.vx += Math.sin(t * 7 + p.rot) * 18 * dt;
+      }
       const a = 1 - p.life / p.maxLife;
       ctx.save();
       ctx.globalAlpha = Math.max(0, a);
@@ -958,126 +742,100 @@
         ctx.fillStyle = p.color;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
       } else if (p.kind === 'feather') {
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 1.4, p.r * 0.55, p.life * 6, 0, Math.PI * 2); ctx.fill();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot + p.life * 4.5);
+        ctx.fillStyle = '#cfd5dc';
+        ctx.strokeStyle = 'rgba(70,76,84,0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * 1.4, p.r * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
       }
       ctx.restore();
-    });
+    }
 
-    floatTexts.forEach((t) => {
-      const a = 1 - t.life / t.maxLife;
+    // Float texts
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const ft = floatTexts[i];
+      ft.life += dt;
+      if (ft.life >= ft.maxLife) { floatTexts.splice(i, 1); continue; }
+      ft.y -= 30 * dt;
       ctx.save();
-      ctx.globalAlpha = Math.max(0, a);
-      ctx.font = '700 15px "Jua", "Pretendard", sans-serif';
+      ctx.globalAlpha = Math.max(0, 1 - ft.life / ft.maxLife);
+      ctx.font = '700 16px "Jua", "Pretendard", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#fff';
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-      ctx.lineWidth = 3;
-      ctx.strokeText(t.text, t.x, t.y);
-      ctx.fillStyle = t.color;
-      ctx.fillText(t.text, t.x, t.y);
+      ctx.strokeStyle = 'rgba(20, 24, 20, 0.78)';
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
       ctx.restore();
-    });
+    }
 
-    // Subtle hand sparkle when stroking
+    // Hand glow ring when stroking
     if (handPos) {
       ctx.save();
-      ctx.fillStyle = handPos.dir >= 0 ? 'rgba(103, 185, 154, 0.35)' : 'rgba(231, 111, 81, 0.38)';
-      ctx.beginPath(); ctx.arc(handPos.x, handPos.y, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = handPos.dir >= 0 ? 'rgba(116, 198, 157, 0.34)' : 'rgba(235, 94, 72, 0.40)';
+      ctx.beginPath(); ctx.arc(handPos.x, handPos.y, 22, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
-  }
-
-  // ===== Main Loop =====
-  let lastT = performance.now();
-  function loop(now) {
-    const dt = Math.min(0.05, (now - lastT) / 1000);
-    lastT = now;
-    const time = now / 1000;
-
-    if (moodTimer > 0) {
-      moodTimer -= dt;
-      if (moodTimer <= 0) mood = 'normal';
-    }
-    if (speechTimer > 0) speechTimer = Math.max(0, speechTimer - dt);
-    blush = Math.max(0, blush - dt * 0.22);
-    squish = Math.max(0, squish - dt * 1.4);
-
-    blinkTimer -= dt;
-    if (blinkTimer <= 0) {
-      blink = 0.14;
-      blinkTimer = 2.4 + Math.random() * 3.0;
-    } else if (blink > 0) blink = Math.max(0, blink - dt);
-
-    feathers.forEach((f) => {
-      f.shimmer = Math.max(0, f.shimmer - dt * 2.5);
-    });
-    poops.forEach((p) => {
-      p.scale = Math.min(1, p.scale + dt * 5.0);
-    });
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.life += dt;
-      p.x += p.vx * dt; p.y += p.vy * dt;
-      if (p.life >= p.maxLife) particles.splice(i, 1);
-    }
-    for (let i = floatTexts.length - 1; i >= 0; i--) {
-      const t = floatTexts[i];
-      t.life += dt;
-      t.y -= 28 * dt;
-      if (t.life >= t.maxLife) floatTexts.splice(i, 1);
-    }
-
-    ctx.clearRect(0, 0, W, H);
-    drawBackground(time);
-    drawPigeon(time);
-    drawPoops(time);
-    drawParticles();
 
     requestAnimationFrame(loop);
   }
 
-  // ===== Certificate PNG =====
+  // ===== Certificate PNG (with real pigeon photo!) =====
   document.getElementById('cert-btn').addEventListener('click', () => {
     const off = document.createElement('canvas');
     off.width = 720; off.height = 960;
     const c = off.getContext('2d');
     const bg = c.createLinearGradient(0, 0, 0, 960);
-    bg.addColorStop(0, '#c8e6f7'); bg.addColorStop(1, '#f4ebd8');
+    bg.addColorStop(0, '#2a3d31'); bg.addColorStop(1, '#1a241d');
     c.fillStyle = bg; c.fillRect(0, 0, 720, 960);
-    c.fillStyle = '#fffdf8'; c.strokeStyle = '#4c8c72'; c.lineWidth = 8;
-    c.beginPath(); c.roundRect(52, 84, 616, 792, 34); c.fill(); c.stroke();
-    c.fillStyle = '#2d4f40'; c.font = 'bold 42px sans-serif'; c.textAlign = 'center';
-    c.fillText('공인 비둘기 집사 인증서', 360, 185);
-    c.fillStyle = '#6c7c73'; c.font = '600 24px sans-serif';
+    c.fillStyle = '#fffdf8'; c.strokeStyle = '#6ca889'; c.lineWidth = 8;
+    c.beginPath(); c.roundRect(46, 54, 628, 852, 34); c.fill(); c.stroke();
+
+    // Draw circular cropped real pigeon photo
+    if (imgSmooth.complete && imgSmooth.naturalWidth) {
+      c.save();
+      c.beginPath(); c.arc(360, 250, 125, 0, Math.PI * 2); c.clip();
+      const s = Math.max(250 / imgSmooth.naturalWidth, 250 / imgSmooth.naturalHeight);
+      const dw = imgSmooth.naturalWidth * s, dh = imgSmooth.naturalHeight * s;
+      c.drawImage(imgSmooth, 360 - dw / 2, 250 - dh / 2, dw, dh);
+      c.restore();
+      c.strokeStyle = '#6ca889'; c.lineWidth = 6;
+      c.beginPath(); c.arc(360, 250, 125, 0, Math.PI * 2); c.stroke();
+    }
+
+    c.fillStyle = '#264334'; c.font = 'bold 40px sans-serif'; c.textAlign = 'center';
+    c.fillText('공인 실사 비둘기 집사 인증서', 360, 440);
     const d = new Date();
-    c.fillText(`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} · 순결 장인`, 360, 236);
+    c.fillStyle = '#6f7e75'; c.font = '600 22px sans-serif';
+    c.fillText(`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} · 순결 마스터`, 360, 480);
+
     const rows = [
       ['누적 복복 횟수', `${totalPets} 번`],
       ['응가 치운 횟수', `${totalCleans} 번`],
       ['최고 순결 콤보', `${bestCombo} 연속`],
-      ['현재 파트너', getSkin().name],
     ];
     c.textAlign = 'left';
     rows.forEach(([l, v], idx) => {
-      const y = 365 + idx * 92;
-      c.fillStyle = '#edf4f0';
-      c.beginPath(); c.roundRect(96, y - 46, 528, 68, 16); c.fill();
-      c.fillStyle = '#3b4e45'; c.font = '600 26px sans-serif'; c.fillText(l, 126, y - 4);
+      const y = 580 + idx * 84;
+      c.fillStyle = '#edf5f0';
+      c.beginPath(); c.roundRect(96, y - 44, 528, 64, 16); c.fill();
+      c.fillStyle = '#364a3f'; c.font = '600 26px sans-serif'; c.fillText(l, 126, y - 4);
       c.textAlign = 'right'; c.fillStyle = '#2a6f54'; c.font = 'bold 30px sans-serif'; c.fillText(v, 594, y - 4);
       c.textAlign = 'left';
     });
-    c.textAlign = 'center'; c.fillStyle = '#c46c44'; c.font = 'bold 28px sans-serif';
-    c.fillText('🕊️ 오늘도 깃털 한 올 안 솟게 지켜냈구!', 360, 810);
+    c.textAlign = 'center'; c.fillStyle = '#c46c44'; c.font = 'bold 26px sans-serif';
+    c.fillText('🕊️ 오늘도 깃털 한 올 안 솟게 지켜냈구!', 360, 860);
+
     const a = document.createElement('a');
     a.href = off.toDataURL('image/png');
-    a.download = `pigeon-pet-cert-${d.getFullYear()}${d.getMonth()+1}${d.getDate()}.png`;
+    a.download = `pigeon-real-cert-${d.getFullYear()}${d.getMonth()+1}${d.getDate()}.png`;
     document.body.appendChild(a); a.click(); a.remove();
-    showToast('💌 비둘기 집사 인증서를 저장했어요!');
+    showToast('💌 실사 비둘기 집사 인증서를 저장했어요!');
   });
 
-  renderSkins();
   updateHUD();
   requestAnimationFrame(loop);
 })();
