@@ -464,12 +464,15 @@
     } else if (ruffleLevel > 0.35) {
       hintChipEl.textContent = '깃털이 솟았어요! 머리(왼) → 꼬리(오)로 다시 빗어 주세요!';
       statePillEl.textContent = '💢 깃털 상태: 삐쭉 솟음!';
-    } else if (walkTimer > 0.1 || nuzzleBlend > 0.35) {
-      hintChipEl.textContent = '눈 꼭 감고 구룩구룩 뒤뚱뒤뚱 걷는 중이에요… 🥰';
-      statePillEl.textContent = '🥰 구룩구룩 · 뒤뚱뒤뚱';
+    } else if (walkTimer > 0.1) {
+      hintChipEl.textContent = '기분 최고! 뒤뚱뒤뚱 조금 걷는 중이에요 🥰';
+      statePillEl.textContent = '🐾 뒤뚱뒤뚱 걷는 중!';
+    } else if (nuzzleBlend > 0.35) {
+      hintChipEl.textContent = `눈 꼭 감고 구룩구룩 (${strokesTowardWalk}/5번 쓰담으면 걸어요!)`;
+      statePillEl.textContent = `🥰 구룩구룩 (${strokesTowardWalk}/5)`;
     } else {
-      hintChipEl.textContent = '머리(왼쪽) → 꼬리(오른쪽)로 부드럽게 쓰담아 주세요!';
-      statePillEl.textContent = '🕊️ 깃털 상태: 매끈함';
+      hintChipEl.textContent = `머리(왼) → 꼬리(오)로 쓰담아 주세요 (${strokesTowardWalk}/5)`;
+      statePillEl.textContent = `🕊️ 깃털 상태: 매끈함 (${strokesTowardWalk}/5)`;
     }
   }
 
