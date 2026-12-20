@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 스튜디오 이름·소개는 여기와 아래 <header>·hero 문구만 바꾸면 됩니다. -->
 <title>나경 게임 스튜디오</title>
-<meta name="description" content="한입 크기 게임을 굽는 작은 스튜디오, 나경 게임 스튜디오. 비둘기 광장·사무실·칼퇴 복도에서 놀아 보세요.">
+<meta name="description" content="한입 크기 게임을 굽는 작은 스튜디오, 나경 게임 스튜디오. 비둘기 광장·붕어빵 포장마차·비둘기 복복복과 함께 놀아 보세요.">
 <meta name="theme-color" content="#fffaf0">
 <meta property="og:title" content="나경 게임 스튜디오">
-<meta property="og:description" content="한입 크기 게임을 굽는 작은 스튜디오. 🕊️ 비둘기 광장, 👀 대표님 몰래 딴짓하기, 🗣️ 수다쟁이 부장님 피하기 플레이 가능!">
+<meta property="og:description" content="한입 크기 게임을 굽는 작은 스튜디오. 🕊️ 비둘기 광장 살아남기, 🐱 붕어빵 포장마차 &amp; 고양이 손님, 🕊️ 비둘기 복복복 플레이 가능!">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕊️</text></svg>">
 <style>
@@ -659,6 +659,18 @@
     display: block;
   }
 
+  /* ---------- Game 5 art: pigeon petting (blue park sky / bench) ---------- */
+  .game-art.art-pigeonpet {
+    background: linear-gradient(180deg, #9fd4f2 0%, #d3ecf8 55%, #f5efe0 100%);
+  }
+  .art-pigeonpet svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
   .game-body {
     display: flex;
     flex-direction: column;
@@ -909,69 +921,6 @@
           </div>
         </a>
 
-        <a class="game-card" href="./hell-subway/">
-          <div class="game-art art-boss" aria-hidden="true">
-            <span class="corridor-wall"></span>
-            <span class="lamp"></span>
-            <span class="corridor-floor"></span>
-            <span class="elevator"><span class="elev-sign">18:00</span></span>
-            <span class="art-label">🏢 5층 기획팀 복도</span>
-            <span class="bubble">“주말에 뭐 했어?”</span>
-            <span class="sprite sp-boss">🧑‍💼</span>
-            <span class="sprite sp-boss-wind">💨</span>
-            <span class="sprite sp-boss-run">🏃‍♀️</span>
-            <span class="sprite sp-boss-phone">📞</span>
-          </div>
-          <div class="game-body">
-            <div class="game-meta">
-              <span class="pill pill-live">▶ 플레이 가능</span>
-              <span class="pill">1인칭 칼퇴 러시</span>
-            </div>
-            <h3>🗣️ 수다쟁이 부장님 피하기</h3>
-            <p>“주말에 뭐 했어?” 잡히면 47분 순삭! 1인칭 복도를 뚫고 18:00 퇴근 엘리베이터에 타는 칼퇴 러시!</p>
-            <div class="tags">
-              <span class="tag">#직장인공감</span>
-              <span class="tag">#1인칭칼퇴</span>
-              <span class="tag">#전화받는척돌진</span>
-            </div>
-            <span class="game-cta">지금 플레이하기 <span class="arrow" aria-hidden="true">→</span></span>
-          </div>
-        </a>
-
-        <a class="game-card" href="./secret-slacking/">
-          <div class="game-art art-slack" aria-hidden="true">
-            <span class="art-label">🏢 3층 사무실 책상</span>
-            <span class="glass"><span class="boss-peek">👀</span></span>
-            <span class="note note-1"></span>
-            <span class="note note-2"></span>
-            <span class="desk"></span>
-            <span class="monitor">
-              <span class="scr scr-excel"></span>
-              <span class="scr scr-slack">🛒</span>
-            </span>
-            <span class="monitor-foot"></span>
-            <span class="monitor-base"></span>
-            <span class="sprite sp-cup">☕</span>
-            <span class="sprite sp-bag">🛍️</span>
-            <span class="sprite sp-nap">😴</span>
-          </div>
-          <div class="game-body">
-            <div class="game-meta">
-              <span class="pill pill-live">▶ 플레이 가능</span>
-              <span class="pill">눈치 타이밍</span>
-            </div>
-            <h3>👀 대표님 몰래 딴짓하기</h3>
-            <p>대표님이 등 돌렸을 때만 꾹 눌러서 몰폰 쇼핑·카톡·꿀잠·비둘기 게임! 걸리면 결재 반려 시말서 적립.</p>
-            <div class="tags">
-              <span class="tag">#몰폰</span>
-              <span class="tag">#눈치게임</span>
-              <span class="tag">#시말서</span>
-              <span class="tag">#월급루팡</span>
-            </div>
-            <span class="game-cta">지금 플레이하기 <span class="arrow" aria-hidden="true">→</span></span>
-          </div>
-        </a>
-
         <a class="game-card" href="./cat-bungeoppang/">
           <div class="game-art art-bungeoppang" aria-hidden="true">
             <svg viewBox="0 0 332 190" preserveAspectRatio="xMidYMid slice" focusable="false">
@@ -1075,6 +1024,132 @@
               <span class="tag">#힐링게임</span>
               <span class="tag">#붕어빵</span>
               <span class="tag">#고양이손님</span>
+            </div>
+            <span class="game-cta">지금 플레이하기 <span class="arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <a class="game-card" href="./pigeon-pet/">
+          <div class="game-art art-pigeonpet" aria-hidden="true">
+            <svg viewBox="0 0 332 190" preserveAspectRatio="xMidYMid slice" focusable="false">
+              <defs>
+                <linearGradient id="pp-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#9fd4f2"/>
+                  <stop offset=".55" stop-color="#d3ecf8"/>
+                  <stop offset="1" stop-color="#f5efe0"/>
+                </linearGradient>
+                <linearGradient id="pp-grass" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#93c07f"/>
+                  <stop offset="1" stop-color="#6fa35b"/>
+                </linearGradient>
+                <radialGradient id="pp-body" cx=".38" cy=".32" r=".78">
+                  <stop offset="0" stop-color="#aab4be"/>
+                  <stop offset=".62" stop-color="#8f99a3"/>
+                  <stop offset="1" stop-color="#5f6973"/>
+                </radialGradient>
+                <linearGradient id="pp-neck" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#49a078"/>
+                  <stop offset="1" stop-color="#8a5ca8"/>
+                </linearGradient>
+                <linearGradient id="pp-bench" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#b17b52"/>
+                  <stop offset="1" stop-color="#8b5a38"/>
+                </linearGradient>
+                <linearGradient id="pp-wipe" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#bfe8dc"/>
+                  <stop offset="1" stop-color="#7cc4ae"/>
+                </linearGradient>
+                <g id="pp-heart">
+                  <path d="M0 3 C-4 -2 -10 0 -10 5 C-10 10 -4 13 0 17 C4 13 10 10 10 5 C10 0 4 -2 0 3 Z" fill="#ff7aa2" stroke="#7a2a45" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M-5 4 Q-6 6 -4 8" fill="none" stroke="#ffd0de" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+              </defs>
+              <rect width="332" height="190" fill="url(#pp-sky)"/>
+              <circle cx="292" cy="32" r="15" fill="#fff3bd" stroke="#f2cf7a" stroke-width="2"/>
+              <g fill="#ffffff" opacity=".92">
+                <ellipse cx="58" cy="36" rx="26" ry="10"/>
+                <circle cx="48" cy="31" r="10"/>
+                <circle cx="66" cy="29" r="12"/>
+                <ellipse cx="252" cy="24" rx="18" ry="7" opacity=".75"/>
+                <circle cx="245" cy="20" r="8"/>
+                <circle cx="259" cy="18" r="8"/>
+              </g>
+              <g>
+                <rect x="24" y="96" width="7" height="40" rx="2.5" fill="#7c5033" stroke="#4a2f1c" stroke-width="1.8"/>
+                <circle cx="27" cy="86" r="20" fill="#8fbd7c" stroke="#3b6e58" stroke-width="2"/>
+                <circle cx="42" cy="96" r="13" fill="#9ecb8a" stroke="#3b6e58" stroke-width="2"/>
+                <rect x="300" y="92" width="8" height="46" rx="2.5" fill="#7c5033" stroke="#4a2f1c" stroke-width="1.8"/>
+                <circle cx="304" cy="80" r="24" fill="#8fbd7c" stroke="#3b6e58" stroke-width="2"/>
+                <circle cx="283" cy="94" r="14" fill="#9ecb8a" stroke="#3b6e58" stroke-width="2"/>
+              </g>
+              <path d="M0 128 Q84 120 166 126 T332 124 L332 190 L0 190 Z" fill="url(#pp-grass)"/>
+              <path d="M0 128 Q84 120 166 126 T332 124" fill="none" stroke="#3b6e58" stroke-width="2"/>
+              <g fill="none" stroke="#4f8a45" stroke-width="2" stroke-linecap="round">
+                <path d="M20 166 l3 -8 M26 166 l-1 -7 M30 166 l4 -6"/>
+                <path d="M120 182 l2 -7 M125 182 l0 -6"/>
+                <path d="M14 148 l3 -7 M19 148 l-1 -6"/>
+              </g>
+              <g stroke="#3d2a1c" stroke-width="2.2" stroke-linejoin="round">
+                <rect x="40" y="104" width="206" height="9" rx="4" fill="url(#pp-bench)"/>
+                <rect x="40" y="117" width="206" height="9" rx="4" fill="url(#pp-bench)"/>
+                <rect x="34" y="136" width="216" height="13" rx="5" fill="url(#pp-bench)"/>
+                <rect x="48" y="149" width="11" height="30" rx="3" fill="#754a2e"/>
+                <rect x="224" y="149" width="11" height="30" rx="3" fill="#754a2e"/>
+              </g>
+              <ellipse cx="148" cy="141" rx="74" ry="8" fill="#2a2018" opacity=".2"/>
+              <path d="M196 106 Q224 96 246 104 L238 118 Q214 128 192 126 Z" fill="#5f6973" stroke="#3a4149" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M126 138 l-2 10 M132 138 l2 10 M142 138 l-2 10 M148 138 l2 10" stroke="#d98a5f" stroke-width="3.2" stroke-linecap="round"/>
+              <ellipse cx="140" cy="102" rx="70" ry="45" fill="url(#pp-body)" stroke="#3a4149" stroke-width="2.5"/>
+              <g fill="#8f99a3" stroke="#4d565f" stroke-width="1.5">
+                <ellipse cx="140" cy="60" rx="13" ry="5.5" transform="rotate(-14 140 60)"/>
+                <ellipse cx="164" cy="62" rx="13" ry="5.5" transform="rotate(-4 164 62)"/>
+                <ellipse cx="186" cy="70" rx="12" ry="5" transform="rotate(12 186 70)"/>
+              </g>
+              <ellipse cx="100" cy="94" rx="25" ry="27" fill="url(#pp-neck)" stroke="#2f5a4a" stroke-width="2" transform="rotate(-14 100 94)"/>
+              <circle cx="86" cy="74" r="28" fill="#8f99a3" stroke="#3a4149" stroke-width="2.5"/>
+              <path d="M60 72 L36 80 L60 86 Z" fill="#d98a5f" stroke="#7a4a2e" stroke-width="2" stroke-linejoin="round"/>
+              <ellipse cx="59" cy="72" rx="5" ry="3.4" fill="#fff9f2" stroke="#7a4a2e" stroke-width="1.4"/>
+              <path d="M72 70 Q78 64 84 70" fill="none" stroke="#221c18" stroke-width="3" stroke-linecap="round"/>
+              <ellipse cx="80" cy="86" rx="8" ry="4.5" fill="#ff8296" opacity=".5"/>
+              <ellipse cx="150" cy="106" rx="48" ry="26" fill="#6e7882" stroke="#3a4149" stroke-width="2" transform="rotate(6 150 106)"/>
+              <path d="M128 108 q10 -12 26 -8 M144 118 q12 -10 28 -5" fill="none" stroke="#3a4149" stroke-width="3" stroke-linecap="round" opacity=".4"/>
+              <g fill="none" stroke="#2f5d47" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M92 40 Q150 18 208 44"/>
+                <path d="M196 40 L212 46 L200 58"/>
+              </g>
+              <text x="182" y="18" text-anchor="middle" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#2f5d47">복복복~</text>
+              <use href="#pp-heart" transform="translate(214 60) rotate(12) scale(.9)"/>
+              <use href="#pp-heart" transform="translate(236 44) rotate(18) scale(.62)"/>
+              <g fill="#ffd966" stroke="#d49635" stroke-width="1.2">
+                <path d="M270 52 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z"/>
+                <path d="M150 48 l2 4.5 4.5 2 -4.5 2 -2 4.5 -2 -4.5 -4.5 -2 4.5 -2 Z"/>
+              </g>
+              <g transform="translate(266 128)">
+                <path d="M17 22 Q14 6 26 5 Q38 4 39 22 Z" fill="#fffdf8" stroke="#2f5a4a" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M26 6 Q24 12 27 17" fill="none" stroke="#cdd9d4" stroke-width="1.6" stroke-linecap="round"/>
+                <rect x="0" y="22" width="56" height="36" rx="10" fill="url(#pp-wipe)" stroke="#2f5a4a" stroke-width="2.4"/>
+                <rect x="15" y="16" width="26" height="13" rx="6" fill="#fffdf8" stroke="#2f5a4a" stroke-width="2.2"/>
+                <circle cx="28" cy="22.5" r="2.8" fill="#7cc4ae"/>
+                <circle cx="16" cy="46" r="2" fill="#2f5a4a"/>
+                <circle cx="40" cy="46" r="2" fill="#2f5a4a"/>
+                <path d="M23 48 Q28 52 33 48" fill="none" stroke="#2f5a4a" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="10" cy="49" r="2.6" fill="#ff9fb2" opacity=".75"/>
+                <circle cx="46" cy="49" r="2.6" fill="#ff9fb2" opacity=".75"/>
+              </g>
+            </svg>
+            <span class="art-label">🕊️ 공원 벤치 힐링</span>
+          </div>
+          <div class="game-body">
+            <div class="game-meta">
+              <span class="pill pill-live">▶ 플레이 가능</span>
+              <span class="pill">순결 쓰담쓰담</span>
+            </div>
+            <h3>🕊️ 비둘기 복복복</h3>
+            <p>머리에서 꼬리로만 쓰담아 주세요! 역결로 쓰다듬으면 깃털이 솟구치고, 기분 좋아지면 응가를 싸니 물티슈로 치워 주세요.</p>
+            <div class="tags">
+              <span class="tag">#힐링게임</span>
+              <span class="tag">#비둘기복복복</span>
+              <span class="tag">#응가치우기</span>
             </div>
             <span class="game-cta">지금 플레이하기 <span class="arrow" aria-hidden="true">→</span></span>
           </div>

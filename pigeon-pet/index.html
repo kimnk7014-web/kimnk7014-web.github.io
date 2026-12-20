@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>비둘기 복복복</title>
+<style>
+  :root {
+    --sky-top: #cfe9f8;
+    --sky-bot: #f5efe0;
+    --grass: #7fb069;
+    --bench: #9c6644;
+    --bench-dark: #754a2e;
+    --ink: #2b2420;
+    --accent: #4c8c72;
+    --cream: #fffdf8;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #1f2b2e;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .app {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 60%, #e6dcc8 100%);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+
+  #game-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  #game-canvas:active {
+    cursor: grabbing;
+  }
+
+  .top-hud {
+    position: relative;
+    z-index: 10;
+    padding: calc(12px + env(safe-area-inset-top)) 14px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .top-hud > * {
+    pointer-events: auto;
+  }
+
+  .hud-left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    background: rgba(255, 253, 248, 0.86);
+    border: 1.5px solid rgba(76, 108, 92, 0.28);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #2f2a24;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .happy-card {
+    background: rgba(255, 253, 248, 0.88);
+    border: 1.5px solid rgba(76, 108, 92, 0.28);
+    border-radius: 14px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.07);
+  }
+
+  .happy-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #3a4f44;
+    white-space: nowrap;
+  }
+
+  .happy-bar {
+    width: 96px;
+    height: 9px;
+    border-radius: 999px;
+    background: #e4e9e2;
+    overflow: hidden;
+  }
+
+  .happy-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #67b99a, #f4a261);
+    transition: width 0.12s ease;
+  }
+
+  .hud-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    background: rgba(255, 253, 248, 0.88);
+    border: 1.5px solid rgba(76, 108, 92, 0.3);
+    color: #2e3b34;
+    border-radius: 999px;
+    height: 34px;
+    padding: 0 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.93);
+  }
+
+  .spacer {
+    flex: 1;
+    pointer-events: none;
+  }
+
+  .hint-chip {
+    position: relative;
+    z-index: 9;
+    align-self: center;
+    margin-bottom: 8px;
+    background: rgba(43, 36, 32, 0.82);
+    color: #fffdf8;
+    border-radius: 999px;
+    padding: 6px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.16);
+    white-space: nowrap;
+  }
+
+  .dock {
+    position: relative;
+    z-index: 10;
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(255, 252, 245, 0.92);
+    border-top: 2px solid rgba(117, 74, 46, 0.16);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .skins {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    overflow-x: auto;
+    min-width: 0;
+  }
+
+  .skin-btn {
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 13px;
+    border: 2px solid rgba(117, 74, 46, 0.2);
+    background: #f4eee1;
+    color: #3a3028;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 13.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+
+  .skin-btn:active {
+    transform: scale(0.95);
+  }
+
+  .skin-btn.active {
+    background: #e3f2ec;
+    border-color: #4c8c72;
+    color: #214e3d;
+  }
+
+  .skin-btn.locked {
+    opacity: 0.55;
+  }
+
+  .tissue-btn {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 13px;
+    border: 2px solid #d49635;
+    background: linear-gradient(180deg, #fff5dc 0%, #ffe29e 100%);
+    color: #5c3a0f;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 3px 0 #d49635;
+    transition: transform 0.1s ease;
+  }
+
+  .tissue-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #d49635;
+  }
+
+  .tissue-btn.urgent {
+    animation: wobble 0.65s ease-in-out infinite;
+    background: linear-gradient(180deg, #ffe7a8 0%, #ffc864 100%);
+  }
+
+  @keyframes wobble {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-3deg) scale(1.04); }
+    75% { transform: rotate(3deg) scale(1.04); }
+  }
+
+  .toast {
+    position: fixed;
+    top: calc(82px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(38, 32, 28, 0.9);
+    color: #fffdf8;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 40;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <canvas id="game-canvas"></canvas>
+
+  <header class="top-hud">
+    <div class="hud-left">
+      <div class="stats-row">
+        <div class="pill">🕊️ 복복 <span id="pet-val">0</span></div>
+        <div class="pill">🧹 응가 <span id="clean-val">0</span></div>
+        <div class="pill">✨ 콤보 <span id="combo-val">0</span></div>
+      </div>
+      <div class="happy-card">
+        <span class="happy-label">구구 행복도</span>
+        <div class="happy-bar"><div class="happy-fill" id="happy-fill"></div></div>
+      </div>
+    </div>
+    <div class="hud-btns">
+      <button class="icon-btn" id="cert-btn">💌 인증서</button>
+    </div>
+  </header>
+
+  <div class="spacer"></div>
+
+  <div class="hint-chip" id="hint-chip">머리(왼쪽) → 꼬리(오른쪽)로 부드럽게 쓰담아 주세요!</div>
+
+  <footer class="dock">
+    <div class="skins" id="skins-bar"></div>
+    <button class="tissue-btn" id="tissue-btn">🧻 물티슈</button>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // ===== Safe Audio (iPhone safe) =====
+  let audioCtx = null;
+  function playTone(freq, dur = 0.08, type = 'sine', vol = 0.05) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  const sfxCoo = () => { playTone(320, 0.09, 'sine', 0.04); setTimeout(() => playTone(430, 0.11, 'sine', 0.035), 65); };
+  const sfxRuffle = () => { playTone(210, 0.11, 'sawtooth', 0.04); setTimeout(() => playTone(165, 0.12, 'triangle', 0.04), 50); };
+  const sfxPlop = () => { playTone(180, 0.12, 'triangle', 0.06); setTimeout(() => playTone(120, 0.14, 'sine', 0.04), 70); };
+  const sfxClean = () => { playTone(590, 0.08, 'sine', 0.05); setTimeout(() => playTone(820, 0.14, 'sine', 0.05), 70); };
+
+  // ===== Individual localStorage keys =====
+  const KEYS = {
+    pets: 'pigeon_pet_total',
+    cleans: 'pigeon_pet_cleans',
+    bestCombo: 'pigeon_pet_best_combo',
+    skin: 'pigeon_pet_skin',
+  };
+  function getNum(k) {
+    try { return parseInt(localStorage.getItem(k) || '0', 10) || 0; } catch (_) { return 0; }
+  }
+  function setVal(k, v) {
+    try { localStorage.setItem(k, String(v)); } catch (_) {}
+  }
+
+  let totalPets = getNum(KEYS.pets);
+  let totalCleans = getNum(KEYS.cleans);
+  let bestCombo = getNum(KEYS.bestCombo);
+  let combo = 0;
+
+  const SKINS = [
+    { id: 'seoul', name: '서울 둘기', unlock: 0, body: '#8f99a3', dark: '#5f6973', wing: '#6e7882', neck1: '#49a078', neck2: '#8a5ca8', beak: '#d98a5f' },
+    { id: 'white', name: '눈송이 둘기', unlock: 15, body: '#f7f5f0', dark: '#d6d2c9', wing: '#e5e1d8', neck1: '#f0b8c2', neck2: '#c9e0ea', beak: '#e69f73' },
+    { id: 'choco', name: '라떼 둘기', unlock: 35, body: '#b08b6e', dark: '#7c5c43', wing: '#916e54', neck1: '#d99852', neck2: '#6b9479', beak: '#d47c55' },
+  ];
+  let currentSkinId = (() => {
+    try { return localStorage.getItem(KEYS.skin) || 'seoul'; } catch (_) { return 'seoul'; }
+  })();
+  const getSkin = () => SKINS.find((s) => s.id === currentSkinId) || SKINS[0];
+
+  // ===== Canvas & Sizing =====
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  let W = 390, H = 780, DPR = 1;
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    W = Math.max(300, r.width);
+    H = Math.max(500, r.height);
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ===== Game State =====
+  let happiness = 0; // 0..100 -> at 100, pigeon gets SO relaxed it drops a silly poop!
+  let mood = 'normal'; // 'normal' | 'happy' | 'grumpy' | 'pooping'
+  let moodTimer = 0;
+  let blush = 0;
+  let squish = 0;
+  let speechText = '';
+  let speechTimer = 0;
+  let blinkTimer = 2.0;
+  let blink = 0;
+
+  // Individual sleek feathers along head -> back -> tail (can ruffle UP if stroked backwards!)
+  // Each feather: ruff (0 sleek flat .. 1 popped straight up!)
+  const FEATHER_COUNT = 11;
+  const feathers = Array.from({ length: FEATHER_COUNT }, (_, i) => ({
+    idx: i,
+    ruff: 0,
+    shimmer: 0,
+  }));
+
+  // Poops waiting to be cleaned on the park bench!
+  const poops = []; // { id, x, y, scale, cleaned, sparkles }
+
+  // Particles & floating texts
+  const particles = [];
+  const floatTexts = [];
+
+  // Stroke tracking
+  let pointerDown = false;
+  let lastX = 0, lastY = 0;
+  let smoothAccum = 0;
+  let badAccum = 0;
+  let handPos = null; // { x, y, dir }
+
+  // ===== DOM =====
+  const petValEl = document.getElementById('pet-val');
+  const cleanValEl = document.getElementById('clean-val');
+  const comboValEl = document.getElementById('combo-val');
+  const happyFillEl = document.getElementById('happy-fill');
+  const hintChipEl = document.getElementById('hint-chip');
+  const skinsBarEl = document.getElementById('skins-bar');
+  const tissueBtn = document.getElementById('tissue-btn');
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
+  }
+
+  function updateHUD() {
+    petValEl.textContent = totalPets;
+    cleanValEl.textContent = totalCleans;
+    comboValEl.textContent = combo;
+    happyFillEl.style.width = `${Math.min(100, happiness)}%`;
+    tissueBtn.classList.toggle('urgent', poops.length > 0);
+
+    const anyRuffled = feathers.some((f) => f.ruff > 0.35);
+    if (poops.length > 0) {
+      hintChipEl.textContent = '응가를 톡 누르거나 물티슈 버튼으로 치워 주세요! 🧻';
+    } else if (anyRuffled) {
+      hintChipEl.textContent = '깃털이 솟았어요! 머리(왼) → 꼬리(오)로 다시 빗어 주세요!';
+    } else {
+      hintChipEl.textContent = '머리(왼쪽) → 꼬리(오른쪽)로 부드럽게 쓰담아 주세요!';
+    }
+  }
+
+  function renderSkins() {
+    skinsBarEl.innerHTML = '';
+    SKINS.forEach((sk) => {
+      const unlocked = totalPets >= sk.unlock;
+      const btn = document.createElement('button');
+      btn.className = 'skin-btn' + (currentSkinId === sk.id ? ' active' : '') + (unlocked ? '' : ' locked');
+      btn.textContent = unlocked ? `🕊️ ${sk.name}` : `🔒 ${sk.unlock}회`;
+      btn.addEventListener('click', () => {
+        if (!unlocked) {
+          showToast(`복복 ${sk.unlock}번 하면 '${sk.name}'이 놀러 와요!`);
+          return;
+        }
+        currentSkinId = sk.id;
+        setVal(KEYS.skin, sk.id);
+        renderSkins();
+        showToast(`${sk.name}로 갈아탔어요! 구구~`);
+      });
+      skinsBarEl.appendChild(btn);
+    });
+  }
+
+  function getPigeonGeom() {
+    const cx = W * 0.48;
+    const cy = H * 0.56;
+    const sc = Math.min(W / 390, H / 720) * 1.08;
+    return { cx, cy, sc };
+  }
+
+  function spawnParticle(kind, x, y, vx, vy, color, r, maxLife = 0.8) {
+    particles.push({ kind, x, y, vx, vy, color, r, life: 0, maxLife });
+  }
+
+  function spawnFloat(x, y, text, color = '#2f5d47') {
+    floatTexts.push({ x, y, text, color, life: 0, maxLife: 0.95 });
+  }
+
+  function setSpeech(text, dur = 1.4) {
+    speechText = text;
+    speechTimer = dur;
+  }
+
+  // ===== Poop Spawn & Clean =====
+  function dropPoop() {
+    const { cx, cy, sc } = getPigeonGeom();
+    const px = cx + (108 + Math.random() * 28) * sc;
+    const py = cy + (76 + Math.random() * 14) * sc;
+    poops.push({ x: px, y: py, scale: 0.1, wob: 0 });
+    mood = 'pooping';
+    moodTimer = 0.95;
+    squish = 1;
+    sfxPlop();
+    setSpeech('구우… 실례했구… 😳', 1.8);
+    spawnFloat(px, py - 24 * sc, '응가 투하!', '#7a5230');
+    showToast('💩 어머! 너무 편해서 응가를 쌌어요. 치워 주세요!');
+    updateHUD();
+  }
+
+  function cleanAllPoops() {
+    if (poops.length === 0) {
+      showToast('치울 응가가 없어요! 아주 깨끗해요 ✨');
+      return;
+    }
+    const count = poops.length;
+    poops.forEach((p) => {
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI * 2 * i) / 8;
+        spawnParticle('spark', p.x, p.y, Math.cos(a) * 55, Math.sin(a) * 45 - 20, '#ffd966', 4, 0.55);
+      }
+      spawnFloat(p.x, p.y - 22, '싹싹 깨끗! ✨', '#2b7a5b');
+    });
+    poops.length = 0;
+    totalCleans += count;
+    setVal(KEYS.cleans, totalCleans);
+    sfxClean();
+    setSpeech('깨끗해졌구~ 고맙구! 💕', 1.4);
+    happiness = 0;
+    updateHUD();
+  }
+
+  function tryCleanPoopAt(x, y) {
+    for (let i = poops.length - 1; i >= 0; i--) {
+      const p = poops[i];
+      const dx = x - p.x;
+      const dy = y - p.y;
+      if (dx * dx + dy * dy < 38 * 38) {
+        poops.splice(i, 1);
+        totalCleans += 1;
+        setVal(KEYS.cleans, totalCleans);
+        sfxClean();
+        for (let k = 0; k < 8; k++) {
+          const a = (Math.PI * 2 * k) / 8;
+          spawnParticle('spark', p.x, p.y, Math.cos(a) * 52, Math.sin(a) * 42 - 18, '#ffd966', 4, 0.55);
+        }
+        spawnFloat(p.x, p.y - 20, '깨끗! ✨', '#2b7a5b');
+        setSpeech('싹싹 치워 줬구! 🕊️', 1.3);
+        if (poops.length === 0) happiness = Math.max(0, happiness - 100);
+        updateHUD();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // ===== Stroke Handling (Head Left -> Tail Right!) =====
+  function onStrokePoint(x, y, isStart) {
+    if (isStart) {
+      if (tryCleanPoopAt(x, y)) return;
+      pointerDown = true;
+      lastX = x;
+      lastY = y;
+      smoothAccum = 0;
+      badAccum = 0;
+      handPos = { x, y, dir: 0 };
+      return;
+    }
+    if (!pointerDown) return;
+
+    // Swipe over poop also cleans it!
+    tryCleanPoopAt(x, y);
+
+    const dx = x - lastX;
+    const dy = y - lastY;
+    lastX = x;
+    lastY = y;
+
+    const { cx, cy, sc } = getPigeonGeom();
+    // Check if finger is over pigeon's head/back/tail area
+    const relX = (x - cx) / sc;
+    const relY = (y - cy) / sc;
+    const inBody = relX > -125 && relX < 130 && relY > -95 && relY < 85;
+    handPos = { x, y, dir: dx >= 0 ? 1 : -1 };
+    if (!inBody) return;
+
+    // Map finger X (-105..+105) to feather index (0..FEATHER_COUNT-1)
+    const fi = Math.max(0, Math.min(FEATHER_COUNT - 1, Math.floor(((relX + 100) / 200) * FEATHER_COUNT)));
+
+    if (dx > 2.0) {
+      // ✅ CORRECT DIRECTION: Head (left) -> Tail (right)! Smooth & happy!
+      feathers[fi].ruff = Math.max(0, feathers[fi].ruff - 0.55);
+      feathers[fi].shimmer = 1;
+      smoothAccum += dx;
+      badAccum = 0;
+      blush = Math.min(1, blush + 0.08);
+      squish = Math.min(0.6, squish + 0.05);
+
+      if (smoothAccum > 28) {
+        smoothAccum = 0;
+        const hadRuffle = feathers.some((f) => f.ruff > 0.2);
+        // Smooth all nearby feathers down smoothly!
+        feathers.forEach((f, idx) => {
+          if (Math.abs(idx - fi) <= 2) f.ruff = Math.max(0, f.ruff - 0.65);
+        });
+        totalPets += 1;
+        combo += 1;
+        if (combo > bestCombo) {
+          bestCombo = combo;
+          setVal(KEYS.bestCombo, bestCombo);
+        }
+        setVal(KEYS.pets, totalPets);
+        mood = 'happy';
+        moodTimer = 0.7;
+        sfxCoo();
+        spawnParticle('heart', x, y - 16, (Math.random() - 0.5) * 26, -42 - Math.random() * 20, '#ff7aa2', 14, 0.85);
+        if (hadRuffle) {
+          spawnFloat(cx, cy - 110 * sc, '매끈~ 정리 완료!', '#397c5f');
+        } else {
+          const lines = ['구구구…', '보들보들~', '좋구구~', '기분 최고구!'];
+          setSpeech(lines[Math.floor(Math.random() * lines.length)], 1.0);
+        }
+        // Check skin unlock!
+        SKINS.forEach((sk) => {
+          if (sk.unlock === totalPets) {
+            renderSkins();
+            showToast(`🎉 새 친구 '${sk.name}'이 열렸어요!`);
+          }
+        });
+        // Build happiness -> drop silly poop at 100!
+        if (poops.length < 3) {
+          happiness = Math.min(100, happiness + 11);
+          if (happiness >= 100) {
+            happiness = 100;
+            dropPoop();
+          }
+        }
+        updateHUD();
+      }
+    } else if (dx < -2.4) {
+      // ❌ WRONG DIRECTION: Tail (right) -> Head (left)! Feathers POP UP!
+      feathers[fi].ruff = Math.min(1, feathers[fi].ruff + 0.65);
+      if (fi > 0) feathers[fi - 1].ruff = Math.min(1, feathers[fi - 1].ruff + 0.45);
+      badAccum += Math.abs(dx);
+      smoothAccum = 0;
+
+      if (badAccum > 18) {
+        badAccum = 0;
+        combo = 0;
+        mood = 'grumpy';
+        moodTimer = 0.9;
+        sfxRuffle();
+        setSpeech('구룩?! 역결이구!! 💢', 1.2);
+        spawnParticle('feather', x, y - 12, (Math.random() - 0.5) * 65, -45 - Math.random() * 30, getSkin().body, 7, 0.85);
+        spawnFloat(cx, cy - 112 * sc, '깃털 솟음!!', '#c94a38');
+        updateHUD();
+      }
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const r = canvas.getBoundingClientRect();
+    onStrokePoint(e.clientX - r.left, e.clientY - r.top, true);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    onStrokePoint(e.clientX - r.left, e.clientY - r.top, false);
+  });
+  window.addEventListener('pointerup', () => { pointerDown = false; handPos = null; });
+  window.addEventListener('pointercancel', () => { pointerDown = false; handPos = null; });
+
+  tissueBtn.addEventListener('click', cleanAllPoops);
+
+  // ===== Drawing =====
+  function drawBackground(time) {
+    // Cozy sunny park sky & clouds
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.66);
+    sky.addColorStop(0, '#c8e6f7');
+    sky.addColorStop(0.55, '#e8f1ee');
+    sky.addColorStop(1, '#f4ebd8');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Soft clouds
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+    const cloudOffset = (time * 8) % (W + 160);
+    [0.18, 0.72].forEach((rx, i) => {
+      const cx = (rx * W + cloudOffset * (i === 0 ? 0.6 : 0.4)) % (W + 120) - 60;
+      const cy = H * (i === 0 ? 0.16 : 0.24);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.arc(cx + 22, cy - 6, 30, 0, Math.PI * 2);
+      ctx.arc(cx + 48, cy, 22, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Distant park trees
+    const treeY = H * 0.50;
+    ctx.fillStyle = '#9ac28c';
+    for (let i = 0; i < 6; i++) {
+      const tx = (i / 5) * W;
+      ctx.beginPath(); ctx.arc(tx, treeY, 54 + (i % 2) * 18, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#7fb069';
+    ctx.fillRect(0, treeY + 6, W, H * 0.18);
+
+    // Warm wooden park bench where the plump pigeon sits
+    const benchTop = H * 0.60;
+    ctx.fillStyle = '#7c5033';
+    ctx.fillRect(0, benchTop - 36, W, 24);
+    ctx.fillStyle = '#a46e48';
+    ctx.fillRect(0, benchTop, W, 110);
+    ctx.fillStyle = '#8b5a38';
+    ctx.fillRect(0, benchTop + 14, W, 6);
+    ctx.fillRect(0, benchTop + 56, W, 6);
+    ctx.fillStyle = '#5e3b24';
+    ctx.fillRect(0, benchTop + 110, W, H - (benchTop + 110));
+
+    // Subtle direction guide arrow above pigeon
+    const { cx, cy, sc } = getPigeonGeom();
+    const ay = cy - 118 * sc;
+    ctx.save();
+    ctx.globalAlpha = 0.48 + 0.15 * Math.sin(time * 3);
+    ctx.strokeStyle = '#3b6e58';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 56 * sc, ay);
+    ctx.lineTo(cx + 56 * sc, ay);
+    ctx.moveTo(cx + 46 * sc, ay - 9);
+    ctx.lineTo(cx + 56 * sc, ay);
+    ctx.lineTo(cx + 46 * sc, ay + 9);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPigeon(time) {
+    const { cx, cy, sc } = getPigeonGeom();
+    const sk = getSkin();
+    const breathe = Math.sin(time * 2.4) * 3.5 * sc;
+    const sqX = 1 + squish * 0.08;
+    const sqY = 1 - squish * 0.07;
+
+    ctx.save();
+    ctx.translate(cx, cy + breathe);
+    ctx.scale(sc * sqX, sc * sqY);
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(42, 24, 12, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(6, 78, 96, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cute pink pigeon feet
+    ctx.strokeStyle = '#d47c6a';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-22, 58); ctx.lineTo(-26, 76); ctx.lineTo(-40, 79);
+    ctx.moveTo(-26, 76); ctx.lineTo(-14, 80);
+    ctx.moveTo(16, 58); ctx.lineTo(14, 76); ctx.lineTo(0, 79);
+    ctx.moveTo(14, 76); ctx.lineTo(26, 80);
+    ctx.stroke();
+
+    // Plump Tail (right side)
+    ctx.fillStyle = sk.dark;
+    ctx.beginPath();
+    ctx.moveTo(64, 14);
+    ctx.lineTo(138, 34);
+    ctx.lineTo(130, 56);
+    ctx.lineTo(54, 42);
+    ctx.closePath();
+    ctx.fill();
+
+    // Plump Pigeon Body
+    const bodyG = ctx.createRadialGradient(-18, -8, 12, 0, 12, 108);
+    bodyG.addColorStop(0, sk.body);
+    bodyG.addColorStop(1, sk.dark);
+    ctx.fillStyle = bodyG;
+    ctx.beginPath();
+    ctx.ellipse(6, 18, 86, 56, -0.05, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Iridescent shiny neck collar
+    const neckG = ctx.createLinearGradient(-74, -44, -36, 18);
+    neckG.addColorStop(0, sk.neck1);
+    neckG.addColorStop(1, sk.neck2);
+    ctx.fillStyle = neckG;
+    ctx.beginPath();
+    ctx.ellipse(-54, -18, 32, 34, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Round Head (left side!)
+    ctx.fillStyle = sk.body;
+    ctx.beginPath();
+    ctx.arc(-68, -46, 36, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cute beak (pointing left)
+    ctx.fillStyle = sk.beak;
+    ctx.beginPath();
+    ctx.moveTo(-101, -48);
+    ctx.lineTo(-124, -40);
+    ctx.lineTo(-100, -34);
+    ctx.closePath();
+    ctx.fill();
+    // White cere above beak
+    ctx.fillStyle = '#fff9f2';
+    ctx.beginPath();
+    ctx.ellipse(-102, -48, 6, 4, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Wing + subtle dark stripes
+    ctx.fillStyle = sk.wing;
+    ctx.beginPath();
+    ctx.ellipse(16, 22, 62, 33, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(40,46,52,0.28)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(8, 22, 26, -0.6, 0.9);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(28, 24, 24, -0.5, 0.9);
+    ctx.stroke();
+
+    // Individual Back Feathers (the star mechanic: pop STRAIGHT UP when ruffled!!)
+    feathers.forEach((f, i) => {
+      const t = i / (FEATHER_COUNT - 1);
+      const fx = -52 + t * 130;
+      const fy = -32 + Math.sin(t * Math.PI) * -6 + t * 38;
+      const ruffAngle = -0.15 - f.ruff * 1.15; // sleek flat -> popped UP!
+      const len = 24 + f.ruff * 16;
+
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(ruffAngle);
+      ctx.fillStyle = f.shimmer > 0.1 ? '#eef7f2' : (i % 2 === 0 ? sk.body : sk.wing);
+      ctx.strokeStyle = f.ruff > 0.2 ? '#444b52' : 'rgba(50,56,62,0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, -len * 0.15, len * 0.62, 7.5 + f.ruff * 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Eye (happy closed arc / grumpy glare / cute blinking / round shiny)
+    ctx.strokeStyle = '#221c18';
+    ctx.fillStyle = '#221c18';
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    if (mood === 'happy') {
+      ctx.beginPath();
+      ctx.arc(-76, -50, 7, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.stroke();
+    } else if (mood === 'grumpy') {
+      ctx.fillStyle = '#ff6b4a';
+      ctx.beginPath(); ctx.arc(-76, -50, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1b1412';
+      ctx.beginPath(); ctx.arc(-78, -50, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-85, -60); ctx.lineTo(-68, -54);
+      ctx.stroke();
+    } else if (blink > 0) {
+      ctx.beginPath(); ctx.moveTo(-83, -50); ctx.lineTo(-69, -50); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#f28c4b';
+      ctx.beginPath(); ctx.arc(-76, -50, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#181412';
+      ctx.beginPath(); ctx.arc(-77, -50, 3.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-78.5, -51.5, 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Rosy cheek blush
+    if (blush > 0.05) {
+      ctx.fillStyle = `rgba(255, 130, 150, ${blush * 0.52})`;
+      ctx.beginPath(); ctx.ellipse(-70, -34, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Speech bubble
+    if (speechTimer > 0 && speechText) {
+      ctx.fillStyle = '#fffdf8';
+      ctx.strokeStyle = mood === 'grumpy' ? '#c94a38' : '#4c8c72';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.roundRect(-124, -138, 168, 40, 20);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#2b2420';
+      ctx.font = '700 14.5px "Jua", "Pretendard", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(speechText, -40, -118);
+    }
+
+    ctx.restore();
+  }
+
+  function drawPoops(time) {
+    poops.forEach((p) => {
+      const s = p.scale;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(s, s);
+      // Silly clean white-and-gray cartoon bird poop on bench
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.beginPath(); ctx.ellipse(0, 8, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f5f2ea';
+      ctx.strokeStyle = '#9a9386';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(0, 3, 18, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#756f66';
+      ctx.beginPath(); ctx.ellipse(-1, -4, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fffdf7';
+      ctx.beginPath(); ctx.arc(0, -10, 5.5, 0, Math.PI * 2); ctx.fill();
+      // Gentle stink wiggle line
+      ctx.strokeStyle = 'rgba(130, 120, 100, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const wob = Math.sin(time * 5 + p.x) * 3;
+      ctx.moveTo(-6 + wob, -20); ctx.lineTo(-4 - wob, -30);
+      ctx.moveTo(6 - wob, -19); ctx.lineTo(8 + wob, -29);
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  function drawParticles() {
+    particles.forEach((p) => {
+      const a = 1 - p.life / p.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, a);
+      if (p.kind === 'heart') {
+        ctx.font = `${Math.round(p.r)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('💕', p.x, p.y);
+      } else if (p.kind === 'spark') {
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      } else if (p.kind === 'feather') {
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 1.4, p.r * 0.55, p.life * 6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    floatTexts.forEach((t) => {
+      const a = 1 - t.life / t.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, a);
+      ctx.font = '700 15px "Jua", "Pretendard", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 3;
+      ctx.strokeText(t.text, t.x, t.y);
+      ctx.fillStyle = t.color;
+      ctx.fillText(t.text, t.x, t.y);
+      ctx.restore();
+    });
+
+    // Subtle hand sparkle when stroking
+    if (handPos) {
+      ctx.save();
+      ctx.fillStyle = handPos.dir >= 0 ? 'rgba(103, 185, 154, 0.35)' : 'rgba(231, 111, 81, 0.38)';
+      ctx.beginPath(); ctx.arc(handPos.x, handPos.y, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // ===== Main Loop =====
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    const time = now / 1000;
+
+    if (moodTimer > 0) {
+      moodTimer -= dt;
+      if (moodTimer <= 0) mood = 'normal';
+    }
+    if (speechTimer > 0) speechTimer = Math.max(0, speechTimer - dt);
+    blush = Math.max(0, blush - dt * 0.22);
+    squish = Math.max(0, squish - dt * 1.4);
+
+    blinkTimer -= dt;
+    if (blinkTimer <= 0) {
+      blink = 0.14;
+      blinkTimer = 2.4 + Math.random() * 3.0;
+    } else if (blink > 0) blink = Math.max(0, blink - dt);
+
+    feathers.forEach((f) => {
+      f.shimmer = Math.max(0, f.shimmer - dt * 2.5);
+    });
+    poops.forEach((p) => {
+      p.scale = Math.min(1, p.scale + dt * 5.0);
+    });
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life += dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.life >= p.maxLife) particles.splice(i, 1);
+    }
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const t = floatTexts[i];
+      t.life += dt;
+      t.y -= 28 * dt;
+      if (t.life >= t.maxLife) floatTexts.splice(i, 1);
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    drawBackground(time);
+    drawPigeon(time);
+    drawPoops(time);
+    drawParticles();
+
+    requestAnimationFrame(loop);
+  }
+
+  // ===== Certificate PNG =====
+  document.getElementById('cert-btn').addEventListener('click', () => {
+    const off = document.createElement('canvas');
+    off.width = 720; off.height = 960;
+    const c = off.getContext('2d');
+    const bg = c.createLinearGradient(0, 0, 0, 960);
+    bg.addColorStop(0, '#c8e6f7'); bg.addColorStop(1, '#f4ebd8');
+    c.fillStyle = bg; c.fillRect(0, 0, 720, 960);
+    c.fillStyle = '#fffdf8'; c.strokeStyle = '#4c8c72'; c.lineWidth = 8;
+    c.beginPath(); c.roundRect(52, 84, 616, 792, 34); c.fill(); c.stroke();
+    c.fillStyle = '#2d4f40'; c.font = 'bold 42px sans-serif'; c.textAlign = 'center';
+    c.fillText('공인 비둘기 집사 인증서', 360, 185);
+    c.fillStyle = '#6c7c73'; c.font = '600 24px sans-serif';
+    const d = new Date();
+    c.fillText(`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} · 순결 장인`, 360, 236);
+    const rows = [
+      ['누적 복복 횟수', `${totalPets} 번`],
+      ['응가 치운 횟수', `${totalCleans} 번`],
+      ['최고 순결 콤보', `${bestCombo} 연속`],
+      ['현재 파트너', getSkin().name],
+    ];
+    c.textAlign = 'left';
+    rows.forEach(([l, v], idx) => {
+      const y = 365 + idx * 92;
+      c.fillStyle = '#edf4f0';
+      c.beginPath(); c.roundRect(96, y - 46, 528, 68, 16); c.fill();
+      c.fillStyle = '#3b4e45'; c.font = '600 26px sans-serif'; c.fillText(l, 126, y - 4);
+      c.textAlign = 'right'; c.fillStyle = '#2a6f54'; c.font = 'bold 30px sans-serif'; c.fillText(v, 594, y - 4);
+      c.textAlign = 'left';
+    });
+    c.textAlign = 'center'; c.fillStyle = '#c46c44'; c.font = 'bold 28px sans-serif';
+    c.fillText('🕊️ 오늘도 깃털 한 올 안 솟게 지켜냈구!', 360, 810);
+    const a = document.createElement('a');
+    a.href = off.toDataURL('image/png');
+    a.download = `pigeon-pet-cert-${d.getFullYear()}${d.getMonth()+1}${d.getDate()}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    showToast('💌 비둘기 집사 인증서를 저장했어요!');
+  });
+
+  renderSkins();
+  updateHUD();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

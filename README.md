@@ -6,7 +6,8 @@
 
 - 스튜디오 메인: <https://kimnk7014-web.github.io/>
 - 🕊️ 비둘기 광장 살아남기: <https://kimnk7014-web.github.io/pigeon-plaza/>
-- 👀 대표님 몰래 딴짓하기: <https://kimnk7014-web.github.io/secret-slacking/>
+- 🐱 붕어빵 포장마차 &amp; 고양이 손님: <https://kimnk7014-web.github.io/cat-bungeoppang/>
+- 🕊️ 비둘기 복복복: <https://kimnk7014-web.github.io/pigeon-pet/>
 
 ## 들어 있는 것
 
@@ -14,7 +15,8 @@
 | --- | --- |
 | `index.html` | 스튜디오 메인 페이지 (게임 목록·소개) |
 | `pigeon-plaza/index.html` | 🕊️ 비둘기 광장 살아남기 — 순수 HTML/CSS/Canvas 2.5D 생존 게임 (외부 의존성 없음) |
-| `secret-slacking/index.html` | 👀 대표님 몰래 딴짓하기 — 대표님이 등 돌렸을 때만 꾹 눌러 딴짓하는 눈치 게임 (외부 의존성 없음) |
+| `cat-bungeoppang/index.html` | 🐱 붕어빵 포장마차 &amp; 고양이 손님 — 겨울밤 힐링 굽기 게임 (외부 의존성 없음) |
+| `pigeon-pet/index.html` | 🕊️ 비둘기 복복복 — 공원 벤치 비둘기 쓰담쓰담 힐링 게임 (외부 의존성 없음) |
 | `README.md` | 이 문서 |
 
 ## 구성
