@@ -15,21 +15,31 @@
   html, body {
     margin: 0;
     padding: 0;
+    position: fixed;
+    inset: 0;
     width: 100%;
     height: 100%;
     background: #141a15;
     font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
     color: #fffdf8;
     overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: auto;
+    touch-action: none;
   }
 
   .app {
-    position: relative;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
     width: 100%;
     max-width: 560px;
-    height: 100dvh;
-    margin: 0 auto;
+    height: 100%;
     overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
     background: #1c241d;
     box-shadow: 0 20px 60px rgba(0,0,0,0.55);
   }
@@ -634,13 +644,18 @@
   }
 
   stage.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
     const r = stage.getBoundingClientRect();
     onPoint(e.clientX - r.left, e.clientY - r.top, true);
-  });
+  }, { passive: false });
   stage.addEventListener('pointermove', (e) => {
+    e.preventDefault();
     const r = stage.getBoundingClientRect();
     onPoint(e.clientX - r.left, e.clientY - r.top, false);
-  });
+  }, { passive: false });
+  stage.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
+  stage.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
   window.addEventListener('pointerup', () => { pointerDown = false; handPos = null; });
   window.addEventListener('pointercancel', () => { pointerDown = false; handPos = null; });
 
