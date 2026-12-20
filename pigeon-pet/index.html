@@ -436,6 +436,8 @@
   let pointerDown = false;
   let lastX = 0, lastY = 0;
   let goodAccum = 0, badAccum = 0;
+  let strokeCounted = false;   // 1 swipe = 1 real pet!
+  let strokesTowardWalk = 0;   // counts real separate happy strokes until next waddle burst
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -536,6 +538,7 @@
       pointerDown = true;
       lastX = x; lastY = y;
       goodAccum = 0; badAccum = 0;
+      strokeCounted = false;
       handPos = { x, y, dir: 0 };
       return;
     }
@@ -556,33 +559,38 @@
       if (Math.random() < 0.45) {
         spawnParticle('spark', x, y, (Math.random() - 0.5) * 18, -16 - Math.random() * 14, 2.8, '#fff7cc', 0.45);
       }
-      if (goodAccum > 30) {
+      if (goodAccum > 38 && !strokeCounted) {
+        strokeCounted = true;
         goodAccum = 0;
         const wasRuffled = ruffleLevel > 0.25;
-        ruffleLevel = Math.max(0, ruffleLevel - 0.45);
+        ruffleLevel = Math.max(0, ruffleLevel - 0.5);
         totalPets += 1;
         combo += 1;
+        strokesTowardWalk += 1;
         if (combo > bestCombo) { bestCombo = combo; setVal(KEYS.bestCombo, bestCombo); }
         setVal(KEYS.pets, totalPets);
 
-        // Stage 1: calm & sleek (1-2) -> Stage 2: eyes-closed nuzzle purr (3+) -> Stage 3: happy waddle walk (4+ or happiness >= 45)!
-        if (combo >= 2 || happiness >= 22) {
-          nuzzleTimer = 1.85;
+        // Stage 1: calm (1-2) -> Stage 2: eyes-closed purr (3+) -> Stage 3: short happy waddle burst then STOP (every 5 real strokes!)
+        if (combo >= 2 || happiness >= 20) {
+          nuzzleTimer = 1.6;
           sfxPurr();
           spawnFloat(W * 0.32 + birdOffsetX, H * 0.43, '구룩~', '#ffe8f0');
         } else {
           sfxCoo();
         }
-        if (combo >= 4 || happiness >= 45) {
-          walkTimer = 2.1;
+        let startedWalk = false;
+        if (strokesTowardWalk >= 5) {
+          strokesTowardWalk = 0;
+          walkTimer = 1.55; // walk briefly then stop!
+          startedWalk = true;
         }
         spawnParticle('heart', x, y - 16, (Math.random() - 0.5) * 26, -48 - Math.random() * 20, 18, '#ff7aa2', 0.9);
         if (wasRuffled) {
           spawnFloat(x, y - 28, '매끈하게 정리!', '#d8ffea');
           setSpeech('휴~ 살았구…', false, 1.0);
-        } else if (walkTimer > 0.1) {
-          const walkLines = ['뒤뚱뒤뚱 신나구! 🥰', '너무 좋아서 걸을래구~', '구룩구룩 최고구!'];
-          setSpeech(walkLines[Math.floor(Math.random() * walkLines.length)], false, 1.35);
+        } else if (startedWalk) {
+          const walkLines = ['뒤뚱뒤뚱 신나구! 🥰', '조금만 걸어 볼래구~', '기분 좋아서 총총!'];
+          setSpeech(walkLines[Math.floor(Math.random() * walkLines.length)], false, 1.4);
         } else if (nuzzleTimer > 0.1) {
           const purrLines = ['구룩구룩~', '눈 꼭 감고 비빌래구 🥰', '보들보들 좋구~'];
           setSpeech(purrLines[Math.floor(Math.random() * purrLines.length)], false, 1.25);
@@ -590,7 +598,7 @@
           setSpeech('구구… 계속 쓰담아 주구~', false, 1.1);
         }
         if (poops.length < 3) {
-          happiness = Math.min(100, happiness + 11);
+          happiness = Math.min(100, happiness + 16);
           if (happiness >= 100) dropPoop();
         }
         updateHUD();
@@ -599,6 +607,7 @@
       ruffleLevel = Math.min(1, ruffleLevel + 0.22);
       nuzzleTimer = 0;
       walkTimer = 0;
+      strokesTowardWalk = 0;
       badAccum += Math.abs(dx);
       goodAccum = 0;
       if (badAccum > 18) {
