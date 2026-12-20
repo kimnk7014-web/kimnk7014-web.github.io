@@ -676,8 +676,12 @@
     // Shadow tracks pigeon's feet horizontally on the stationary bench!
     birdShadow.style.transform = `translate(calc(-50% + ${totalX.toFixed(1)}px), -50%) scaleX(${(1 - Math.abs(waddleHop) * 0.025).toFixed(3)})`;
 
-    cutNuzzle.style.opacity = nuzzleBlend.toFixed(3);
-    cutRuffle.style.opacity = ruffleLevel.toFixed(3);
+    // Show EXACTLY ONE cutout at a time — never overlap two different head poses!
+    const showRuffle = ruffleLevel > 0.35;
+    const showNuzzle = !showRuffle && nuzzleBlend > 0.35;
+    cutSmooth.style.opacity = (!showRuffle && !showNuzzle) ? '1' : '0';
+    cutNuzzle.style.opacity = showNuzzle ? '1' : '0';
+    cutRuffle.style.opacity = showRuffle ? '1' : '0';
 
     // Speech bubble gently follows pigeon's head
     speechEl.style.left = `calc(28% + ${totalX.toFixed(1)}px)`;
