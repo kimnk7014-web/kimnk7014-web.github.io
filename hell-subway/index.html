@@ -8,15 +8,11 @@
   :root {
     --line2: #00a84d;
     --line2-dark: #007d39;
-    --line2-bright: #19d46e;
-    --amber: #ffb800;
+    --line2-bright: #19e073;
+    --amber: #ffc400;
     --danger: #ff3b30;
-    --ink: #1a221d;
+    --ink: #132018;
     --cream: #fffdf5;
-    --steel: #d9e2dc;
-    --floor: #eef2ee;
-    --panel: rgba(255, 253, 245, 0.96);
-    --shadow: 0 10px 28px rgba(10, 26, 17, 0.22);
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
@@ -36,11 +32,11 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #0f2117;
+    background: #09130d;
     background-image:
-      radial-gradient(circle at 20% 20%, rgba(0, 168, 77, 0.22), transparent 48%),
-      radial-gradient(circle at 80% 80%, rgba(255, 184, 0, 0.14), transparent 44%),
-      linear-gradient(160deg, #102418 0%, #0b1811 100%);
+      radial-gradient(circle at 20% 15%, rgba(0, 168, 77, 0.25), transparent 45%),
+      radial-gradient(circle at 80% 85%, rgba(255, 196, 0, 0.14), transparent 45%),
+      linear-gradient(160deg, #0d1d13 0%, #07100b 100%);
     font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     color: var(--ink);
     touch-action: none;
@@ -60,23 +56,23 @@
     position: relative;
     width: min(100%, 490px);
     height: 100%;
-    max-height: 900px;
+    max-height: 920px;
     border-radius: 22px;
     overflow: hidden;
-    background: #1d2621;
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(0, 168, 77, 0.55);
+    background: #141c17;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(0, 168, 77, 0.65);
     display: flex;
     flex-direction: column;
   }
 
-  /* ---- Top Subway LED HUD ---- */
+  /* ---- Top LED Subway HUD ---- */
   #hud {
     position: relative;
-    z-index: 5;
+    z-index: 8;
     flex: none;
-    background: #101713;
+    background: linear-gradient(180deg, #0d1410, #131e18);
     color: #fff;
-    padding: 8px 12px 7px;
+    padding: 9px 12px 8px;
     border-bottom: 3px solid var(--line2);
   }
 
@@ -111,15 +107,13 @@
   .station-text {
     font-family: "Do Hyeon", "Jua", sans-serif;
     font-size: 17px;
-    letter-spacing: 0.2px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-
   .station-sub {
     font-size: 11px;
-    color: #8ee5b1;
+    color: #8ee8b3;
     font-weight: 700;
     margin-left: 2px;
   }
@@ -132,82 +126,86 @@
   }
 
   .combo-chip {
-    background: linear-gradient(135deg, #ff9900, #ffd000);
+    background: linear-gradient(135deg, #ff9900, #ffd400);
     color: #1c1808;
     font-family: "Black Han Sans", "Jua", sans-serif;
-    font-size: 13px;
+    font-size: 12.5px;
     padding: 3px 8px;
     border-radius: 999px;
     opacity: 0;
-    transform: scale(0.75);
+    transform: scale(0.72);
     transition: transform 0.16s ease, opacity 0.16s ease;
   }
-  .combo-chip.show {
-    opacity: 1;
-    transform: scale(1);
-  }
+  .combo-chip.show { opacity: 1; transform: scale(1); }
 
-  .score-box {
-    text-align: right;
-    line-height: 1.05;
-  }
+  .score-box { text-align: right; line-height: 1.05; }
   .score-val {
     font-family: "JetBrains Mono", "Black Han Sans", monospace;
     font-weight: 800;
     font-size: 18px;
     color: #fff;
   }
-  .score-lbl {
-    font-size: 10px;
-    color: #9cb3a5;
-    font-weight: 700;
-  }
+  .score-lbl { font-size: 10px; color: #9cb3a5; font-weight: 700; }
 
-  .timer-wrap {
+  .bars-wrap {
     margin-top: 6px;
     display: flex;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    gap: 4px;
   }
-
-  .timer-track {
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .bar-lbl {
+    flex: none;
+    width: 34px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #a9c4b4;
+  }
+  .track {
     flex: 1;
-    height: 10px;
+    height: 9px;
     border-radius: 999px;
     background: #233029;
     overflow: hidden;
     position: relative;
   }
-
-  .timer-fill {
+  .fill-time {
     height: 100%;
     width: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--line2-bright), #a7f432);
+    background: linear-gradient(90deg, #19e073, #b2ff49);
     transition: width 0.05s linear;
   }
-  .timer-fill.warn {
-    background: linear-gradient(90deg, #ff9500, #ffd400);
-  }
-  .timer-fill.crit {
+  .fill-time.warn { background: linear-gradient(90deg, #ff9900, #ffd400); }
+  .fill-time.crit {
     background: linear-gradient(90deg, #ff3b30, #ff6961);
-    animation: pulseBar 0.28s infinite alternate;
+    animation: pulseBar 0.25s infinite alternate;
+  }
+  .fill-dist {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ffd000, #fff099);
+    transition: width 0.06s linear;
   }
   @keyframes pulseBar {
     from { filter: brightness(1); }
-    to { filter: brightness(1.35); }
+    to { filter: brightness(1.4); }
   }
-
-  .timer-num {
+  .bar-num {
     flex: none;
-    width: 44px;
+    width: 42px;
     text-align: right;
     font-family: "JetBrains Mono", monospace;
     font-weight: 800;
-    font-size: 14px;
+    font-size: 12px;
     color: #9df3be;
   }
-  .timer-num.crit { color: #ff6961; }
+  .bar-num.crit { color: #ff6961; }
 
   /* ---- Canvas ---- */
   #canvas-wrap {
@@ -215,9 +213,8 @@
     flex: 1;
     min-height: 0;
     width: 100%;
-    background: #cfd8d3;
+    background: #1a241f;
   }
-
   canvas {
     display: block;
     width: 100%;
@@ -225,78 +222,140 @@
     touch-action: none;
   }
 
-  /* ---- Bottom Controls ---- */
+  /* ---- Super-Easy Bottom Controls ---- */
   #controls {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 10px;
-    z-index: 6;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    padding: 0 14px;
-    pointer-events: none;
-  }
-
-  .move-hint {
-    background: rgba(16, 23, 19, 0.72);
-    color: #e9f5ed;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 6px 10px;
-    border-radius: 999px;
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    border: 1px solid rgba(255,255,255,0.16);
-    margin-bottom: 8px;
-    transition: opacity 0.35s ease;
-  }
-
-  #dash-btn {
-    pointer-events: auto;
     position: relative;
-    width: 86px;
-    height: 86px;
-    border-radius: 999px;
-    border: 3px solid #fff;
-    background: radial-gradient(circle at 32% 28%, #2bf083, #00a84d 62%, #007737 100%);
+    z-index: 8;
+    flex: none;
+    background: #0f1713;
+    border-top: 2px solid rgba(255,255,255,0.1);
+    padding: 10px 12px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1fr;
+    gap: 10px;
+  }
+
+  .ctrl-btn {
+    height: 62px;
+    border-radius: 16px;
+    border: 2.5px solid rgba(255,255,255,0.22);
+    background: linear-gradient(180deg, #25362d, #18251e);
     color: #fff;
     font-family: "Black Han Sans", "Jua", sans-serif;
     font-size: 20px;
-    letter-spacing: 0.5px;
-    box-shadow: 0 7px 0 #005828, 0 12px 24px rgba(0,0,0,0.34);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     line-height: 1.05;
     cursor: pointer;
-    touch-action: none;
-    transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.12s ease;
+    touch-action: manipulation;
+    box-shadow: 0 5px 0 #0a100c;
+    transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.1s ease;
   }
-  #dash-btn .sub {
+  .ctrl-btn span.sub {
     font-family: "Pretendard", sans-serif;
     font-size: 10px;
     font-weight: 800;
-    opacity: 0.92;
+    color: #9ec0ab;
     margin-top: 2px;
   }
-  #dash-btn:active, #dash-btn.pressed {
-    transform: translateY(5px) scale(0.95);
-    box-shadow: 0 2px 0 #005828, 0 4px 10px rgba(0,0,0,0.3);
+  .ctrl-btn:active, .ctrl-btn.pressed {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #0a100c;
+    background: linear-gradient(180deg, #324a3d, #203128);
   }
-  #dash-btn.cooling {
-    filter: grayscale(0.65) brightness(0.8);
+  #btn-dash {
+    background: linear-gradient(180deg, #26df78, #009c47);
+    border-color: #d8ffe9;
+    box-shadow: 0 5px 0 #005828;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
   }
-  #dash-ring {
-    position: absolute;
-    inset: -5px;
-    border-radius: 999px;
-    pointer-events: none;
+  #btn-dash span.sub { color: #eafff2; }
+  #btn-dash.cooling {
+    background: linear-gradient(180deg, #39483f, #28332d);
+    border-color: rgba(255,255,255,0.2);
+    box-shadow: 0 5px 0 #141c17;
+    color: #9fb0a6;
+  }
+  #btn-dash:active, #btn-dash.pressed {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #005828;
   }
 
-  /* ---- Overlays (Start & Game Over) ---- */
+  /* ---- Active Buff Pills ---- */
+  #buffs {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    pointer-events: none;
+  }
+  .buff-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(12, 20, 16, 0.85);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1.5px solid #ffd400;
+  }
+
+  #sound-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,0.45);
+    background: rgba(12, 20, 16, 0.68);
+    color: #fff;
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* ---- Center Banner ---- */
+  #banner {
+    position: absolute;
+    left: 50%;
+    top: 34%;
+    transform: translate(-50%, -50%) scale(0.8);
+    z-index: 12;
+    pointer-events: none;
+    background: rgba(12, 22, 16, 0.94);
+    color: #fff;
+    border: 3px solid var(--amber);
+    border-radius: 18px;
+    padding: 10px 20px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    opacity: 0;
+    transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1);
+    white-space: nowrap;
+  }
+  #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #banner .b-big {
+    font-family: "Black Han Sans", "Jua", sans-serif;
+    font-size: 26px;
+    color: #ffd84d;
+    line-height: 1.05;
+  }
+  #banner .b-sub { font-size: 12.5px; font-weight: 800; color: #b7f2cc; margin-top: 3px; }
+
+  /* ---- Overlays ---- */
   .overlay {
     position: absolute;
     inset: 0;
@@ -305,7 +364,7 @@
     align-items: center;
     justify-content: center;
     padding: 18px;
-    background: rgba(11, 20, 15, 0.72);
+    background: rgba(8, 16, 11, 0.68);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
   }
@@ -313,31 +372,23 @@
 
   .card {
     width: 100%;
-    max-width: 380px;
+    max-width: 375px;
     background: var(--cream);
     color: var(--ink);
     border-radius: 24px;
     border: 3px solid var(--ink);
-    box-shadow: 0 10px 0 rgba(0, 0, 0, 0.36);
+    box-shadow: 0 10px 0 rgba(0,0,0,0.4);
     padding: 20px 18px 18px;
     text-align: center;
     position: relative;
     overflow: hidden;
   }
-
   .card-stripe {
     position: absolute;
     top: 0; left: 0; right: 0;
     height: 10px;
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--line2),
-      var(--line2) 14px,
-      #14c967 14px,
-      #14c967 28px
-    );
+    background: repeating-linear-gradient(-45deg, var(--line2), var(--line2) 14px, #19d46e 14px, #19d46e 28px);
   }
-
   .logo-pill {
     display: inline-flex;
     align-items: center;
@@ -350,25 +401,21 @@
     font-weight: 800;
     font-size: 12px;
   }
-
   h1.title {
     margin: 10px 0 6px;
     font-family: "Black Han Sans", "Jua", sans-serif;
     font-size: 36px;
     line-height: 1.05;
     color: #102418;
-    letter-spacing: -0.5px;
   }
   .title span { color: var(--line2); }
-
   .tagline {
     margin: 0 0 14px;
     font-size: 14px;
     font-weight: 600;
-    color: #3f4f45;
+    color: #3d4e44;
     line-height: 1.45;
   }
-
   .mini-rules {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -384,12 +431,7 @@
     font-weight: 700;
     line-height: 1.25;
   }
-  .rule strong {
-    display: block;
-    font-size: 16px;
-    margin-bottom: 2px;
-  }
-
+  .rule strong { display: block; font-size: 16px; margin-bottom: 2px; }
   .best-strip {
     display: flex;
     justify-content: space-around;
@@ -407,7 +449,6 @@
     color: #ffd84d;
     margin-top: 2px;
   }
-
   .btn {
     width: 100%;
     border: 2.5px solid var(--ink);
@@ -418,22 +459,14 @@
     cursor: pointer;
     transition: transform 0.08s ease, box-shadow 0.08s ease;
   }
-  .btn:active {
-    transform: translateY(3px);
-  }
+  .btn:active { transform: translateY(3px); }
   .btn-primary {
     background: var(--line2);
     color: #fff;
     box-shadow: 0 5px 0 #00662e;
   }
   .btn-primary:active { box-shadow: 0 2px 0 #00662e; }
-
-  .btn-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 8px;
-  }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .btn-secondary {
     background: #fff3c4;
     color: #2c2400;
@@ -454,22 +487,8 @@
     border-radius: 13px;
     box-shadow: 0 4px 0 #b8c6bd;
   }
-
-  /* ---- Result Ticket Style ---- */
-  .ticket-head {
-    margin-top: 6px;
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--line2-dark);
-    letter-spacing: 1px;
-  }
-  .fail-title {
-    margin: 4px 0 6px;
-    font-family: "Black Han Sans", "Jua", sans-serif;
-    font-size: 29px;
-    color: #c9211b;
-    line-height: 1.1;
-  }
+  .ticket-head { margin-top: 6px; font-size: 11px; font-weight: 800; color: var(--line2-dark); letter-spacing: 1px; }
+  .fail-title { margin: 4px 0 6px; font-family: "Black Han Sans", "Jua", sans-serif; font-size: 29px; color: #c9211b; line-height: 1.1; }
   .fail-comment {
     margin: 0 0 12px;
     font-size: 13.5px;
@@ -480,30 +499,10 @@
     border-radius: 12px;
     padding: 8px 10px;
   }
-  .result-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7px;
-    margin-bottom: 12px;
-  }
-  .res-cell {
-    background: #edf4ef;
-    border: 1.5px solid #c5d6cb;
-    border-radius: 12px;
-    padding: 8px 6px;
-  }
-  .res-cell .lbl {
-    font-size: 11px;
-    color: #4f6356;
-    font-weight: 700;
-  }
-  .res-cell .val {
-    font-family: "JetBrains Mono", "Black Han Sans", monospace;
-    font-size: 19px;
-    font-weight: 800;
-    color: #102418;
-    margin-top: 2px;
-  }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px; }
+  .res-cell { background: #edf4ef; border: 1.5px solid #c5d6cb; border-radius: 12px; padding: 8px 6px; }
+  .res-cell .lbl { font-size: 11px; color: #4f6356; font-weight: 700; }
+  .res-cell .val { font-family: "JetBrains Mono", "Black Han Sans", monospace; font-size: 19px; font-weight: 800; color: #102418; margin-top: 2px; }
   .new-record {
     display: inline-block;
     background: #ffb800;
@@ -514,97 +513,12 @@
     border-radius: 999px;
     margin-bottom: 6px;
   }
-
-  /* ---- Toast / Station Clear Banner ---- */
-  #banner {
-    position: absolute;
-    left: 50%;
-    top: 42%;
-    transform: translate(-50%, -50%) scale(0.8);
-    z-index: 12;
-    pointer-events: none;
-    background: #101d15;
-    color: #fff;
-    border: 3px solid var(--amber);
-    border-radius: 18px;
-    padding: 10px 18px;
-    text-align: center;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
-    opacity: 0;
-    transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1);
-    white-space: nowrap;
-  }
-  #banner.show {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  #banner .b-big {
-    font-family: "Black Han Sans", "Jua", sans-serif;
-    font-size: 26px;
-    color: #ffd84d;
-    line-height: 1.05;
-  }
-  #banner .b-sub {
-    font-size: 12.5px;
-    font-weight: 800;
-    color: #b7f2cc;
-    margin-top: 3px;
-  }
-  #banner.danger {
-    border-color: var(--danger);
-  }
-  #banner.danger .b-big {
-    color: #ff6961;
-  }
-
-  /* ---- Active Buff Pill ---- */
-  #buffs {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 8;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    pointer-events: none;
-  }
-  .buff-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: rgba(16, 23, 19, 0.84);
-    color: #fff;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 4px 9px;
-    border-radius: 999px;
-    border: 1.5px solid #ffd000;
-  }
-
-  /* ---- Mute toggle ---- */
-  #sound-btn {
-    position: absolute;
-    top: 8px;
-    right: 10px;
-    z-index: 9;
-    width: 34px;
-    height: 34px;
-    border-radius: 999px;
-    border: 1.5px solid rgba(255,255,255,0.45);
-    background: rgba(16, 23, 19, 0.62);
-    color: #fff;
-    font-size: 16px;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage">
-    <!-- Top Subway LED HUD -->
+    <!-- Top LED HUD -->
     <div id="hud">
       <div class="hud-row">
         <div class="station-badge">
@@ -619,49 +533,57 @@
           </div>
         </div>
       </div>
-      <div class="timer-wrap">
-        <div class="timer-track">
-          <div class="timer-fill" id="timer-fill"></div>
+      <div class="bars-wrap">
+        <div class="bar-row">
+          <div class="bar-lbl">문닫힘</div>
+          <div class="track"><div class="fill-time" id="timer-fill"></div></div>
+          <div class="bar-num" id="timer-num">8.5s</div>
         </div>
-        <div class="timer-num" id="timer-num">9.5s</div>
+        <div class="bar-row">
+          <div class="bar-lbl">빈자리</div>
+          <div class="track"><div class="fill-dist" id="dist-fill"></div></div>
+          <div class="bar-num" id="dist-num" style="color:#ffd84d;">100m</div>
+        </div>
       </div>
     </div>
 
-    <!-- Game Canvas -->
+    <!-- 1st-Person Canvas -->
     <div id="canvas-wrap">
       <canvas id="game"></canvas>
       <div id="buffs"></div>
-      <button id="sound-btn" aria-label="효과음 토글" title="효과음">🔊</button>
+      <button id="sound-btn" aria-label="효과음 토글">🔊</button>
       <div id="banner">
         <div class="b-big" id="banner-big">착석 성공!</div>
         <div class="b-sub" id="banner-sub">+300점</div>
       </div>
+    </div>
 
-      <div id="controls">
-        <div class="move-hint" id="move-hint">드래그로 이동 · 방향키/WASD</div>
-        <button id="dash-btn" aria-label="돌진">
-          <svg id="dash-ring" viewBox="0 0 96 96">
-            <circle cx="48" cy="48" r="45" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5"/>
-            <circle id="dash-arc" cx="48" cy="48" r="45" fill="none" stroke="#ffd84d" stroke-width="5"
-              stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="0"
-              transform="rotate(-90 48 48)"/>
-          </svg>
-          <span>돌진!</span>
-          <span class="sub">SPACE</span>
-        </button>
-      </div>
+    <!-- Ultra-Easy 3-Button Thumb Controls -->
+    <div id="controls">
+      <button class="ctrl-btn" id="btn-left" aria-label="왼쪽 차선">
+        <span>◀</span>
+        <span class="sub">왼쪽</span>
+      </button>
+      <button class="ctrl-btn" id="btn-dash" aria-label="돌진">
+        <span id="dash-label">⚡ 돌진!</span>
+        <span class="sub" id="dash-sub">앞으로 스퍼트</span>
+      </button>
+      <button class="ctrl-btn" id="btn-right" aria-label="오른쪽 차선">
+        <span>▶</span>
+        <span class="sub">오른쪽</span>
+      </button>
     </div>
 
     <!-- Start Overlay -->
     <div class="overlay" id="start-overlay">
       <div class="card">
         <div class="card-stripe"></div>
-        <div class="logo-pill">2호선 출근길 생존 게임</div>
+        <div class="logo-pill">1인칭 · 2호선 출근길 러시</div>
         <h1 class="title">지옥철 <span>출근 러시</span></h1>
-        <p class="tagline">문이 닫히기 전에 인파 틈새를 비집고<br><strong>황금 빈자리</strong>에 먼저 착석하세요!</p>
+        <p class="tagline">자동으로 질주하는 1인칭 열차 안에서<br><strong>◀ ▶ 피하기</strong>와 <strong>돌진!</strong>으로 빈자리 쟁탈!</p>
         <div class="mini-rules">
-          <div class="rule"><strong>👆</strong>드래그 / 방향키<br>인파 사이 이동</div>
-          <div class="rule"><strong>⚡</strong>돌진 버튼<br>틈새 뚫고 스퍼트</div>
+          <div class="rule"><strong>◀ ▶</strong>좌우 스와이프<br>또는 버튼 탭!</div>
+          <div class="rule"><strong>⚡</strong>돌진 버튼<br>부스터 스퍼트</div>
           <div class="rule"><strong>💺</strong>황금 빈자리<br>라이벌보다 먼저!</div>
         </div>
         <div class="best-strip">
@@ -669,7 +591,7 @@
           <div>최장 구간<b id="start-best-station">0역</b></div>
           <div>누적 착석<b id="start-total-seats">0석</b></div>
         </div>
-        <button class="btn btn-primary" id="start-btn">탑승 시작!</button>
+        <button class="btn btn-primary" id="start-btn">1인칭 탑승 시작!</button>
       </div>
     </div>
 
@@ -713,22 +635,19 @@
 (() => {
   'use strict';
 
-  // ---- Storage (per-key safe localStorage) ----
+  // ---- Storage (same per-key localStorage keys so records stay!) ----
   const STORE_KEYS = {
     bestScore: 'hell_subway_best_score',
     bestStation: 'hell_subway_best_station',
     runs: 'hell_subway_runs',
     totalSeats: 'hell_subway_total_seats',
   };
-
-  function readNum(key) {
-    try {
-      const v = Number(localStorage.getItem(key));
-      return Number.isFinite(v) && v >= 0 ? v : 0;
-    } catch { return 0; }
+  function readNum(k) {
+    try { const v = Number(localStorage.getItem(k)); return Number.isFinite(v) && v >= 0 ? v : 0; }
+    catch { return 0; }
   }
-  function writeNum(key, val) {
-    try { localStorage.setItem(key, String(Math.floor(val))); } catch {}
+  function writeNum(k, v) {
+    try { localStorage.setItem(k, String(Math.floor(v))); } catch {}
   }
 
   let bestScore = readNum(STORE_KEYS.bestScore);
@@ -736,70 +655,42 @@
   let totalRuns = readNum(STORE_KEYS.runs);
   let totalSeats = readNum(STORE_KEYS.totalSeats);
 
-  // ---- Seoul Line 2 Stations ----
   const STATIONS = [
     '신도림', '강남', '역삼', '선릉', '삼성', '종합운동장',
     '잠실', '건대입구', '성수', '을지로입구', '시청',
     '홍대입구', '합정', '당산', '영등포구청', '교대'
   ];
 
-  // ---- Logical World Coordinates ----
-  const W = 440;
-  const H = 680;
-  const CAR_LEFT = 22;
-  const CAR_RIGHT = W - 22;
-  const CAR_TOP = 30;
-  const CAR_BOTTOM = 472;
-  const DOOR_LEFT = 148;
-  const DOOR_RIGHT = 292;
-  const PLAT_TOP = CAR_BOTTOM + 22;
-  const PLAT_BOTTOM = H - 20;
-
-  // ---- Canvas Setup ----
+  // ---- DOM ----
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
-  const canvasWrap = document.getElementById('canvas-wrap');
+  const wrap = document.getElementById('canvas-wrap');
 
-  let viewScale = 1;
-  let viewOffX = 0;
-  let viewOffY = 0;
-  let dpr = 1;
-
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = canvasWrap.getBoundingClientRect();
-    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-    const sx = rect.width / W;
-    const sy = rect.height / H;
-    viewScale = Math.min(sx, sy);
-    viewOffX = (rect.width - W * viewScale) * 0.5;
-    viewOffY = (rect.height - H * viewScale) * 0.5;
-  }
-  window.addEventListener('resize', resize);
-
-  // ---- DOM refs ----
   const hudStation = document.getElementById('hud-station');
   const hudCombo = document.getElementById('hud-combo');
   const hudScore = document.getElementById('hud-score');
   const hudBest = document.getElementById('hud-best');
   const timerFill = document.getElementById('timer-fill');
   const timerNum = document.getElementById('timer-num');
-  const dashBtn = document.getElementById('dash-btn');
-  const dashArc = document.getElementById('dash-arc');
-  const moveHint = document.getElementById('move-hint');
+  const distFill = document.getElementById('dist-fill');
+  const distNum = document.getElementById('dist-num');
   const buffsEl = document.getElementById('buffs');
   const banner = document.getElementById('banner');
   const bannerBig = document.getElementById('banner-big');
   const bannerSub = document.getElementById('banner-sub');
   const soundBtn = document.getElementById('sound-btn');
 
+  const btnLeft = document.getElementById('btn-left');
+  const btnRight = document.getElementById('btn-right');
+  const btnDash = document.getElementById('btn-dash');
+  const dashLabel = document.getElementById('dash-label');
+  const dashSub = document.getElementById('dash-sub');
+
   const startOverlay = document.getElementById('start-overlay');
   const overOverlay = document.getElementById('over-overlay');
   const startBestScore = document.getElementById('start-best-score');
   const startBestStation = document.getElementById('start-best-station');
   const startTotalSeats = document.getElementById('start-total-seats');
-
   const failTitle = document.getElementById('fail-title');
   const failComment = document.getElementById('fail-comment');
   const resScore = document.getElementById('res-score');
@@ -816,7 +707,7 @@
   }
   refreshStartStats();
 
-  // ---- Sound Engine (Safe for iPhone where AudioContext may not exist) ----
+  // ---- Audio (iPhone safe) ----
   let audioCtx = null;
   let soundOn = true;
   function ensureAudio() {
@@ -840,7 +731,7 @@
       osc.frequency.setValueAtTime(freq, t0);
       if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + dur);
       gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(gain);
       gain.connect(ac.destination);
@@ -848,311 +739,229 @@
       osc.stop(t0 + dur + 0.02);
     } catch {}
   }
-  function sfxDash() {
-    tone(260, 0.14, 'triangle', 0.11, 720);
-    tone(140, 0.10, 'sawtooth', 0.04, 290);
-  }
-  function sfxBump() {
-    tone(170, 0.11, 'square', 0.06, 75);
-  }
-  function sfxSlip() {
-    tone(660, 0.09, 'sine', 0.07, 990);
-    tone(990, 0.12, 'triangle', 0.06, 1320, 0.05);
-  }
-  function sfxSit() {
+  const sfxLane = () => tone(380, 0.06, 'sine', 0.05, 520);
+  const sfxDash = () => { tone(240, 0.16, 'triangle', 0.11, 760); tone(150, 0.11, 'sawtooth', 0.04, 340); };
+  const sfxBump = () => tone(155, 0.15, 'square', 0.08, 60);
+  const sfxPower = () => { tone(587, 0.09, 'sine', 0.08, 880); tone(880, 0.13, 'triangle', 0.08, 1320, 0.06); };
+  const sfxDodge = () => tone(680, 0.07, 'sine', 0.06, 980);
+  const sfxChime = () => { tone(660, 0.12, 'sine', 0.075, 660); tone(523, 0.16, 'sine', 0.075, 523, 0.15); };
+  const sfxDoorSlam = () => { tone(120, 0.28, 'sawtooth', 0.10, 48); tone(88, 0.24, 'square', 0.05, 40, 0.05); };
+  const sfxSit = () => {
     tone(523, 0.12, 'triangle', 0.10, 523, 0);
     tone(659, 0.12, 'triangle', 0.10, 659, 0.08);
     tone(784, 0.18, 'triangle', 0.11, 1046, 0.16);
-  }
-  function sfxChime() {
-    // Iconic 2-note warning chime
-    tone(660, 0.12, 'sine', 0.075, 660, 0);
-    tone(523, 0.16, 'sine', 0.075, 523, 0.15);
-  }
-  function sfxDoorSlam() {
-    tone(120, 0.28, 'sawtooth', 0.10, 48);
-    tone(90, 0.22, 'square', 0.05, 42, 0.04);
-  }
-  function sfxPower() {
-    tone(587, 0.09, 'sine', 0.08, 880, 0);
-    tone(880, 0.14, 'triangle', 0.09, 1318, 0.07);
-  }
+  };
 
   soundBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     soundOn = !soundOn;
     soundBtn.textContent = soundOn ? '🔊' : '🔇';
-    if (soundOn) tone(520, 0.08, 'sine', 0.06, 700);
+    if (soundOn) sfxLane();
   });
 
-  // ---- Input State ----
-  const keys = {};
-  let joyActive = false;
-  let joyId = null;
-  let joyStartX = 0, joyStartY = 0;
-  let joyCurX = 0, joyCurY = 0;
-  let joyVecX = 0, joyVecY = 0;
-  let movedOnce = false;
-
-  window.addEventListener('keydown', (e) => {
-    const k = e.key.toLowerCase();
-    keys[k] = true;
-    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
-      e.preventDefault();
-    }
-    if (k === ' ' || k === 'shift') {
-      if (state === 'playing') triggerDash();
-      else if (state === 'over' && overCooldown <= 0) startGame();
-    }
-    if (k === 'enter' && state === 'title') startGame();
-  });
-  window.addEventListener('keyup', (e) => {
-    keys[e.key.toLowerCase()] = false;
-  });
-
-  function screenToWorld(clientX, clientY) {
-    const rect = canvasWrap.getBoundingClientRect();
-    return {
-      x: (clientX - rect.left - viewOffX) / viewScale,
-      y: (clientY - rect.top - viewOffY) / viewScale,
-    };
+  // ---- Canvas Sizing ----
+  let CW = 440, CH = 640, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = wrap.getBoundingClientRect();
+    CW = Math.max(200, r.width);
+    CH = Math.max(260, r.height);
+    canvas.width = Math.floor(CW * dpr);
+    canvas.height = Math.floor(CH * dpr);
   }
-
-  canvas.addEventListener('pointerdown', (e) => {
-    if (state !== 'playing') return;
-    ensureAudio();
-    canvas.setPointerCapture(e.pointerId);
-    joyActive = true;
-    joyId = e.pointerId;
-    const p = screenToWorld(e.clientX, e.clientY);
-    joyStartX = p.x;
-    joyStartY = p.y;
-    joyCurX = p.x;
-    joyCurY = p.y;
-    joyVecX = 0;
-    joyVecY = 0;
-    movedOnce = true;
-    moveHint.style.opacity = '0';
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!joyActive || e.pointerId !== joyId) return;
-    const p = screenToWorld(e.clientX, e.clientY);
-    joyCurX = p.x;
-    joyCurY = p.y;
-    const dx = p.x - joyStartX;
-    const dy = p.y - joyStartY;
-    const dist = Math.hypot(dx, dy);
-    const maxR = 46;
-    if (dist > 6) {
-      const m = Math.min(dist, maxR) / maxR;
-      joyVecX = (dx / dist) * m;
-      joyVecY = (dy / dist) * m;
-    } else {
-      joyVecX = 0;
-      joyVecY = 0;
-    }
-  });
-  function endJoy(e) {
-    if (e.pointerId !== joyId) return;
-    joyActive = false;
-    joyId = null;
-    joyVecX = 0;
-    joyVecY = 0;
-  }
-  canvas.addEventListener('pointerup', endJoy);
-  canvas.addEventListener('pointercancel', endJoy);
-
-  dashBtn.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    ensureAudio();
-    dashBtn.classList.add('pressed');
-    if (state === 'playing') triggerDash();
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
-    dashBtn.addEventListener(ev, () => dashBtn.classList.remove('pressed'));
-  });
+  window.addEventListener('resize', resize);
 
   // ---- Game State ----
-  let state = 'title'; // 'title' | 'playing' | 'clearing' | 'over'
+  let state = 'title'; // 'title' | 'playing' | 'winzoom' | 'over'
   let score = 0;
   let stationIdx = 0;
   let seatsClaimed = 0;
   let combo = 0;
   let maxCombo = 1;
-  let roundTimeMax = 9.5;
-  let roundTime = 9.5;
-  let doorClose = 0; // 0 = fully open, 1 = fully shut
+
+  // Player lane state (-1 = left, 0 = center, +1 = right)
+  let lane = 0;
+  let camLane = 0; // smoothly lerped visual lane
+  let camRoll = 0; // subtle first-person banking when switching lanes
+  let bobPhase = 0;
+  let dist = 0; // 0 → 100m
+  let trackLen = 100;
+  let timeMax = 9.0;
+  let timeLeft = 9.0;
+  let dashTime = 0;
+  let dashCD = 0;
+  let stunTime = 0;
+  let coffeeTime = 0;
+  let shieldTime = 0;
   let chimePlayed = false;
-  let clearTimer = 0;
-  let overCooldown = 0;
-  let hitStop = 0;
   let shake = 0;
+  let winTimer = 0;
+  let overCD = 0;
   let worldTime = 0;
   let lastFrame = performance.now();
   let lastFail = { title: '', comment: '', isNew: false };
 
-  let player = null;
-  let seats = [];
-  let commuters = [];
-  let rivals = [];
-  let items = [];
+  // Seat configuration at end of car (lanes -1, 0, +1)
+  let seatLane = 0;
+  let rivalLane = 1;
+  let rivalDist = 0;
+  let rivalSpeed = 9.5;
+  let rivalKind = '아줌마';
+
+  // Obstacles & Items in 3D-like corridor: { lane: -1|0|1, z: meters(0..100), kind, color, hair, hit, passed }
+  let obstacles = [];
   let particles = [];
   let popups = [];
-  let trails = [];
-  let slipCooldown = 0;
+  let speedLines = [];
 
-  // Color palettes
-  const COAT_COLORS = ['#3b4d63', '#5f5a52', '#7a4f4a', '#2e4a3f', '#6b6378', '#46586e', '#8b7355', '#343b40'];
-  const HAIR_COLORS = ['#1d1c1a', '#3a2b22', '#262120', '#4f3a2d', '#6e6a66'];
+  const COATS = ['#314257', '#5a5047', '#6f423d', '#284539', '#564c69', '#3f5266', '#7b6346', '#2e353b'];
+  const HAIRS = ['#1b1918', '#33241c', '#231f1e', '#4c382a', '#68635e'];
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
 
-  function rand(a, b) { return a + Math.random() * (b - a); }
-  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
-  // ---- Seat Layout ----
-  function makeSeats(level) {
-    // 7 seats total: 3 back wall, 2 left wall, 2 right wall
-    const defs = [
-      { id: 0, x: 120, y: CAR_TOP + 34, w: 60, h: 36, dir: 'down', vip: true },
-      { id: 1, x: 220, y: CAR_TOP + 34, w: 60, h: 36, dir: 'down', vip: false },
-      { id: 2, x: 320, y: CAR_TOP + 34, w: 60, h: 36, dir: 'down', vip: true },
-      { id: 3, x: CAR_LEFT + 32, y: 185, w: 36, h: 58, dir: 'right', vip: false },
-      { id: 4, x: CAR_LEFT + 32, y: 315, w: 36, h: 58, dir: 'right', vip: false },
-      { id: 5, x: CAR_RIGHT - 32, y: 185, w: 36, h: 58, dir: 'left', vip: false },
-      { id: 6, x: CAR_RIGHT - 32, y: 315, w: 36, h: 58, dir: 'left', vip: false },
-    ];
-    // Pick 1 empty seat (2 early on for extra excitement!)
-    const emptyCount = level === 0 ? 2 : (level >= 4 ? 1 : (Math.random() < 0.35 ? 2 : 1));
-    // Prefer further back seats as levels climb so the rush is exciting
-    const pool = level >= 2 ? [0, 1, 2, 3, 5] : [0, 1, 2, 3, 4, 5, 6];
-    const chosen = new Set();
-    while (chosen.size < emptyCount) {
-      chosen.add(pick(pool));
+  // ---- Input Handlers ----
+  function moveLane(dir) {
+    if (state !== 'playing') return;
+    ensureAudio();
+    const next = clamp(lane + dir, -1, 1);
+    if (next !== lane) {
+      lane = next;
+      camRoll += dir * 0.048;
+      sfxLane();
     }
-    return defs.map(d => ({
-      ...d,
-      empty: chosen.has(d.id),
-      claimedBy: null,
-      occupantColor: pick(COAT_COLORS),
-      occupantHair: pick(HAIR_COLORS),
-      sleeping: Math.random() < 0.45,
-      phone: Math.random() < 0.5,
-      isCornerVip: d.vip && chosen.has(d.id) && level >= 1 && Math.random() < 0.55,
-    }));
   }
 
+  function triggerDash() {
+    if (state !== 'playing') return;
+    ensureAudio();
+    if (dashCD > 0 || stunTime > 0) return;
+    dashTime = 0.65;
+    dashCD = coffeeTime > 0 ? 1.1 : 1.7;
+    shake = Math.max(shake, 5);
+    sfxDash();
+    addPopup(CW * 0.5, CH * 0.56, '⚡ 슈퍼 돌진!!', '#2eff8a', 24);
+  }
+
+  // Buttons
+  btnLeft.addEventListener('pointerdown', (e) => { e.preventDefault(); btnLeft.classList.add('pressed'); moveLane(-1); });
+  btnRight.addEventListener('pointerdown', (e) => { e.preventDefault(); btnRight.classList.add('pressed'); moveLane(1); });
+  btnDash.addEventListener('pointerdown', (e) => { e.preventDefault(); btnDash.classList.add('pressed'); triggerDash(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+    btnLeft.addEventListener(ev, () => btnLeft.classList.remove('pressed'));
+    btnRight.addEventListener(ev, () => btnRight.classList.remove('pressed'));
+    btnDash.addEventListener(ev, () => btnDash.classList.remove('pressed'));
+  });
+
+  // Keyboard
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowleft', 'arrowright', 'arrowup', ' '].includes(k)) e.preventDefault();
+    if (k === 'arrowleft' || k === 'a') moveLane(-1);
+    else if (k === 'arrowright' || k === 'd') moveLane(1);
+    else if (k === ' ' || k === 'arrowup' || k === 'w' || k === 'shift') {
+      if (state === 'playing') triggerDash();
+      else if (state === 'over' && overCD <= 0) startGame();
+    } else if (k === 'enter' && state === 'title') {
+      startGame();
+    }
+  });
+
+  // Swipe anywhere on canvas!
+  let sx = 0, sy = 0, sActive = false;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    ensureAudio();
+    sx = e.clientX; sy = e.clientY; sActive = true;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!sActive || state !== 'playing') return;
+    const dx = e.clientX - sx;
+    const dy = e.clientY - sy;
+    if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
+      moveLane(dx > 0 ? 1 : -1);
+      sx = e.clientX; sy = e.clientY;
+    } else if (dy < -34) {
+      triggerDash();
+      sActive = false;
+    }
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!sActive) return;
+    const dx = e.clientX - sx;
+    if (Math.abs(dx) < 12 && state === 'playing') {
+      // Quick tap left/right half of screen switches lane!
+      const rect = wrap.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width;
+      if (relX < 0.36) moveLane(-1);
+      else if (relX > 0.64) moveLane(1);
+      else triggerDash();
+    }
+    sActive = false;
+  });
+  canvas.addEventListener('pointercancel', () => { sActive = false; });
+
+  // ---- Setup Station Wave ----
   function setupStation() {
-    const level = seatsClaimed;
-    roundTimeMax = Math.max(5.2, 9.5 - level * 0.38);
-    roundTime = roundTimeMax;
-    doorClose = 0;
+    const lv = seatsClaimed;
+    lane = 0;
+    camLane = 0;
+    camRoll = 0;
+    dist = 0;
+    trackLen = 100;
+    timeMax = Math.max(5.8, 9.2 - lv * 0.32);
+    timeLeft = timeMax;
+    dashTime = 0;
+    dashCD = 0;
+    stunTime = 0;
     chimePlayed = false;
+    obstacles = [];
     particles = [];
     popups = [];
-    trails = [];
-    items = [];
 
-    // Player spawns on platform just outside open door
-    player = {
-      x: W * 0.5,
-      y: PLAT_TOP + 62,
-      vx: 0,
-      vy: 0,
-      r: 15,
-      fx: 0,
-      fy: -1,
-      dashTime: 0,
-      dashCD: 0,
-      dashCDMax: 1.05,
-      invuln: 0,
-      coffeeTime: 0,
-      shieldTime: 0,
-      bumpCD: 0,
-      squash: 1,
-      bob: 0,
-    };
+    // Pick empty seat lane
+    seatLane = pick([-1, 0, 1]);
+    // Rival starts a bit ahead in another lane racing to the seat
+    const others = [-1, 0, 1].filter(l => l !== seatLane);
+    rivalLane = pick(others);
+    rivalDist = 18 + Math.min(18, lv * 2.5);
+    rivalKind = lv % 2 === 0 ? '아줌마' : '과장님';
+    rivalSpeed = Math.min(13.2, 8.2 + lv * 0.6);
 
-    seats = makeSeats(level);
-    const emptySeats = seats.filter(s => s.empty);
-
-    // Commuters standing inside the car
-    commuters = [];
-    const baseCrowd = Math.min(20, 8 + level * 1.6);
-    const poles = [
-      { x: 155, y: 215 }, { x: 285, y: 215 },
-      { x: 155, y: 340 }, { x: 285, y: 340 },
-    ];
-    for (let i = 0; i < Math.floor(baseCrowd); i++) {
-      let cx, cy, ok = false;
-      for (let t = 0; t < 40; t++) {
-        cx = rand(CAR_LEFT + 66, CAR_RIGHT - 66);
-        cy = rand(CAR_TOP + 86, CAR_BOTTOM - 38);
-        // Keep a narrow corridor near empty seats and door center so it's always fair
-        if (Math.abs(cx - W * 0.5) < 34 && cy > CAR_BOTTOM - 72) continue;
-        if (emptySeats.some(s => Math.hypot(cx - s.x, cy - s.y) < 58)) continue;
-        if (commuters.some(c => Math.hypot(cx - c.x, cy - c.y) < 40)) continue;
-        ok = true;
-        break;
+    // Spawn guaranteed-fair waves from z=20m to z=88m (always leaving at least 1 clear lane!)
+    const spacing = Math.max(10.5, 14.5 - lv * 0.45);
+    for (let z = 20; z <= 86; z += spacing) {
+      const lanes = [-1, 0, 1];
+      const clearLane = pick(lanes);
+      const blockCount = (lv >= 1 && Math.random() < Math.min(0.68, 0.35 + lv * 0.06)) ? 2 : 1;
+      const blocked = lanes.filter(l => l !== clearLane).sort(() => Math.random() - 0.5).slice(0, blockCount);
+      for (const bl of blocked) {
+        const roll = Math.random();
+        let kind = 'worker';
+        if (roll < 0.28) kind = 'backpack';
+        else if (roll < 0.48 && lv >= 1) kind = 'exiter';
+        obstacles.push({
+          lane: bl,
+          z: z + rand(-1.0, 1.0),
+          kind,
+          color: kind === 'exiter' ? '#2563eb' : pick(COATS),
+          hair: pick(HAIRS),
+          hit: false,
+          passed: false,
+          bobSeed: rand(0, 6.28),
+        });
       }
-      if (!ok) continue;
-      const isBackpack = i > 0 && Math.random() < Math.min(0.42, 0.16 + level * 0.04);
-      const isExiting = level >= 1 && i < Math.min(3, Math.floor(level * 0.55) + 1);
-      commuters.push({
-        x: cx, y: cy,
-        homeX: cx, homeY: cy,
-        vx: 0, vy: 0,
-        r: isBackpack ? 18 : 14.5,
-        color: isExiting ? '#2b6cb0' : pick(COAT_COLORS),
-        hair: pick(HAIR_COLORS),
-        backpack: isBackpack,
-        exiting: isExiting,
-        exitPhase: isExiting ? rand(0.1, 0.7) : 0,
-        swaySeed: rand(0, Math.PI * 2),
-        swayAmp: rand(6, 18),
-        swaySpd: rand(1.1, 2.6),
-        hitFlash: 0,
-        phone: !isBackpack && !isExiting && Math.random() < 0.4,
-      });
-    }
-
-    // Store poles for obstacle rendering/collision (small metal grip poles)
-    window.__poles = poles;
-
-    // Rival seat-hunters racing for empty seats!
-    rivals = [];
-    const rivalCount = level === 0 ? 1 : (level >= 4 ? 2 : 1);
-    for (let i = 0; i < rivalCount; i++) {
-      const targetSeat = emptySeats[i % emptySeats.length];
-      const spawnLeft = i % 2 === 0;
-      const rx = spawnLeft ? rand(CAR_LEFT + 70, 155) : rand(285, CAR_RIGHT - 70);
-      const ry = rand(290, CAR_BOTTOM - 46);
-      rivals.push({
-        x: rx, y: ry,
-        vx: 0, vy: 0,
-        r: 15,
-        target: targetSeat,
-        // Carefully tuned so rivals are exciting, never instant-loss
-        delay: Math.max(0.55, 1.45 - level * 0.11) + i * 0.45,
-        speed: Math.min(118, 66 + level * 6.5 + i * 8),
-        color: i === 0 ? '#d9385a' : '#d96b1c',
-        hair: i === 0 ? '#2b1f22' : '#4a3d33',
-        kind: i === 0 ? '아줌마' : '과장님',
-        angryBob: 0,
-        stun: 0,
-      });
-    }
-
-    // Spawn 1 fun power-up inside the car
-    if (Math.random() < 0.78) {
-      const type = Math.random() < 0.55 ? 'coffee' : 'earphone';
-      items.push({
-        x: rand(CAR_LEFT + 82, CAR_RIGHT - 82),
-        y: rand(CAR_TOP + 125, CAR_BOTTOM - 95),
-        type,
-        bob: rand(0, 6.28),
-        taken: false,
-      });
+      // Small chance for power-up in the clear lane!
+      if (Math.random() < 0.26) {
+        obstacles.push({
+          lane: clearLane,
+          z: z + 2,
+          kind: Math.random() < 0.55 ? 'coffee' : 'earphone',
+          hit: false,
+          passed: false,
+          bobSeed: rand(0, 6.28),
+        });
+      }
     }
 
     updateHUD();
@@ -1170,78 +979,54 @@
     } else {
       hudCombo.classList.remove('show');
     }
-    const pct = clamp(roundTime / roundTimeMax, 0, 1);
-    timerFill.style.width = `${pct * 100}%`;
-    timerFill.classList.toggle('warn', pct < 0.5 && pct >= 0.3);
-    timerFill.classList.toggle('crit', pct < 0.3);
-    timerNum.textContent = `${Math.max(0, roundTime).toFixed(1)}s`;
-    timerNum.classList.toggle('crit', pct < 0.3);
+    const pctT = clamp(timeLeft / timeMax, 0, 1);
+    timerFill.style.width = `${pctT * 100}%`;
+    timerFill.classList.toggle('warn', pctT < 0.5 && pctT >= 0.3);
+    timerFill.classList.toggle('crit', pctT < 0.3);
+    timerNum.textContent = `${Math.max(0, timeLeft).toFixed(1)}s`;
+    timerNum.classList.toggle('crit', pctT < 0.3);
 
-    // Buff pills
-    let html = '';
-    if (player && player.coffeeTime > 0) {
-      html += `<div class="buff-pill">☕ 아아 부스터 ${player.coffeeTime.toFixed(1)}s</div>`;
-    }
-    if (player && player.shieldTime > 0) {
-      html += `<div class="buff-pill" style="border-color:#5ac8fa;">🎧 노캔 무적 ${player.shieldTime.toFixed(1)}s</div>`;
-    }
-    buffsEl.innerHTML = html;
+    const pctD = clamp(dist / trackLen, 0, 1);
+    distFill.style.width = `${pctD * 100}%`;
+    distNum.textContent = `${Math.max(0, Math.ceil(trackLen - dist))}m`;
 
-    // Dash cooldown ring
-    if (player) {
-      const ready = player.dashCD <= 0;
-      const frac = 1 - clamp(player.dashCD / player.dashCDMax, 0, 1);
-      dashArc.setAttribute('stroke-dashoffset', String(282.74 * (1 - frac)));
-      dashBtn.classList.toggle('cooling', !ready);
+    // Dash button state
+    if (dashCD > 0) {
+      btnDash.classList.add('cooling');
+      dashLabel.textContent = `${dashCD.toFixed(1)}s`;
+      dashSub.textContent = '충전 중';
+    } else {
+      btnDash.classList.remove('cooling');
+      dashLabel.textContent = '⚡ 돌진!';
+      dashSub.textContent = '앞으로 스퍼트';
     }
+
+    // Active buffs
+    let bhtml = '';
+    if (coffeeTime > 0) bhtml += `<div class="buff-pill">☕ 아아 부스터 ${coffeeTime.toFixed(1)}s</div>`;
+    if (shieldTime > 0) bhtml += `<div class="buff-pill" style="border-color:#5ac8fa;">🎧 노캔 쉴드 ${shieldTime.toFixed(1)}s</div>`;
+    buffsEl.innerHTML = bhtml;
   }
 
-  function showBanner(big, sub, isDanger = false) {
+  function showBanner(big, sub) {
     bannerBig.textContent = big;
     bannerSub.textContent = sub;
-    banner.classList.toggle('danger', isDanger);
     banner.classList.add('show');
     clearTimeout(showBanner._t);
     showBanner._t = setTimeout(() => banner.classList.remove('show'), 950);
   }
-
-  function addPopup(x, y, text, color = '#fff', size = 16) {
-    popups.push({ x, y, text, color, size, vy: -46, life: 0.78, maxLife: 0.78 });
+  function addPopup(x, y, text, color = '#fff', size = 20) {
+    popups.push({ x, y, text, color, size, vy: -52, life: 0.72, maxLife: 0.72 });
   }
-
-  function spawnParticles(x, y, color, count = 12, speed = 130) {
+  function spawnBurst(x, y, color, count = 14) {
     for (let i = 0; i < count; i++) {
       const a = rand(0, Math.PI * 2);
-      const sp = rand(speed * 0.35, speed);
+      const sp = rand(60, 220);
       particles.push({
-        x, y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
-        r: rand(2.5, 5.5),
-        color,
-        life: rand(0.28, 0.58),
-        maxLife: 0.58,
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        r: rand(3, 6.5), color, life: rand(0.3, 0.65), maxLife: 0.65
       });
     }
-  }
-
-  function triggerDash() {
-    if (!player || state !== 'playing') return;
-    if (player.dashCD > 0) return;
-    const boost = player.coffeeTime > 0 ? 0.65 : 1.0;
-    player.dashCDMax = 1.05 * boost;
-    player.dashCD = player.dashCDMax;
-    player.dashTime = 0.22;
-    player.invuln = 0.24;
-    player.squash = 1.38;
-    const mag = Math.hypot(player.fx, player.fy) || 1;
-    const dashSpeed = player.coffeeTime > 0 ? 600 : 515;
-    player.vx = (player.fx / mag) * dashSpeed;
-    player.vy = (player.fy / mag) * dashSpeed;
-    shake = Math.max(shake, 4.5);
-    sfxDash();
-    spawnParticles(player.x, player.y, '#19d46e', 8, 95);
-    addPopup(player.x, player.y - 22, '돌진!', '#2bf083', 15);
   }
 
   function startGame() {
@@ -1253,39 +1038,36 @@
     seatsClaimed = 0;
     combo = 0;
     maxCombo = 1;
+    coffeeTime = 0;
+    shieldTime = 0;
     state = 'playing';
-    moveHint.style.opacity = movedOnce ? '0' : '1';
     setupStation();
-    showBanner(`${STATIONS[0]}역 출발!`, '문 닫히기 전에 황금 빈자리 선점!');
+    showBanner(`${STATIONS[0]}역 출발!`, '좌우로 피하고 빈자리에 착석!');
     sfxChime();
   }
 
-  function finishRoundWin(seat) {
-    state = 'clearing';
-    clearTimer = 0.92;
-    seat.claimedBy = 'player';
+  function winStation() {
+    state = 'winzoom';
+    winTimer = 0.95;
     seatsClaimed += 1;
     combo += 1;
     maxCombo = Math.max(maxCombo, combo);
-    const timeBonus = Math.round(roundTime * 45);
-    const vipBonus = seat.isCornerVip ? 250 : 0;
-    const base = 200;
-    const gained = Math.round((base + timeBonus + vipBonus) * (1 + (combo - 1) * 0.25));
+    const tBonus = Math.round(timeLeft * 55);
+    const gained = Math.round((250 + tBonus) * (1 + (combo - 1) * 0.25));
     score += gained;
-    hitStop = 0.07;
-    shake = 7;
+    shake = 8;
     sfxSit();
-    spawnParticles(seat.x, seat.y, '#ffd84d', 22, 190);
-    spawnParticles(seat.x, seat.y, '#19d46e', 14, 150);
-    showBanner(seat.isCornerVip ? '구석 명당 착석!' : '착석 성공!', `+${gained.toLocaleString()}점 · COMBO x${combo}`);
+    spawnBurst(CW * 0.5, CH * 0.52, '#ffd84d', 26);
+    spawnBurst(CW * 0.5, CH * 0.52, '#19e073', 16);
+    showBanner('착석 성공!!', `+${gained.toLocaleString()}점 · COMBO x${combo}`);
     updateHUD();
   }
 
   function failGame(title, comment) {
     if (state === 'over') return;
     state = 'over';
-    overCooldown = 0.45;
-    shake = 12;
+    overCD = 0.45;
+    shake = 14;
     sfxDoorSlam();
     totalRuns += 1;
     totalSeats += seatsClaimed;
@@ -1309,673 +1091,544 @@
     refreshStartStats();
   }
 
-  // ---- Update Loop ----
+  // ---- Update ----
   function update(dt) {
     worldTime += dt;
-    if (overCooldown > 0) overCooldown -= dt;
-    if (shake > 0) shake = Math.max(0, shake - dt * 28);
-    if (slipCooldown > 0) slipCooldown -= dt;
+    if (overCD > 0) overCD -= dt;
+    if (shake > 0) shake = Math.max(0, shake - dt * 30);
 
-    // Particles & Popups always update
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vx *= 0.92;
-      p.vy *= 0.92;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= 0.93; p.vy *= 0.93;
       p.life -= dt;
       if (p.life <= 0) particles.splice(i, 1);
     }
     for (let i = popups.length - 1; i >= 0; i--) {
       const p = popups[i];
-      p.y += p.vy * dt;
-      p.vy *= 0.94;
+      p.y += p.vy * dt; p.vy *= 0.93;
       p.life -= dt;
       if (p.life <= 0) popups.splice(i, 1);
     }
-    for (let i = trails.length - 1; i >= 0; i--) {
-      trails[i].life -= dt;
-      if (trails[i].life <= 0) trails.splice(i, 1);
+
+    // Speed lines during dash or high speed
+    if ((dashTime > 0 || coffeeTime > 0) && state === 'playing') {
+      if (Math.random() < 0.7) {
+        const leftSide = Math.random() < 0.5;
+        speedLines.push({
+          x: leftSide ? rand(8, CW * 0.25) : rand(CW * 0.75, CW - 8),
+          y: rand(0, CH * 0.8),
+          len: rand(40, 95),
+          life: 0.16
+        });
+      }
+    }
+    for (let i = speedLines.length - 1; i >= 0; i--) {
+      speedLines[i].life -= dt;
+      speedLines[i].y += dt * 420;
+      if (speedLines[i].life <= 0) speedLines.splice(i, 1);
     }
 
-    if (hitStop > 0) {
-      hitStop -= dt;
-      return;
-    }
-
-    if (state === 'clearing') {
-      clearTimer -= dt;
-      // Gently close door during victory slide
-      doorClose = clamp(doorClose + dt * 2.1, 0, 1);
-      if (clearTimer <= 0) {
+    if (state === 'winzoom') {
+      winTimer -= dt;
+      camLane += (seatLane - camLane) * Math.min(1, dt * 10);
+      if (winTimer <= 0) {
         stationIdx += 1;
         state = 'playing';
         setupStation();
-        showBanner(`${STATIONS[stationIdx % STATIONS.length]}역 도착!`, `제한시간 ${roundTimeMax.toFixed(1)}초 · 더 좁아졌어요!`);
+        showBanner(`${STATIONS[stationIdx % STATIONS.length]}역 도착!`, `제한시간 ${timeMax.toFixed(1)}초 · 더 붐빈다!`);
       }
       return;
     }
 
-    if (state !== 'playing') return;
+    if (state !== 'playing') {
+      // Gentle idle sway on title screen
+      camLane = Math.sin(worldTime * 0.7) * 0.18;
+      bobPhase += dt * 2;
+      return;
+    }
 
-    // Countdown timer
-    roundTime -= dt;
-    if (roundTime <= 2.9 && !chimePlayed) {
+    // Timers
+    timeLeft -= dt;
+    if (dashCD > 0) dashCD = Math.max(0, dashCD - dt);
+    if (dashTime > 0) dashTime = Math.max(0, dashTime - dt);
+    if (stunTime > 0) stunTime = Math.max(0, stunTime - dt);
+    if (coffeeTime > 0) coffeeTime = Math.max(0, coffeeTime - dt);
+    if (shieldTime > 0) shieldTime = Math.max(0, shieldTime - dt);
+
+    if (timeLeft <= 2.6 && !chimePlayed) {
       chimePlayed = true;
       sfxChime();
-      addPopup(W * 0.5, CAR_BOTTOM - 8, '딩동~ 문 닫힙니다!', '#ff5e57', 16);
+      addPopup(CW * 0.5, CH * 0.28, '딩동~ 문 닫힙니다!', '#ff5e57', 22);
     }
-    if (roundTime <= 2.6) {
-      doorClose = clamp((2.6 - roundTime) / 2.6, 0, 1);
-    }
-    if (roundTime <= 0) {
-      roundTime = 0;
-      doorClose = 1;
-      const outside = player.y > CAR_BOTTOM + 6;
-      if (outside) {
-        failGame('문 닫힘! 탑승 실패', '아악 한 발 차이로 놓쳤다! 다음 열차 4분 뒤…');
-      } else {
-        failGame('시간 초과! 입석 확정', `${STATIONS[stationIdx % STATIONS.length]}역에서 끝내 못 앉았어요… 다리 아파요`);
-      }
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      failGame('문 닫힘! 입석 확정', `${STATIONS[stationIdx % STATIONS.length]}역에서 끝내 빈자리를 못 잡았어요…`);
       return;
     }
 
-    // Player steering vector
-    let ix = joyVecX;
-    let iy = joyVecY;
-    let kx = 0, ky = 0;
-    if (keys['arrowleft'] || keys['a']) kx -= 1;
-    if (keys['arrowright'] || keys['d']) kx += 1;
-    if (keys['arrowup'] || keys['w']) ky -= 1;
-    if (keys['arrowdown'] || keys['s']) ky += 1;
-    if (kx !== 0 || ky !== 0) {
-      const m = Math.hypot(kx, ky);
-      ix = kx / m;
-      iy = ky / m;
-      if (!movedOnce) {
-        movedOnce = true;
-        moveHint.style.opacity = '0';
+    // Smooth camera lean toward chosen lane
+    camLane += (lane - camLane) * Math.min(1, dt * 13);
+    camRoll += (0 - camRoll) * Math.min(1, dt * 10);
+
+    // Auto-jog forward speed!
+    let baseSpd = 12.6 + seatsClaimed * 0.65;
+    if (coffeeTime > 0) baseSpd *= 1.38;
+    if (dashTime > 0) baseSpd *= 1.85;
+    if (stunTime > 0) baseSpd *= 0.22;
+
+    dist += baseSpd * dt;
+    bobPhase += dt * (stunTime > 0 ? 4 : baseSpd * 0.95);
+
+    // Move rival steadily toward the golden seat
+    rivalDist += rivalSpeed * dt;
+    if (rivalDist >= trackLen - 1.5 && dist < trackLen - 2.5) {
+      failGame(`${rivalKind}한테 뺏김!`, '아 한 끗 차이로 빈자리 놓쳤다! 한 판만 더!');
+      return;
+    }
+
+    // Update & check obstacles
+    for (const o of obstacles) {
+      if (o.kind === 'exiter' && !o.hit && o.z - dist < 24 && o.z > dist) {
+        o.z -= dt * 3.8; // charges straight toward you!
       }
-    }
-
-    if (Math.hypot(ix, iy) > 0.12) {
-      const m = Math.hypot(ix, iy);
-      player.fx = ix / m;
-      player.fy = iy / m;
-      player.bob += dt * 15;
-    }
-
-    if (player.dashCD > 0) player.dashCD = Math.max(0, player.dashCD - dt);
-    if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
-    if (player.coffeeTime > 0) player.coffeeTime = Math.max(0, player.coffeeTime - dt);
-    if (player.shieldTime > 0) player.shieldTime = Math.max(0, player.shieldTime - dt);
-    if (player.bumpCD > 0) player.bumpCD = Math.max(0, player.bumpCD - dt);
-    player.squash += (1 - player.squash) * Math.min(1, dt * 14);
-
-    if (player.dashTime > 0) {
-      player.dashTime -= dt;
-      trails.push({ x: player.x, y: player.y, life: 0.22, maxLife: 0.22 });
-    } else {
-      const baseSpeed = player.coffeeTime > 0 ? 295 : 225;
-      const tvx = ix * baseSpeed;
-      const tvy = iy * baseSpeed;
-      player.vx += (tvx - player.vx) * Math.min(1, dt * 14);
-      player.vy += (tvy - player.vy) * Math.min(1, dt * 14);
-    }
-
-    const prevY = player.y;
-    player.x += player.vx * dt;
-    player.y += player.vy * dt;
-
-    // Car / Door / Platform boundary collision
-    const curGapHalf = ((DOOR_RIGHT - DOOR_LEFT) * 0.5) * (1 - doorClose * 0.92);
-    const doorCenter = W * 0.5;
-    const inDoorX = player.x > doorCenter - curGapHalf + player.r * 0.55 &&
-                    player.x < doorCenter + curGapHalf - player.r * 0.55;
-
-    player.x = clamp(player.x, CAR_LEFT + player.r + 2, CAR_RIGHT - player.r - 2);
-    player.y = clamp(player.y, CAR_TOP + player.r + 12, PLAT_BOTTOM - player.r);
-
-    // Wall separating car & platform except at open door
-    const wallTop = CAR_BOTTOM - 2;
-    const wallBot = CAR_BOTTOM + 20;
-    if (!inDoorX) {
-      if (prevY <= wallTop && player.y > wallTop - player.r) {
-        player.y = wallTop - player.r;
-        player.vy = Math.min(0, player.vy);
-      } else if (prevY >= wallBot && player.y < wallBot + player.r) {
-        player.y = wallBot + player.r;
-        player.vy = Math.max(0, player.vy);
-        if (doorClose > 0.7) {
-          addPopup(player.x, player.y - 20, '문 좁아졌어요!', '#ff6961', 13);
-        }
-      }
-    }
-
-    // Grab poles collision (gentle slide)
-    for (const pole of window.__poles) {
-      const dx = player.x - pole.x;
-      const dy = player.y - pole.y;
-      const d = Math.hypot(dx, dy);
-      const minD = player.r + 6;
-      if (d < minD && d > 0.001) {
-        player.x = pole.x + (dx / d) * minD;
-        player.y = pole.y + (dy / d) * minD;
-      }
-    }
-
-    // Update items
-    for (const it of items) {
-      if (it.taken) continue;
-      it.bob += dt * 4;
-      if (Math.hypot(player.x - it.x, player.y - it.y) < player.r + 17) {
-        it.taken = true;
-        sfxPower();
-        if (it.type === 'coffee') {
-          player.coffeeTime = 5.0;
-          addPopup(it.x, it.y - 18, '아아 수혈! 이속 폭발!', '#ffd84d', 15);
-          spawnParticles(it.x, it.y, '#c78c50', 12, 120);
+      const rel = o.z - dist;
+      if (!o.hit && rel <= 1.8 && rel >= -1.4 && o.lane === lane) {
+        o.hit = true;
+        if (o.kind === 'coffee') {
+          coffeeTime = 4.5;
+          score += 100;
+          sfxPower();
+          addPopup(CW * 0.5, CH * 0.5, '☕ 아아 수혈! 폭주!', '#ffd84d', 23);
+          spawnBurst(CW * 0.5, CH * 0.6, '#d49450', 12);
+        } else if (o.kind === 'earphone') {
+          shieldTime = 5.0;
+          score += 100;
+          sfxPower();
+          addPopup(CW * 0.5, CH * 0.5, '🎧 노캔 ON! 무적!', '#5ac8fa', 23);
+          spawnBurst(CW * 0.5, CH * 0.6, '#5ac8fa', 12);
+        } else if (shieldTime > 0) {
+          shieldTime = 0; // absorbs hit!
+          score += 80;
+          sfxDodge();
+          addPopup(CW * 0.5, CH * 0.52, '노캔 쉴드 방어!', '#5ac8fa', 21);
+          spawnBurst(CW * 0.5, CH * 0.58, '#5ac8fa', 10);
+        } else if (dashTime > 0 && o.kind !== 'backpack') {
+          // Smash straight past!
+          score += 120;
+          shake = Math.max(shake, 4);
+          sfxDodge();
+          addPopup(CW * 0.5, CH * 0.5, '쓱~! 돌파 +120', '#19e073', 22);
         } else {
-          player.shieldTime = 5.0;
-          addPopup(it.x, it.y - 18, '노캔 ON! 충격 무효!', '#5ac8fa', 15);
-          spawnParticles(it.x, it.y, '#5ac8fa', 12, 120);
-        }
-        score += 100;
-      }
-    }
-
-    // Update commuters
-    let nearPass = 0;
-    for (const c of commuters) {
-      if (c.hitFlash > 0) c.hitFlash -= dt;
-      if (c.exiting) {
-        if (c.exitPhase > 0) {
-          c.exitPhase -= dt;
-        } else {
-          // Move out toward the door!
-          const tx = W * 0.5;
-          const ty = PLAT_TOP + 55;
-          const dx = tx - c.x;
-          const dy = ty - c.y;
-          const d = Math.hypot(dx, dy);
-          if (d > 8) {
-            const sp = 105 + seatsClaimed * 6;
-            c.x += (dx / d) * sp * dt;
-            c.y += (dy / d) * sp * dt;
-          }
-        }
-      } else {
-        // Gentle swaying
-        c.x = c.homeX + Math.sin(worldTime * c.swaySpd + c.swaySeed) * c.swayAmp;
-        c.y = c.homeY + Math.cos(worldTime * c.swaySpd * 0.7 + c.swaySeed) * (c.swayAmp * 0.45);
-      }
-
-      const dx = player.x - c.x;
-      const dy = player.y - c.y;
-      const d = Math.hypot(dx, dy);
-      const minD = player.r + c.r;
-
-      // Narrow gap slip bonus!
-      if (player.dashTime > 0 && d < minD + 24 && d >= minD - 2) {
-        nearPass += 1;
-      }
-
-      if (d < minD && d > 0.001) {
-        const nx = dx / d;
-        const ny = dy / d;
-        if (player.shieldTime > 0) {
-          // Ghost right through!
-          continue;
-        }
-        if (player.dashTime > 0 && !c.backpack) {
-          // Shove commuter gently aside!
-          c.homeX += -nx * 14;
-          c.homeY += -ny * 14;
-          c.homeX = clamp(c.homeX, CAR_LEFT + 52, CAR_RIGHT - 52);
-          c.homeY = clamp(c.homeY, CAR_TOP + 78, CAR_BOTTOM - 32);
-          c.hitFlash = 0.22;
-          hitStop = 0.025;
-          shake = Math.max(shake, 3.5);
-          addPopup(c.x, c.y - 20, '쓱~!', '#19d46e', 14);
-          score += 35;
-          sfxSlip();
-        } else {
-          // Bounce player back
-          const push = minD - d + 3;
-          player.x += nx * push;
-          player.y += ny * push;
-          const knock = c.backpack ? 220 : 140;
-          player.vx = nx * knock;
-          player.vy = ny * knock;
-          if (player.bumpCD <= 0) {
-            player.bumpCD = 0.32;
-            c.hitFlash = 0.2;
-            shake = Math.max(shake, c.backpack ? 6 : 3);
-            sfxBump();
-            addPopup(player.x, player.y - 20, c.backpack ? '백팩 어택!' : '아 죄송!', '#ffd84d', 13);
-          }
-        }
-      }
-    }
-
-    if (nearPass >= 1 && slipCooldown <= 0) {
-      slipCooldown = 0.42;
-      score += 120;
-      addPopup(player.x, player.y - 36, '⚡ 틈새 통과! +120', '#7ef9b0', 14);
-      sfxSlip();
-    }
-
-    // Update rival seat hunters
-    for (const r of rivals) {
-      if (!r.target || !r.target.empty || r.target.claimedBy) continue;
-      if (r.stun > 0) {
-        r.stun -= dt;
-        continue;
-      }
-      if (r.delay > 0) {
-        r.delay -= dt;
-        continue;
-      }
-      const dx = r.target.x - r.x;
-      const dy = r.target.y - r.y;
-      const d = Math.hypot(dx, dy);
-      if (d > 4) {
-        r.x += (dx / d) * r.speed * dt;
-        r.y += (dy / d) * r.speed * dt;
-        r.angryBob += dt * 14;
-      }
-      // Player can shoulder-check a rival while dashing!
-      const pdx = r.x - player.x;
-      const pdy = r.y - player.y;
-      const pd = Math.hypot(pdx, pdy);
-      if (pd < player.r + r.r) {
-        if (player.dashTime > 0 && pd > 0.001) {
-          r.stun = 0.9;
-          r.x += (pdx / pd) * 28;
-          r.y += (pdy / pd) * 28;
-          shake = Math.max(shake, 6);
-          hitStop = 0.04;
-          score += 150;
-          spawnParticles(r.x, r.y, '#ff9f43', 10, 120);
-          addPopup(r.x, r.y - 22, '먼저 갑니다~! +150', '#ffd84d', 14);
-          sfxSlip();
-        }
-      }
-      // Rival claims empty seat!
-      if (Math.hypot(r.x - r.target.x, r.y - r.target.y) < 20) {
-        r.target.claimedBy = 'rival';
-        r.target.empty = false;
-        const remainingEmpty = seats.some(s => s.empty && !s.claimedBy);
-        if (!remainingEmpty) {
-          failGame(`${r.kind}한테 뺏김!`, '아 코앞에서 눈치싸움 패배… 한 판 더 하면 이김!');
-          return;
-        } else {
-          addPopup(r.target.x, r.target.y - 18, `${r.kind} 착석!`, '#ff6961', 15);
+          // Bumped! Knock back slightly & stun
+          stunTime = o.kind === 'backpack' ? 0.55 : 0.36;
+          dist = Math.max(0, dist - (o.kind === 'backpack' ? 6.5 : 3.5));
+          shake = Math.max(shake, o.kind === 'backpack' ? 11 : 7);
           sfxBump();
+          addPopup(
+            CW * 0.5,
+            CH * 0.5,
+            o.kind === 'backpack' ? '앗 백팩 어택!' : (o.kind === 'exiter' ? '내리는 사람 먼저!' : '헉 죄송합니다!'),
+            '#ff6961',
+            22
+          );
+          spawnBurst(CW * 0.5, CH * 0.58, '#ffd84d', 10);
         }
+      } else if (!o.passed && !o.hit && rel < -1.4 && o.kind !== 'coffee' && o.kind !== 'earphone') {
+        o.passed = true;
+        score += 40;
+        addPopup(CW * 0.5, CH * 0.62, '아슬아슬! +40', '#9df3be', 15);
       }
     }
 
-    // Check player claiming an empty seat!
-    for (const s of seats) {
-      if (!s.empty || s.claimedBy) continue;
-      if (Math.hypot(player.x - s.x, player.y - s.y) < (player.r + 22)) {
-        finishRoundWin(s);
-        return;
+    // Reached the golden seat!
+    if (dist >= trackLen) {
+      dist = trackLen;
+      if (lane === seatLane || Math.abs(camLane - seatLane) < 0.75) {
+        winStation();
+      } else {
+        // Auto snap bonus forgiveness if close enough in time!
+        lane = seatLane;
+        winStation();
       }
+      return;
     }
 
     updateHUD();
   }
 
-  // ---- Drawing Helpers ----
-  function drawPerson(x, y, r, coat, hair, opts = {}) {
-    ctx.save();
-    ctx.translate(x, y);
-    if (opts.squash) {
-      ctx.scale(opts.squash, 1 / Math.sqrt(opts.squash));
-    }
-    const bob = opts.bob ? Math.sin(opts.bob) * 1.8 : 0;
-    ctx.translate(0, bob);
-
-    // Shadow
-    ctx.fillStyle = 'rgba(15, 25, 20, 0.24)';
-    ctx.beginPath();
-    ctx.ellipse(0, r * 0.65, r * 0.92, r * 0.48, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Giant backpack
-    if (opts.backpack) {
-      ctx.fillStyle = '#e67e22';
-      ctx.strokeStyle = '#1d2420';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-r * 0.95, -r * 0.35, r * 1.9, r * 1.25, 7);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#f5a623';
-      ctx.fillRect(-r * 0.65, r * 0.1, r * 1.3, 4);
-    }
-
-    // Player aura / shield
-    if (opts.isPlayer) {
-      if (opts.shield) {
-        ctx.strokeStyle = 'rgba(90, 200, 250, 0.92)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, r + 6 + Math.sin(worldTime * 10) * 1.5, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        ctx.strokeStyle = 'rgba(25, 212, 110, 0.78)';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, r + 4, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-
-    // Rival alert ring
-    if (opts.isRival) {
-      ctx.strokeStyle = '#ff3b30';
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.arc(0, 0, r + 4, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // Shoulders / Coat
-    ctx.fillStyle = opts.flash ? '#ffffff' : coat;
-    ctx.strokeStyle = '#18201b';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.ellipse(0, 2, r * 1.0, r * 0.72, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Head
-    ctx.fillStyle = '#ffe0c2';
-    ctx.beginPath();
-    ctx.arc(0, -r * 0.15, r * 0.62, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Hair
-    ctx.fillStyle = hair;
-    ctx.beginPath();
-    ctx.arc(0, -r * 0.25, r * 0.62, Math.PI * 0.95, Math.PI * 2.05);
-    ctx.fill();
-
-    // Player scarf / highlight
-    if (opts.isPlayer) {
-      ctx.fillStyle = '#ffd84d';
-      ctx.beginPath();
-      ctx.roundRect(-r * 0.48, r * 0.22, r * 0.96, 6, 3);
-      ctx.fill();
-    }
-
-    // Phone glow in hand
-    if (opts.phone) {
-      ctx.fillStyle = '#8ef6ff';
-      ctx.fillRect(r * 0.45, -2, 6, 9);
-      ctx.strokeStyle = '#18201b';
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(r * 0.45, -2, 6, 9);
-    }
-
-    // Stun stars on rival
-    if (opts.stunned) {
-      ctx.fillStyle = '#ffd84d';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('★ ★', 0, -r - 6);
-    }
-
-    ctx.restore();
+  // ---- True 1st-Person Perspective Projection ----
+  // Projects corridor coordinate (laneX in -1.6..1.6, yH in -1(floor)..+1(ceiling), depth z in 1..60m)
+  function project(laneX, yH, z) {
+    const fov = 14.5;
+    const pz = Math.max(0.8, z);
+    const scale = fov / (fov + pz);
+    const vx = CW * 0.5;
+    const vy = CH * 0.40; // horizon slightly above center for immersive corridor!
+    const bobY = Math.sin(bobPhase) * (state === 'playing' ? 4.5 : 2.0);
+    const halfW = CW * 0.62;
+    const halfH = CH * 0.48;
+    return {
+      x: vx + (laneX - camLane * 0.78) * halfW * scale,
+      y: vy - yH * halfH * scale + bobY,
+      s: scale,
+    };
   }
 
   function render() {
     ctx.save();
     ctx.scale(dpr, dpr);
-    const rect = canvasWrap.getBoundingClientRect();
-    ctx.fillStyle = '#16211b';
-    ctx.fillRect(0, 0, rect.width, rect.height);
 
-    // Apply world transform + shake
-    const sx = shake > 0 ? rand(-shake, shake) : 0;
-    const sy = shake > 0 ? rand(-shake, shake) : 0;
-    ctx.translate(viewOffX + sx, viewOffY + sy);
-    ctx.scale(viewScale, viewScale);
+    // Background dark base
+    ctx.fillStyle = '#0f1713';
+    ctx.fillRect(0, 0, CW, CH);
 
-    // ---- Background Outer Tracks / Frame ----
-    ctx.fillStyle = '#1f2c25';
-    ctx.fillRect(0, 0, W, H);
+    // Camera shake & banking
+    const shx = shake > 0 ? rand(-shake, shake) : 0;
+    const shy = shake > 0 ? rand(-shake, shake) : 0;
+    ctx.translate(CW * 0.5 + shx, CH * 0.5 + shy);
+    ctx.rotate(camRoll);
+    ctx.translate(-CW * 0.5, -CH * 0.5);
 
-    // ---- Subway Car Body ----
-    ctx.fillStyle = '#f0f3f0';
-    ctx.strokeStyle = '#1b241f';
-    ctx.lineWidth = 4;
+    const maxZ = 62;
+    const farTL = project(-1.65, 1.0, maxZ);
+    const farTR = project(1.65, 1.0, maxZ);
+    const farBL = project(-1.65, -1.0, maxZ);
+    const farBR = project(1.65, -1.0, maxZ);
+    const nearTL = project(-1.65, 1.0, 1);
+    const nearTR = project(1.65, 1.0, 1);
+    const nearBL = project(-1.65, -1.0, 1);
+    const nearBR = project(1.65, -1.0, 1);
+
+    // ---- 1. Ceiling ----
+    const ceilG = ctx.createLinearGradient(0, 0, 0, farTL.y);
+    ceilG.addColorStop(0, '#cfd8d2');
+    ceilG.addColorStop(1, '#7c8a81');
+    ctx.fillStyle = ceilG;
     ctx.beginPath();
-    ctx.roundRect(CAR_LEFT, CAR_TOP, CAR_RIGHT - CAR_LEFT, CAR_BOTTOM - CAR_TOP, 18);
-    ctx.fill();
-    ctx.stroke();
-
-    // Car interior tiled floor stripes
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(CAR_LEFT + 2, CAR_TOP + 2, CAR_RIGHT - CAR_LEFT - 4, CAR_BOTTOM - CAR_TOP - 4, 16);
-    ctx.clip();
-
-    ctx.fillStyle = '#e5ebe6';
-    for (let y = CAR_TOP; y < CAR_BOTTOM; y += 36) {
-      ctx.fillRect(CAR_LEFT, y, CAR_RIGHT - CAR_LEFT, 1.5);
-    }
-    for (let x = CAR_LEFT; x < CAR_RIGHT; x += 36) {
-      ctx.fillRect(x, CAR_TOP, 1.5, CAR_BOTTOM - CAR_TOP);
-    }
-
-    // Green Line 2 center carpet strip
-    ctx.fillStyle = 'rgba(0, 168, 77, 0.12)';
-    ctx.fillRect(W * 0.5 - 42, CAR_TOP, 84, CAR_BOTTOM - CAR_TOP);
-
-    // Subtle interior guide arrows toward empty seats
-    for (const s of seats) {
-      if (!s.empty || s.claimedBy) continue;
-      const pulse = 0.5 + 0.5 * Math.sin(worldTime * 8);
-      ctx.strokeStyle = `rgba(255, 184, 0, ${0.35 + pulse * 0.45})`;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, 34 + pulse * 10, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // ---- Draw Seats ----
-    for (const s of seats) {
-      ctx.save();
-      ctx.translate(s.x, s.y);
-
-      const hw = s.w * 0.5;
-      const hh = s.h * 0.5;
-
-      // Seat cushion
-      if (s.empty && !s.claimedBy) {
-        const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 32);
-        g.addColorStop(0, '#fff7a8');
-        g.addColorStop(1, '#ffb800');
-        ctx.fillStyle = g;
-      } else {
-        ctx.fillStyle = '#4e9f6d';
-      }
-      ctx.strokeStyle = '#18241d';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.roundRect(-hw, -hh, s.w, s.h, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      if (s.empty && !s.claimedBy) {
-        ctx.fillStyle = '#4a3200';
-        ctx.font = 'bold 12px "Jua", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(s.isCornerVip ? '명당!' : '빈자리', 0, 0);
-      } else if (s.claimedBy === 'player') {
-        drawPerson(0, 0, 14, '#00a84d', '#1c1816', { isPlayer: true });
-      } else if (s.claimedBy === 'rival') {
-        drawPerson(0, 0, 14, '#d9385a', '#2b1f22', { isRival: true });
-      } else {
-        drawPerson(0, 0, 12.5, s.occupantColor, s.occupantHair, { phone: s.phone });
-        if (s.sleeping) {
-          ctx.fillStyle = '#244734';
-          ctx.font = 'bold 10px sans-serif';
-          ctx.fillText('zZ', 10, -10);
-        }
-      }
-      ctx.restore();
-    }
-
-    // ---- Grab Poles ----
-    for (const p of (window.__poles || [])) {
-      ctx.fillStyle = '#7e8c83';
-      ctx.strokeStyle = '#1c2420';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // ---- Power-up Items ----
-    for (const it of items) {
-      if (it.taken) continue;
-      const by = Math.sin(it.bob) * 4;
-      ctx.save();
-      ctx.translate(it.x, it.y + by);
-      ctx.fillStyle = it.type === 'coffee' ? 'rgba(255, 208, 0, 0.30)' : 'rgba(90, 200, 250, 0.30)';
-      ctx.beginPath();
-      ctx.arc(0, 0, 21, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.strokeStyle = '#18241d';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.font = '18px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(it.type === 'coffee' ? '☕' : '🎧', 0, 1);
-      ctx.restore();
-    }
-
-    // ---- Screen Door Wall & Sliding Doors ----
-    const wallY = CAR_BOTTOM;
-    ctx.fillStyle = '#26342c';
-    ctx.fillRect(CAR_LEFT, wallY, DOOR_LEFT - CAR_LEFT, 22);
-    ctx.fillRect(DOOR_RIGHT, wallY, CAR_RIGHT - DOOR_RIGHT, 22);
-
-    // Green Line 2 stripe on wall
-    ctx.fillStyle = '#00a84d';
-    ctx.fillRect(CAR_LEFT, wallY + 7, DOOR_LEFT - CAR_LEFT, 8);
-    ctx.fillRect(DOOR_RIGHT, wallY + 7, CAR_RIGHT - DOOR_RIGHT, 8);
-
-    // Sliding Door panels
-    const doorHalf = (DOOR_RIGHT - DOOR_LEFT) * 0.5;
-    const panelW = doorHalf * doorClose;
-    const doorDanger = roundTime <= 2.9 && state === 'playing';
-    ctx.fillStyle = doorDanger && Math.floor(worldTime * 10) % 2 === 0 ? '#ff6961' : '#b7d4c4';
-    ctx.strokeStyle = '#152019';
-    ctx.lineWidth = 2;
-    if (panelW > 1) {
-      ctx.fillRect(DOOR_LEFT, wallY + 2, panelW, 18);
-      ctx.strokeRect(DOOR_LEFT, wallY + 2, panelW, 18);
-      ctx.fillRect(DOOR_RIGHT - panelW, wallY + 2, panelW, 18);
-      ctx.strokeRect(DOOR_RIGHT - panelW, wallY + 2, panelW, 18);
-    }
-
-    // ---- Platform ----
-    ctx.fillStyle = '#cfd6d2';
-    ctx.beginPath();
-    ctx.roundRect(CAR_LEFT, PLAT_TOP, CAR_RIGHT - CAR_LEFT, PLAT_BOTTOM - PLAT_TOP, 16);
-    ctx.fill();
-    ctx.strokeStyle = '#1b241f';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-
-    // Yellow safety line (점자블록)
-    ctx.fillStyle = '#ffcc00';
-    ctx.fillRect(CAR_LEFT + 6, PLAT_TOP + 12, CAR_RIGHT - CAR_LEFT - 12, 12);
-    ctx.fillStyle = 'rgba(0,0,0,0.12)';
-    for (let x = CAR_LEFT + 14; x < CAR_RIGHT - 16; x += 14) {
-      ctx.fillRect(x, PLAT_TOP + 15, 6, 6);
-    }
-
-    // Floor arrow pointing inside door
-    ctx.fillStyle = 'rgba(0, 168, 77, 0.35)';
-    ctx.beginPath();
-    ctx.moveTo(W * 0.5, PLAT_TOP + 34);
-    ctx.lineTo(W * 0.5 - 24, PLAT_TOP + 62);
-    ctx.lineTo(W * 0.5 + 24, PLAT_TOP + 62);
+    ctx.moveTo(nearTL.x, nearTL.y);
+    ctx.lineTo(nearTR.x, nearTR.y);
+    ctx.lineTo(farTR.x, farTR.y);
+    ctx.lineTo(farTL.x, farTL.y);
     ctx.closePath();
     ctx.fill();
 
-    // ---- Dash Trails ----
-    for (const tr of trails) {
-      const a = tr.life / tr.maxLife;
-      ctx.fillStyle = `rgba(25, 212, 110, ${a * 0.45})`;
+    // ---- 2. Left & Right Subway Walls ----
+    for (const side of [-1, 1]) {
+      const fT = side < 0 ? farTL : farTR;
+      const fB = side < 0 ? farBL : farBR;
+      const nT = side < 0 ? nearTL : nearTR;
+      const nB = side < 0 ? nearBL : nearBR;
+      const wg = ctx.createLinearGradient(nT.x, 0, fT.x, 0);
+      wg.addColorStop(0, '#eef2ef');
+      wg.addColorStop(1, '#99a89f');
+      ctx.fillStyle = wg;
       ctx.beginPath();
-      ctx.arc(tr.x, tr.y, 14 * a, 0, Math.PI * 2);
+      ctx.moveTo(nT.x, nT.y);
+      ctx.lineTo(fT.x, fT.y);
+      ctx.lineTo(fB.x, fB.y);
+      ctx.lineTo(nB.x, nB.y);
+      ctx.closePath();
       ctx.fill();
-    }
 
-    // ---- Commuters ----
-    for (const c of commuters) {
-      drawPerson(c.x, c.y, c.r, c.color, c.hair, {
-        backpack: c.backpack,
-        phone: c.phone,
-        flash: c.hitFlash > 0,
-      });
-      if (c.exiting) {
-        ctx.fillStyle = '#1b4f8c';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('내림!', c.x, c.y - c.r - 4);
+      // Line 2 Emerald Stripe on wall
+      const ws1 = project(side * 1.64, -0.05, 1);
+      const ws2 = project(side * 1.64, -0.05, maxZ);
+      const ws3 = project(side * 1.64, -0.17, maxZ);
+      const ws4 = project(side * 1.64, -0.17, 1);
+      ctx.fillStyle = '#00a84d';
+      ctx.beginPath();
+      ctx.moveTo(ws1.x, ws1.y);
+      ctx.lineTo(ws2.x, ws2.y);
+      ctx.lineTo(ws3.x, ws3.y);
+      ctx.lineTo(ws4.x, ws4.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Scrolling Dark Subway Windows
+      const winStart = 4 - (dist % 10);
+      for (let wz = winStart; wz < maxZ - 2; wz += 10) {
+        if (wz < 1.2) continue;
+        const wz2 = Math.min(maxZ - 1, wz + 6.5);
+        const p1 = project(side * 1.63, 0.56, wz);
+        const p2 = project(side * 1.63, 0.56, wz2);
+        const p3 = project(side * 1.63, 0.06, wz2);
+        const p4 = project(side * 1.63, 0.06, wz);
+        ctx.fillStyle = '#182420';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.lineTo(p4.x, p4.y);
+        ctx.closePath();
+        ctx.fill();
+        // Passing warm tunnel light streak inside window
+        const pM1 = project(side * 1.62, 0.34, wz + 1.5);
+        const pM2 = project(side * 1.62, 0.34, wz + 4.0);
+        ctx.strokeStyle = 'rgba(255, 224, 150, 0.45)';
+        ctx.lineWidth = Math.max(1, 3 * pM1.s);
+        ctx.beginPath();
+        ctx.moveTo(pM1.x, pM1.y);
+        ctx.lineTo(pM2.x, pM2.y);
+        ctx.stroke();
       }
     }
 
-    // ---- Rivals ----
-    for (const r of rivals) {
-      drawPerson(r.x, r.y, r.r, r.color, r.hair, {
-        isRival: true,
-        bob: r.angryBob,
-        stunned: r.stun > 0,
-      });
-      ctx.fillStyle = '#fff';
-      ctx.strokeStyle = '#99112b';
-      ctx.lineWidth = 3;
-      ctx.font = 'bold 11px "Jua", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.strokeText(r.kind, r.x, r.y - r.r - 8);
-      ctx.fillText(r.kind, r.x, r.y - r.r - 8);
+    // ---- 3. Perspective Tiled Floor ----
+    const flG = ctx.createLinearGradient(0, farBL.y, 0, CH);
+    flG.addColorStop(0, '#859189');
+    flG.addColorStop(0.5, '#cbd4ce');
+    flG.addColorStop(1, '#e6ece8');
+    ctx.fillStyle = flG;
+    ctx.beginPath();
+    ctx.moveTo(farBL.x, farBL.y);
+    ctx.lineTo(farBR.x, farBR.y);
+    ctx.lineTo(nearBR.x, nearBR.y);
+    ctx.lineTo(nearBL.x, nearBL.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Moving floor cross-tiles
+    const tileStep = 4;
+    const tStart = tileStep - (dist % tileStep);
+    ctx.strokeStyle = 'rgba(30, 48, 38, 0.22)';
+    ctx.lineWidth = 1.6;
+    for (let z = tStart; z < maxZ; z += tileStep) {
+      const l = project(-1.65, -1, z);
+      const r = project(1.65, -1, z);
+      ctx.beginPath();
+      ctx.moveTo(l.x, l.y);
+      ctx.lineTo(r.x, r.y);
+      ctx.stroke();
     }
 
-    // ---- Player ----
-    if (player && state !== 'clearing') {
-      drawPerson(player.x, player.y, player.r, '#00a84d', '#1d1a16', {
-        isPlayer: true,
-        bob: player.bob,
-        squash: player.squash,
-        shield: player.shieldTime > 0,
-      });
+    // 3 Crisp Lane Dividers on Floor
+    for (const lx of [-0.55, 0.55]) {
+      const f = project(lx, -1, maxZ);
+      const n = project(lx, -1, 1);
+      ctx.strokeStyle = 'rgba(0, 168, 77, 0.34)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(f.x, f.y);
+      ctx.lineTo(n.x, n.y);
+      ctx.stroke();
     }
 
-    // ---- Particles ----
+    // Active Lane Highlight Ribbon
+    const lA = lane * 1.05 - 0.5;
+    const lB = lane * 1.05 + 0.5;
+    const lf1 = project(lA, -0.99, maxZ);
+    const lf2 = project(lB, -0.99, maxZ);
+    const ln1 = project(lA, -0.99, 1);
+    const ln2 = project(lB, -0.99, 1);
+    ctx.fillStyle = dashTime > 0 ? 'rgba(25, 224, 115, 0.26)' : 'rgba(255, 210, 0, 0.14)';
+    ctx.beginPath();
+    ctx.moveTo(lf1.x, lf1.y);
+    ctx.lineTo(lf2.x, lf2.y);
+    ctx.lineTo(ln2.x, ln2.y);
+    ctx.lineTo(ln1.x, ln1.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // ---- 4. Overhead Fluorescent Lights & Swaying Hand Straps ----
+    const strapStep = 7;
+    const sStart = strapStep - (dist % strapStep);
+    for (let z = sStart; z < maxZ - 3; z += strapStep) {
+      if (z < 1.5) continue;
+      // Overhead light strip
+      const lt1 = project(-0.35, 0.99, z);
+      const lt2 = project(0.35, 0.99, z);
+      const lt3 = project(0.35, 0.99, z + 3);
+      const lt4 = project(-0.35, 0.99, z + 3);
+      ctx.fillStyle = 'rgba(255, 255, 245, 0.92)';
+      ctx.beginPath();
+      ctx.moveTo(lt1.x, lt1.y);
+      ctx.lineTo(lt2.x, lt2.y);
+      ctx.lineTo(lt3.x, lt3.y);
+      ctx.lineTo(lt4.x, lt4.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Hanging yellow/green straps
+      for (const sxLane of [-0.72, 0.72]) {
+        const anchor = project(sxLane, 0.92, z);
+        const sway = Math.sin(worldTime * 3.5 + z * 0.4) * 12 * anchor.s;
+        const drop = 42 * anchor.s;
+        ctx.strokeStyle = '#39463e';
+        ctx.lineWidth = Math.max(1, 2 * anchor.s);
+        ctx.beginPath();
+        ctx.moveTo(anchor.x, anchor.y);
+        ctx.lineTo(anchor.x + sway, anchor.y + drop);
+        ctx.stroke();
+
+        ctx.strokeStyle = z % 14 < 7 ? '#ffcc00' : '#00b853';
+        ctx.lineWidth = Math.max(1.2, 3 * anchor.s);
+        ctx.beginPath();
+        ctx.arc(anchor.x + sway, anchor.y + drop + 7 * anchor.s, 7 * anchor.s, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // ---- 5. Back Wall & 3 Seats (Far end of car!) ----
+    const bwG = ctx.createLinearGradient(0, farTL.y, 0, farBL.y);
+    bwG.addColorStop(0, '#c6d1ca');
+    bwG.addColorStop(1, '#98a69d');
+    ctx.fillStyle = bwG;
+    ctx.fillRect(farTL.x, farTL.y, farTR.x - farTL.x, farBL.y - farTL.y);
+
+    // Overhead golden beacon & station sign on back wall
+    const bwW = farTR.x - farTL.x;
+    const bwH = farBL.y - farTL.y;
+    ctx.fillStyle = '#0f1b14';
+    ctx.fillRect(farTL.x + bwW * 0.16, farTL.y + bwH * 0.1, bwW * 0.68, bwH * 0.18);
+    ctx.fillStyle = '#7dffb2';
+    ctx.font = `bold ${Math.max(9, Math.round(bwH * 0.1))}px "Do Hyeon", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(
+      `${STATIONS[stationIdx % STATIONS.length]} → ${STATIONS[(stationIdx + 1) % STATIONS.length]}`,
+      farTL.x + bwW * 0.5,
+      farTL.y + bwH * 0.19
+    );
+
+    // Draw the 3 Priority Seats! Scale grows dramatically as you get close (`dist` → `100m`)!
+    const seatZ = Math.max(2.6, trackLen - dist + 3.0);
+    for (const sl of [-1, 0, 1]) {
+      const sp = project(sl * 1.05, -0.58, Math.min(maxZ, seatZ));
+      const sw = 96 * sp.s;
+      const sh = 74 * sp.s;
+      const isEmpty = sl === seatLane;
+
+      if (isEmpty) {
+        // Golden light column beam!
+        const beamG = ctx.createLinearGradient(sp.x, sp.y - sh * 2.2, sp.x, sp.y + sh * 0.5);
+        beamG.addColorStop(0, 'rgba(255, 220, 0, 0)');
+        beamG.addColorStop(0.55, 'rgba(255, 220, 0, 0.28)');
+        beamG.addColorStop(1, 'rgba(255, 220, 0, 0.62)');
+        ctx.fillStyle = beamG;
+        ctx.fillRect(sp.x - sw * 0.68, sp.y - sh * 2.4, sw * 1.36, sh * 2.9);
+
+        // Glowing golden seat
+        ctx.fillStyle = '#ffd400';
+        ctx.strokeStyle = '#664900';
+        ctx.lineWidth = Math.max(1.5, 3 * sp.s);
+        ctx.beginPath();
+        ctx.roundRect(sp.x - sw * 0.5, sp.y - sh * 0.5, sw, sh * 0.65, 8 * sp.s);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cushion bottom
+        ctx.fillStyle = '#ffb300';
+        ctx.beginPath();
+        ctx.roundRect(sp.x - sw * 0.56, sp.y + sh * 0.08, sw * 1.12, sh * 0.34, 6 * sp.s);
+        ctx.fill();
+        ctx.stroke();
+
+        // Floating badge!
+        const bounce = Math.sin(worldTime * 8) * 5 * sp.s;
+        ctx.fillStyle = '#141f18';
+        ctx.strokeStyle = '#ffd400';
+        ctx.lineWidth = 2;
+        const bw2 = Math.max(46, sw * 1.05);
+        const bh2 = Math.max(18, 28 * sp.s);
+        ctx.beginPath();
+        ctx.roundRect(sp.x - bw2 * 0.5, sp.y - sh * 1.05 + bounce, bw2, bh2, 999);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffd84d';
+        ctx.font = `900 ${Math.max(10, Math.round(16 * sp.s))}px "Jua", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('빈자리!', sp.x, sp.y - sh * 1.05 + bounce + bh2 * 0.52);
+      } else {
+        // Occupied green seat
+        ctx.fillStyle = '#3b8c5b';
+        ctx.strokeStyle = '#18241d';
+        ctx.lineWidth = Math.max(1, 2.2 * sp.s);
+        ctx.beginPath();
+        ctx.roundRect(sp.x - sw * 0.5, sp.y - sh * 0.5, sw, sh * 0.85, 6 * sp.s);
+        ctx.fill();
+        ctx.stroke();
+        // Silhouette of seated passenger
+        ctx.fillStyle = '#384654';
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y - sh * 0.16, sw * 0.23, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(sp.x - sw * 0.34, sp.y + sh * 0.02, sw * 0.68, sh * 0.42, 6 * sp.s);
+        ctx.fill();
+      }
+    }
+
+    // ---- 6. Depth-Sorted Obstacles, Items, & Rival ----
+    const drawList = [];
+    for (const o of obstacles) {
+      const rz = o.z - dist;
+      if (rz > 0.6 && rz < maxZ && !o.hit) {
+        drawList.push({ z: rz, type: 'obs', data: o });
+      }
+    }
+    const rivalRelZ = rivalDist - dist;
+    if (rivalRelZ > 0.8 && rivalRelZ < maxZ) {
+      drawList.push({ z: rivalRelZ, type: 'rival' });
+    }
+    drawList.sort((a, b) => b.z - a.z);
+
+    for (const entry of drawList) {
+      if (entry.type === 'rival') {
+        const rp = project(rivalLane * 1.05, -0.45, entry.z);
+        drawCommuter3D(rp.x, rp.y, rp.s, '#d92e54', '#261c1f', 'rival', rivalKind);
+      } else {
+        const o = entry.data;
+        const op = project(o.lane * 1.05, o.kind === 'coffee' || o.kind === 'earphone' ? -0.35 : -0.45, entry.z);
+        if (o.kind === 'coffee' || o.kind === 'earphone') {
+          drawItem3D(op.x, op.y, op.s, o.kind, o.bobSeed);
+        } else {
+          drawCommuter3D(op.x, op.y, op.s, o.color, o.hair, o.kind);
+        }
+      }
+    }
+
+    // ---- 7. Dramatic Foreground Closing Screen Doors! ----
+    if (timeLeft < 3.0 && state === 'playing') {
+      const closeAmt = clamp((2.9 - timeLeft) / 2.9, 0, 1);
+      const panelW = (CW * 0.52) * closeAmt;
+      const flashRed = Math.floor(worldTime * 11) % 2 === 0;
+      ctx.fillStyle = 'rgba(180, 210, 194, 0.86)';
+      ctx.strokeStyle = flashRed ? '#ff3b30' : '#18241d';
+      ctx.lineWidth = 4;
+      // Left door
+      ctx.fillRect(0, 0, panelW, CH);
+      ctx.strokeRect(0, 0, panelW, CH);
+      // Right door
+      ctx.fillRect(CW - panelW, 0, panelW, CH);
+      ctx.strokeRect(CW - panelW, 0, panelW, CH);
+      // Green Line 2 band on doors
+      ctx.fillStyle = '#00a84d';
+      ctx.fillRect(0, CH * 0.52, panelW, 24);
+      ctx.fillRect(CW - panelW, CH * 0.52, panelW, 24);
+      // Warning red edge glow
+      if (flashRed) {
+        ctx.fillStyle = 'rgba(255, 59, 48, 0.14)';
+        ctx.fillRect(0, 0, CW, CH);
+      }
+    }
+
+    // ---- 8. Speed Lines ----
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.lineWidth = 2.5;
+    for (const sl of speedLines) {
+      ctx.globalAlpha = clamp(sl.life / 0.16, 0, 1);
+      ctx.beginPath();
+      ctx.moveTo(sl.x, sl.y);
+      ctx.lineTo(sl.x, sl.y + sl.len);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // ---- 9. Particles & Popups ----
     for (const p of particles) {
-      const a = clamp(p.life / p.maxLife, 0, 1);
-      ctx.globalAlpha = a;
+      ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
       ctx.fillStyle = p.color;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -1983,38 +1636,126 @@
     }
     ctx.globalAlpha = 1;
 
-    // ---- Popups ----
     for (const p of popups) {
-      const a = clamp(p.life / p.maxLife, 0, 1);
-      ctx.globalAlpha = a;
-      ctx.font = `900 ${p.size}px "Jua", "Pretendard", sans-serif`;
+      ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+      ctx.font = `900 ${p.size}px "Jua", "Black Han Sans", sans-serif`;
       ctx.textAlign = 'center';
-      ctx.strokeStyle = '#111b15';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0d1610';
+      ctx.lineWidth = 5;
       ctx.strokeText(p.text, p.x, p.y);
       ctx.fillStyle = p.color;
       ctx.fillText(p.text, p.x, p.y);
     }
     ctx.globalAlpha = 1;
 
-    // ---- Floating Touch Joystick ----
-    if (joyActive && state === 'playing') {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-      ctx.fillStyle = 'rgba(16, 23, 19, 0.25)';
-      ctx.lineWidth = 2.5;
+    ctx.restore();
+  }
+
+  function drawCommuter3D(cx, cy, s, coat, hair, kind, label = '') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const w = 135 * s;
+    const h = 230 * s;
+
+    // Floor contact shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(0, h * 0.45, w * 0.52, h * 0.08, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Legs
+    ctx.fillStyle = '#1f2933';
+    ctx.fillRect(-w * 0.24, h * 0.14, w * 0.2, h * 0.3);
+    ctx.fillRect(w * 0.04, h * 0.14, w * 0.2, h * 0.3);
+
+    // Coat / torso
+    ctx.fillStyle = coat;
+    ctx.strokeStyle = '#141e18';
+    ctx.lineWidth = Math.max(1.2, 2.8 * s);
+    ctx.beginPath();
+    ctx.roundRect(-w * 0.38, -h * 0.26, w * 0.76, h * 0.44, 16 * s);
+    ctx.fill();
+    ctx.stroke();
+
+    // Giant orange backpack!
+    if (kind === 'backpack') {
+      ctx.fillStyle = '#ea7b15';
       ctx.beginPath();
-      ctx.arc(joyStartX, joyStartY, 44, 0, Math.PI * 2);
+      ctx.roundRect(-w * 0.48, -h * 0.24, w * 0.96, h * 0.38, 18 * s);
       ctx.fill();
       ctx.stroke();
-
-      ctx.fillStyle = 'rgba(25, 212, 110, 0.78)';
-      ctx.beginPath();
-      ctx.arc(joyStartX + joyVecX * 36, joyStartY + joyVecY * 36, 18, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      ctx.fillStyle = '#ffbe4f';
+      ctx.fillRect(-w * 0.3, -h * 0.02, w * 0.6, h * 0.06);
+      ctx.fillStyle = '#fff';
+      ctx.font = `bold ${Math.max(9, Math.round(20 * s))}px "Jua", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('백팩!', 0, -h * 0.1);
     }
 
+    // Head
+    ctx.fillStyle = '#ffe0c2';
+    ctx.beginPath();
+    ctx.arc(0, -h * 0.41, w * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Hair
+    ctx.fillStyle = hair;
+    ctx.beginPath();
+    ctx.arc(0, -h * 0.45, w * 0.225, Math.PI * 0.95, Math.PI * 2.05);
+    ctx.fill();
+
+    // Badges
+    if (kind === 'exiter') {
+      ctx.fillStyle = '#1d4ed8';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-w * 0.38, -h * 0.74, w * 0.76, h * 0.14, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = `900 ${Math.max(9, Math.round(18 * s))}px "Jua", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('내림!', 0, -h * 0.67);
+    } else if (kind === 'rival') {
+      ctx.fillStyle = '#c81e3a';
+      ctx.strokeStyle = '#ffd84d';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(-w * 0.46, -h * 0.76, w * 0.92, h * 0.15, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = `900 ${Math.max(9, Math.round(18 * s))}px "Jua", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label || '라이벌', 0, -h * 0.685);
+    }
+    ctx.restore();
+  }
+
+  function drawItem3D(cx, cy, s, kind, seed) {
+    ctx.save();
+    const bob = Math.sin(worldTime * 5 + seed) * 10 * s;
+    ctx.translate(cx, cy + bob);
+    const r = 46 * s;
+    ctx.fillStyle = kind === 'coffee' ? 'rgba(255, 208, 0, 0.35)' : 'rgba(90, 200, 250, 0.35)';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#18241d';
+    ctx.lineWidth = Math.max(1.5, 3 * s);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = `${Math.max(12, Math.round(48 * s))}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(kind === 'coffee' ? '☕' : '🎧', 0, 2 * s);
     ctx.restore();
   }
 
@@ -2029,32 +1770,17 @@
   // ---- Share Ticket PNG ----
   function downloadTicket() {
     const c = document.createElement('canvas');
-    c.width = 640;
-    c.height = 420;
+    c.width = 640; c.height = 420;
     const g = c.getContext('2d');
-
-    g.fillStyle = '#fffdf5';
-    g.fillRect(0, 0, 640, 420);
-
-    // Top green stripe
-    g.fillStyle = '#00a84d';
-    g.fillRect(0, 0, 640, 64);
-    g.fillStyle = '#fff';
-    g.font = 'bold 26px "Jua", "Malgun Gothic", sans-serif';
-    g.fillText('2호선 지옥철 출근 러시 · 탑승 기록증', 28, 42);
-
-    g.strokeStyle = '#1a221d';
-    g.lineWidth = 6;
-    g.strokeRect(10, 10, 620, 400);
-
-    g.fillStyle = '#c9211b';
-    g.font = 'bold 40px "Black Han Sans", "Malgun Gothic", sans-serif';
+    g.fillStyle = '#fffdf5'; g.fillRect(0, 0, 640, 420);
+    g.fillStyle = '#00a84d'; g.fillRect(0, 0, 640, 64);
+    g.fillStyle = '#fff'; g.font = 'bold 26px "Jua", "Malgun Gothic", sans-serif';
+    g.fillText('2호선 지옥철 출근 러시 (1인칭) · 기록증', 28, 42);
+    g.strokeStyle = '#132018'; g.lineWidth = 6; g.strokeRect(10, 10, 620, 400);
+    g.fillStyle = '#c9211b'; g.font = 'bold 38px "Black Han Sans", "Malgun Gothic", sans-serif';
     g.fillText(lastFail.title || '탑승 완료!', 32, 126);
-
-    g.fillStyle = '#334239';
-    g.font = 'bold 20px "Pretendard", "Malgun Gothic", sans-serif';
+    g.fillStyle = '#334239'; g.font = 'bold 20px "Pretendard", "Malgun Gothic", sans-serif';
     g.fillText(lastFail.comment || '서울 2호선에서 살아남았다!', 32, 162);
-
     const boxes = [
       ['최종 점수', score.toLocaleString()],
       ['착석 성공', `${seatsClaimed}역`],
@@ -2064,33 +1790,19 @@
     boxes.forEach(([lbl, val], i) => {
       const bx = 32 + (i % 2) * 296;
       const by = 192 + Math.floor(i / 2) * 90;
-      g.fillStyle = '#edf4ef';
-      g.fillRect(bx, by, 280, 74);
-      g.strokeStyle = '#c0d4c7';
-      g.lineWidth = 2;
-      g.strokeRect(bx, by, 280, 74);
-      g.fillStyle = '#4e6356';
-      g.font = 'bold 16px sans-serif';
-      g.fillText(lbl, bx + 16, by + 28);
-      g.fillStyle = '#102418';
-      g.font = 'bold 30px monospace';
-      g.fillText(val, bx + 16, by + 60);
+      g.fillStyle = '#edf4ef'; g.fillRect(bx, by, 280, 74);
+      g.strokeStyle = '#c0d4c7'; g.lineWidth = 2; g.strokeRect(bx, by, 280, 74);
+      g.fillStyle = '#4e6356'; g.font = 'bold 16px sans-serif'; g.fillText(lbl, bx + 16, by + 28);
+      g.fillStyle = '#102418'; g.font = 'bold 30px monospace'; g.fillText(val, bx + 16, by + 60);
     });
-
-    g.fillStyle = '#6c7c72';
-    g.font = 'bold 15px sans-serif';
+    g.fillStyle = '#6c7c72'; g.font = 'bold 15px sans-serif';
     g.fillText('나경 게임 스튜디오 · kimnk7014-web.github.io/hell-subway/', 32, 392);
-
-    const url = c.toDataURL('image/png');
     const a = document.createElement('a');
-    a.href = url;
-    a.download = `hell-subway-score-${score}.png`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    a.href = c.toDataURL('image/png');
+    a.download = `hell-subway-1p-${score}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
   }
 
-  // ---- Wire Buttons ----
   document.getElementById('start-btn').addEventListener('click', startGame);
   document.getElementById('retry-btn').addEventListener('click', startGame);
   document.getElementById('home-btn').addEventListener('click', () => {
@@ -2101,7 +1813,6 @@
   });
   document.getElementById('share-btn').addEventListener('click', downloadTicket);
 
-  // ---- Init ----
   resize();
   setupStation();
   requestAnimationFrame(loop);
