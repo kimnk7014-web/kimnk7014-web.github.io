@@ -380,7 +380,146 @@
     font-size: 11.5px;
     font-weight: 800;
     box-shadow: 0 2px 0 rgba(42, 36, 29, 0.18);
+    z-index: 2;
   }
+
+  /* ---------- Game 2 art: secret slacking office ---------- */
+  .game-art.art-slack {
+    background: linear-gradient(180deg, #f3f6fa 0%, #dde4eb 56%, #c9d5e1 100%);
+  }
+  .art-slack .glass {
+    position: absolute;
+    top: 16px;
+    right: 14px;
+    width: 40%;
+    height: 72px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(188, 218, 240, 0.82));
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.55), 0 3px 0 rgba(42, 36, 29, 0.14);
+    overflow: hidden;
+  }
+  .art-slack .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(115deg, transparent 0 13px, rgba(255, 255, 255, 0.5) 13px 17px);
+  }
+  .art-slack .glass::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2.5px;
+    background: rgba(42, 36, 29, 0.45);
+  }
+  .art-slack .boss-peek {
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    transform: translateX(-50%);
+    font-size: 27px;
+    line-height: 1;
+    filter: drop-shadow(0 2px 0 rgba(42, 36, 29, 0.18));
+    z-index: 1;
+    animation: peek 3.4s ease-in-out infinite;
+  }
+  @keyframes peek {
+    0%, 100% { transform: translateX(-50%) translateY(4px); }
+    38%, 62% { transform: translateX(-50%) translateY(-3px); }
+  }
+  .art-slack .note {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--ink);
+    border-radius: 3px;
+    box-shadow: 0 2px 0 rgba(42, 36, 29, 0.14);
+  }
+  .art-slack .note-1 { left: 16px; top: 50px; background: #ffe37a; transform: rotate(-5deg); }
+  .art-slack .note-2 { left: 42px; top: 54px; width: 17px; height: 17px; background: #ffb5a8; transform: rotate(6deg); }
+  .art-slack .desk {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 36%;
+    background: linear-gradient(180deg, #e3c79c 0%, #d6b489 100%);
+    border-top: 2.5px solid var(--ink);
+  }
+  .art-slack .desk::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 42px, rgba(42, 36, 29, 0.07) 42px 44px);
+  }
+  .art-slack .monitor {
+    position: absolute;
+    left: 10%;
+    bottom: 29%;
+    width: 44%;
+    height: 90px;
+    padding: 7px;
+    display: flex;
+    gap: 4px;
+    background: #2a2e35;
+    border: 2.5px solid #1b1e24;
+    border-radius: 10px 10px 5px 5px;
+    box-shadow: 0 4px 0 rgba(42, 36, 29, 0.22);
+  }
+  .art-slack .scr {
+    position: relative;
+    flex: 1;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .art-slack .scr-excel {
+    background:
+      repeating-linear-gradient(0deg, transparent 0 9px, rgba(255, 255, 255, 0.3) 9px 10.5px),
+      repeating-linear-gradient(90deg, transparent 0 13px, rgba(255, 255, 255, 0.3) 13px 14.5px),
+      #2b8a57;
+  }
+  .art-slack .scr-excel::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 13px;
+    background: #1f6f43;
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
+  }
+  .art-slack .scr-slack {
+    background: linear-gradient(180deg, #ffe98a 0%, #ffd35c 100%);
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    line-height: 1;
+  }
+  .art-slack .monitor-foot {
+    position: absolute;
+    left: 28%;
+    bottom: 21%;
+    width: 8%;
+    height: 8%;
+    background: #3a404a;
+    border: 2px solid #1b1e24;
+    border-radius: 0 0 4px 4px;
+  }
+  .art-slack .monitor-base {
+    position: absolute;
+    left: 20%;
+    bottom: 19%;
+    width: 24%;
+    height: 6px;
+    background: #3a404a;
+    border: 2px solid #1b1e24;
+    border-radius: 999px;
+  }
+  .art-slack .sp-cup { font-size: 28px; right: 27%; bottom: 22%; }
+  .art-slack .sp-bag { font-size: 30px; right: 8%; bottom: 19%; }
+  .art-slack .sp-nap { font-size: 22px; right: 12%; bottom: 40%; }
 
   .game-body {
     display: flex;
@@ -627,6 +766,40 @@
               <span class="tag">#새똥피하기</span>
               <span class="tag">#스케이터</span>
               <span class="tag">#대왕비둘기</span>
+            </div>
+            <span class="game-cta">지금 플레이하기 <span class="arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <a class="game-card" href="./secret-slacking/">
+          <div class="game-art art-slack" aria-hidden="true">
+            <span class="art-label">🏢 3층 사무실 책상</span>
+            <span class="glass"><span class="boss-peek">👀</span></span>
+            <span class="note note-1"></span>
+            <span class="note note-2"></span>
+            <span class="desk"></span>
+            <span class="monitor">
+              <span class="scr scr-excel"></span>
+              <span class="scr scr-slack">🛒</span>
+            </span>
+            <span class="monitor-foot"></span>
+            <span class="monitor-base"></span>
+            <span class="sprite sp-cup">☕</span>
+            <span class="sprite sp-bag">🛍️</span>
+            <span class="sprite sp-nap">😴</span>
+          </div>
+          <div class="game-body">
+            <div class="game-meta">
+              <span class="pill pill-live">▶ 플레이 가능</span>
+              <span class="pill">눈치 타이밍</span>
+            </div>
+            <h3>👀 대표님 몰래 딴짓하기</h3>
+            <p>대표님이 등 돌렸을 때만 꾹 눌러서 몰폰 쇼핑·카톡·꿀잠·비둘기 게임! 걸리면 결재 반려 시말서 적립.</p>
+            <div class="tags">
+              <span class="tag">#몰폰</span>
+              <span class="tag">#눈치게임</span>
+              <span class="tag">#시말서</span>
+              <span class="tag">#월급루팡</span>
             </div>
             <span class="game-cta">지금 플레이하기 <span class="arrow" aria-hidden="true">→</span></span>
           </div>
