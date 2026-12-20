@@ -565,18 +565,29 @@
         if (combo > bestCombo) { bestCombo = combo; setVal(KEYS.bestCombo, bestCombo); }
         setVal(KEYS.pets, totalPets);
 
-        // Happy nuzzle + actual waddle walk across the stationary bench!
-        nuzzleTimer = 1.85;
-        walkTimer = 2.0;
-        sfxPurr();
+        // Stage 1: calm & sleek (1-2) -> Stage 2: eyes-closed nuzzle purr (3+) -> Stage 3: happy waddle walk (4+ or happiness >= 45)!
+        if (combo >= 2 || happiness >= 22) {
+          nuzzleTimer = 1.85;
+          sfxPurr();
+          spawnFloat(W * 0.32 + birdOffsetX, H * 0.43, '구룩~', '#ffe8f0');
+        } else {
+          sfxCoo();
+        }
+        if (combo >= 4 || happiness >= 45) {
+          walkTimer = 2.1;
+        }
         spawnParticle('heart', x, y - 16, (Math.random() - 0.5) * 26, -48 - Math.random() * 20, 18, '#ff7aa2', 0.9);
         if (wasRuffled) {
           spawnFloat(x, y - 28, '매끈하게 정리!', '#d8ffea');
           setSpeech('휴~ 살았구…', false, 1.0);
+        } else if (walkTimer > 0.1) {
+          const walkLines = ['뒤뚱뒤뚱 신나구! 🥰', '너무 좋아서 걸을래구~', '구룩구룩 최고구!'];
+          setSpeech(walkLines[Math.floor(Math.random() * walkLines.length)], false, 1.35);
+        } else if (nuzzleTimer > 0.1) {
+          const purrLines = ['구룩구룩~', '눈 꼭 감고 비빌래구 🥰', '보들보들 좋구~'];
+          setSpeech(purrLines[Math.floor(Math.random() * purrLines.length)], false, 1.25);
         } else {
-          const purrLines = ['구룩구룩~', '눈 꼭 감고 비빌래구 🥰', '뒤뚱뒤뚱 신나구!', '보들보들 좋구~'];
-          setSpeech(purrLines[Math.floor(Math.random() * purrLines.length)], false, 1.35);
-          spawnFloat(W * 0.32 + birdOffsetX, H * 0.43, '구룩~', '#ffe8f0');
+          setSpeech('구구… 계속 쓰담아 주구~', false, 1.1);
         }
         if (poops.length < 3) {
           happiness = Math.min(100, happiness + 11);
