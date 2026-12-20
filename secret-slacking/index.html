@@ -8,25 +8,20 @@
   /*
     Look of its own:
     Three possibilities:
-    1. A bright fluorescent-lit Korean office cubicle (cool office wall, glass partition where the boss paces & suddenly peeks in, warm wood desk, chunky dual-tone monitor flipping between fake Excel and secret shopping/Kakao/nap screens, sticky notes, iced americano)
-    2. A minimalist flat timer bar
-    3. A dark green hacker terminal
+    1. A full bustling 2.5D Korean open-plan office diorama (skyline windows turning day -> sunset, pantry door with coworkers carrying coffee & cup ramen, CEO glass office, rows of desks with typing/phone-call/napping coworkers, Y-sorted walking boss with red vision cone, player desk clearly marked at front center)
+    2. A close-up monitor-only screen
+    3. A flat timer bar UI
 
-    Chosen: Bright Korean office desk POV (#DDE4EB office wall, frosted glass window revealing boss animations, #D6B489 wooden desk surface, crisp #2A2E35 monitor bezel showing fake Excel vs hilarious slacking apps, stamped paper 시말서 receipt on game over).
+    Chosen: Full animated 2.5D Korean open-plan office diorama (#EDF1F5 sunlit walls, #C8D0D8 carpet tiles, #E1C29B wooden desks, animated pantry/CEO doors, lively coworkers & boss patrolling the aisle).
   */
   :root {
-    --wall: #dde4eb;
-    --desk: #d6b489;
-    --desk-dark: #b69166;
     --ink: #22262e;
     --ink-soft: #596170;
     --paper: #fffdf8;
-    --excel: #1f6f43;
     --accent: #e85d3f;
     --accent-dark: #b84027;
-    --warn: #f5b727;
+    --sun: #ffd35c;
     --danger: #d93025;
-    --safe: #2b8a57;
   }
 
   * {
@@ -37,27 +32,19 @@
   }
 
   html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
     overflow: hidden;
-    background: var(--wall);
+    background: #d9e2ea;
     font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
     color: var(--ink);
     touch-action: none;
   }
 
-  .app {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
+  .app { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  canvas#game { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  /* Office top HUD */
+  /* HUD */
   .hud {
     position: fixed;
     top: 0; left: 0; right: 0;
@@ -69,12 +56,7 @@
     pointer-events: none;
     gap: 8px;
   }
-
-  .hud-left, .hud-right {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .hud-left, .hud-right { display: flex; align-items: center; gap: 6px; }
 
   .pill {
     background: rgba(255, 253, 248, 0.94);
@@ -90,14 +72,12 @@
     gap: 5px;
     font-variant-numeric: tabular-nums;
   }
-
   .score-pill {
     font-family: "Jua", "Pretendard", sans-serif;
     font-size: 19px;
     padding: 6px 13px;
     background: #fff3c4;
   }
-
   .hearts { display: inline-flex; gap: 2px; font-size: 15px; }
   .heart-lost { opacity: 0.22; filter: grayscale(1); }
 
@@ -112,311 +92,72 @@
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; padding: 0;
   }
-  .icon-btn:active { transform: translateY(2px); }
 
-  /* Full interactive office scene */
-  .scene {
-    position: relative;
-    flex: 1;
-    width: 100%;
+  /* Bottom Controls */
+  .controls {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    padding: 0 12px calc(env(safe-area-inset-bottom) + 14px);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-end;
-    padding-top: calc(env(safe-area-inset-top) + 60px);
-    overflow: hidden;
-    background: linear-gradient(180deg, #cfe0ec 0%, #e4ebf0 55%, #d6e0e7 100%);
-  }
-
-  .scene.danger-bg {
-    background: linear-gradient(180deg, #f3c4be 0%, #f7dcd8 55%, #efd0cb 100%);
-  }
-
-  /* Glass partition where the boss lives */
-  .partition {
-    position: relative;
-    width: min(94%, 440px);
-    height: 33%;
-    min-height: 155px;
-    max-height: 250px;
-    background: linear-gradient(180deg, #b8d3e3 0%, #d7e8f2 100%);
-    border: 4px solid #495360;
-    border-radius: 16px 16px 4px 4px;
-    box-shadow: inset 0 6px 18px rgba(255,255,255,0.45);
-    overflow: hidden;
-    margin-bottom: -8px;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-  }
-
-  /* Subtle frosted glass diagonal glint */
-  .partition::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(125deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 38%, rgba(255,255,255,0.22) 48%, rgba(255,255,255,0) 64%);
+    gap: 7px;
+    z-index: 12;
     pointer-events: none;
-    z-index: 4;
   }
 
-  /* Window blinds top bar */
-  .blinds {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 18px;
-    background: repeating-linear-gradient(180deg, #98a6b3 0px, #98a6b3 3px, #c4cfd9 3px, #c4cfd9 6px);
-    border-bottom: 2px solid #596573;
-    z-index: 5;
-  }
-
-  .boss-status {
-    position: absolute;
-    top: 26px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 5px 14px;
-    border-radius: 999px;
-    border: 2.5px solid var(--ink);
-    font-family: "Jua", "Pretendard", sans-serif;
-    font-size: 16px;
-    white-space: nowrap;
-    z-index: 6;
-    box-shadow: 0 3px 0 rgba(0,0,0,0.16);
-    background: #dff7e7;
-    color: #1c613b;
-  }
-  .boss-status.warn {
-    background: #fff1b8;
-    color: #8f5c00;
-    animation: pulseStatus 0.25s infinite alternate;
-  }
-  .boss-status.watch {
-    background: #ffd6d2;
-    color: #a51c14;
-    animation: shakeSmall 0.16s infinite;
-  }
-
-  @keyframes pulseStatus { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.07); } }
-  @keyframes shakeSmall {
-    0% { transform: translateX(-52%); }
-    50% { transform: translateX(-48%); }
-    100% { transform: translateX(-52%); }
-  }
-
-  /* Boss SVG container */
-  .boss-wrap {
-    position: relative;
-    width: 170px;
-    height: 150px;
-    z-index: 3;
-    transition: transform 0.18s cubic-bezier(.22,1,.36,1);
-    transform: translateY(10px);
-  }
-  .boss-wrap.calm { transform: translateY(18px) translateX(-18px) scale(0.92); opacity: 0.9; }
-  .boss-wrap.warn { transform: translateY(8px) scale(1.02); }
-  .boss-wrap.watch { transform: translateY(0px) scale(1.16); }
-
-  /* Eye beam cone when boss is staring */
-  .eye-beams {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% 24%, rgba(217, 48, 37, 0.34) 0%, rgba(217, 48, 37, 0.08) 46%, rgba(217, 48, 37, 0) 75%);
-    opacity: 0;
-    pointer-events: none;
-    z-index: 5;
-    transition: opacity 0.1s;
-  }
-  .eye-beams.on { opacity: 1; }
-
-  /* Boss comic bubble */
-  .boss-bubble {
-    position: absolute;
-    right: 12px;
-    top: 62px;
-    background: #fff;
-    border: 2.5px solid var(--ink);
-    border-radius: 14px;
-    padding: 5px 10px;
-    font-family: "Jua", "Pretendard", sans-serif;
-    font-size: 13.5px;
-    color: var(--ink);
-    z-index: 6;
-    opacity: 0;
-    transform: scale(0.8);
-    transition: all 0.14s ease;
-    max-width: 130px;
-    text-align: center;
-    box-shadow: 0 3px 0 rgba(0,0,0,0.12);
-  }
-  .boss-bubble.show { opacity: 1; transform: scale(1); }
-
-  /* Desk & Monitor area */
-  .desk-area {
-    position: relative;
-    width: 100%;
-    flex: 1;
-    max-height: 62%;
-    background: linear-gradient(180deg, #deb98d 0%, #cda576 100%);
-    border-top: 5px solid #8a6642;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 12px 14px calc(env(safe-area-inset-bottom) + 14px);
-    z-index: 4;
-    box-shadow: 0 -6px 20px rgba(34, 38, 46, 0.14);
-  }
-
-  /* Slacking Mode selector pills */
   .mode-bar {
     display: flex;
-    gap: 6px;
-    margin-bottom: 8px;
-    z-index: 6;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+    pointer-events: auto;
   }
   .mode-chip {
     border: 2px solid var(--ink);
-    background: rgba(255, 253, 248, 0.85);
+    background: rgba(255, 253, 248, 0.92);
     border-radius: 999px;
     padding: 5px 10px;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 800;
     color: var(--ink);
     cursor: pointer;
-    box-shadow: 0 2px 0 rgba(0,0,0,0.14);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.16);
   }
-  .mode-chip.active {
-    background: #ffd35c;
-    transform: translateY(-1px);
-  }
+  .mode-chip.active { background: #ffd35c; transform: translateY(-1px); }
 
-  /* Monitor */
-  .monitor {
-    position: relative;
-    width: min(96%, 430px);
-    flex: 1;
-    min-height: 170px;
-    max-height: 260px;
-    background: #272c35;
-    border: 4px solid #16191f;
-    border-radius: 16px;
-    padding: 10px;
-    box-shadow: 0 8px 0 rgba(34,38,46,0.28);
+  .action-wrap {
+    width: min(96%, 440px);
     display: flex;
     flex-direction: column;
+    gap: 5px;
+    pointer-events: auto;
   }
 
-  .screen {
-    position: relative;
-    flex: 1;
-    border-radius: 9px;
-    overflow: hidden;
-    background: #fff;
-    border: 2px solid #111;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Fake Excel View */
-  .excel-screen {
-    width: 100%; height: 100%;
-    display: flex; flex-direction: column;
-    background: #fff;
-  }
-  .excel-bar {
-    background: var(--excel);
-    color: #fff;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 700;
-    display: flex; justify-content: space-between;
-  }
-  .excel-grid {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 32px repeat(4, 1fr);
-    grid-auto-rows: 1fr;
-    font-size: 11px;
-    color: #374151;
-    font-variant-numeric: tabular-nums;
-  }
-  .cell {
-    border-right: 1px solid #d1d5db;
-    border-bottom: 1px solid #d1d5db;
-    display: flex; align-items: center; padding: 0 5px;
-    overflow: hidden; white-space: nowrap;
-  }
-  .cell.hdr { background: #f3f4f6; font-weight: 800; justify-content: center; color: #6b7280; }
-  .cell.sel { background: #e8f5ec; box-shadow: inset 0 0 0 2px #1f6f43; font-weight: 700; }
-
-  /* Secret Slacking View */
-  .slack-screen {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 12px;
-    text-align: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.06s;
-  }
-  .slack-screen.on { opacity: 1; }
-  .slack-shop { background: #fff5f0; }
-  .slack-chat { background: #b2c7d9; }
-  .slack-nap { background: #232a47; color: #fff; }
-  .slack-game { background: #ddd6c6; }
-
-  .slack-emoji { font-size: 46px; line-height: 1; margin-bottom: 6px; animation: bounceFun 0.4s infinite alternate; }
-  @keyframes bounceFun { from { transform: scale(1) rotate(-4deg); } to { transform: scale(1.1) rotate(4deg); } }
-  .slack-title { font-family: "Jua", "Pretendard", sans-serif; font-size: 22px; margin-bottom: 4px; }
-  .slack-sub { font-size: 12.5px; font-weight: 700; opacity: 0.85; }
-
-  /* Desk props */
-  .monitor-stand {
-    width: 68px; height: 14px; background: #272c35; border-radius: 0 0 6px 6px; margin-bottom: 6px;
-  }
-
-  /* Hold-to-slack Big Tactile Button */
-  .action-zone {
-    width: min(96%, 430px);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-top: 2px;
-  }
-
-  .slack-meter-wrap {
-    width: 100%;
-    height: 14px;
-    background: rgba(255,255,255,0.75);
+  .meter-wrap {
+    width: 100%; height: 12px;
+    background: rgba(255,255,255,0.85);
     border: 2.5px solid var(--ink);
     border-radius: 999px;
     overflow: hidden;
   }
-  .slack-meter {
-    height: 100%;
-    width: 0%;
+  .meter {
+    height: 100%; width: 0%;
     background: linear-gradient(90deg, #ffbd38, #e85d3f);
     transition: width 0.08s linear;
   }
 
   .hold-btn {
-    width: 100%;
-    min-height: 68px;
+    width: 100%; min-height: 62px;
     border-radius: 18px;
     border: 3.5px solid var(--ink);
     background: var(--accent);
     color: #fff;
     font-family: "Jua", "Pretendard", sans-serif;
-    font-size: 24px;
-    box-shadow: 0 6px 0 var(--accent-dark);
+    font-size: 22px;
+    box-shadow: 0 5px 0 var(--accent-dark);
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
     touch-action: none;
     transition: transform 0.06s, background 0.08s;
   }
@@ -424,26 +165,41 @@
     transform: translateY(4px);
     box-shadow: 0 2px 0 var(--accent-dark);
     background: #2b8a57;
-    border-color: var(--ink);
   }
 
-  /* Floating feedback */
+  /* Boss alert banner */
+  .boss-banner {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 60px);
+    left: 50%; transform: translateX(-50%);
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 2.5px solid var(--ink);
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 15px;
+    white-space: nowrap;
+    z-index: 11;
+    pointer-events: none;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.16);
+    background: #dff7e7; color: #1c613b;
+  }
+  .boss-banner.warn { background: #fff1b8; color: #8f5c00; }
+  .boss-banner.watch { background: #ffd6d2; color: #a51c14; }
+
+  /* Pop feedback */
   .pop {
     position: fixed;
-    left: 50%;
-    top: 46%;
+    left: 50%; top: 44%;
     transform: translateX(-50%);
     font-family: "Jua", "Pretendard", sans-serif;
-    font-size: 24px;
+    font-size: 23px;
     padding: 6px 16px;
     border-radius: 999px;
     border: 3px solid var(--ink);
     background: #fff;
     box-shadow: 0 4px 0 rgba(0,0,0,0.2);
-    z-index: 16;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.14s, transform 0.25s;
+    z-index: 16; pointer-events: none;
+    opacity: 0; transition: opacity 0.14s, transform 0.25s;
   }
   .pop.show { opacity: 1; transform: translateX(-50%) translateY(-18px); }
 
@@ -452,9 +208,9 @@
     position: fixed; inset: 0;
     display: flex; align-items: center; justify-content: center;
     padding: calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);
-    background: rgba(34, 38, 46, 0.48);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
+    background: rgba(34, 38, 46, 0.42);
+    backdrop-filter: blur(2.5px);
+    -webkit-backdrop-filter: blur(2.5px);
     z-index: 25;
   }
   .overlay.hidden { display: none; }
@@ -464,35 +220,17 @@
     background: var(--paper);
     border: 3px solid var(--ink);
     border-radius: 24px;
-    padding: 24px 20px 20px;
+    padding: 22px 18px 18px;
     box-shadow: 0 10px 0 rgba(34, 38, 46, 0.28);
     text-align: center;
     max-height: 92vh; overflow-y: auto;
   }
-
-  .badge {
-    display: inline-block;
-    background: #ffd35c;
-    border: 2px solid var(--ink);
-    border-radius: 999px;
-    padding: 4px 12px;
-    font-size: 12px; font-weight: 800;
-    margin-bottom: 10px;
-  }
-
-  .title-h1 {
-    font-family: "Jua", "Pretendard", sans-serif;
-    font-size: 32px; line-height: 1.1; margin: 0 0 8px;
-  }
-
+  .badge { display: inline-block; background: #ffd35c; border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 800; margin-bottom: 9px; }
+  .title-h1 { font-family: "Jua", "Pretendard", sans-serif; font-size: 32px; line-height: 1.1; margin: 0 0 7px; }
   .sub { font-size: 13.5px; line-height: 1.45; color: var(--ink-soft); margin: 0 0 14px; font-weight: 500; }
 
-  .how-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; text-align: left;
-  }
-  .how-box {
-    background: #f1f4f7; border: 1.5px solid rgba(34,38,46,0.2); border-radius: 13px; padding: 9px 10px; font-size: 12px; line-height: 1.3;
-  }
+  .how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 14px; text-align: left; }
+  .how-box { background: #f1f4f7; border: 1.5px solid rgba(34,38,46,0.2); border-radius: 13px; padding: 8px 10px; font-size: 11.5px; line-height: 1.3; }
   .how-box b { display: block; margin-bottom: 2px; }
 
   .best-row {
@@ -502,14 +240,13 @@
   }
 
   .primary-btn {
-    width: 100%; min-height: 52px;
+    width: 100%; min-height: 50px;
     border: 3px solid var(--ink); border-radius: 16px;
     background: var(--accent); color: #fff;
     font-family: "Jua", "Pretendard", sans-serif; font-size: 21px;
     box-shadow: 0 5px 0 var(--accent-dark); cursor: pointer;
   }
   .primary-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-dark); }
-
   .secondary-btn {
     width: 100%; min-height: 44px; margin-top: 8px;
     border: 2.5px solid var(--ink); border-radius: 14px;
@@ -518,7 +255,7 @@
     box-shadow: 0 3px 0 rgba(34,38,46,0.18); cursor: pointer;
   }
 
-  /* Warning letter receipt */
+  /* Warning Receipt */
   .receipt {
     position: relative; width: 100%; max-width: 378px;
     background: #fffdf8; border: 2.5px solid var(--ink); border-radius: 12px;
@@ -536,16 +273,10 @@
     display: flex; align-items: center; justify-content: center; text-align: center;
     transform: rotate(-14deg); background: rgba(255,240,236,0.6);
   }
-  .cause-box {
-    background: #ffe5df; border: 2px solid #c93326; border-radius: 10px;
-    padding: 8px 10px; margin-bottom: 10px; text-align: center;
-  }
+  .cause-box { background: #ffe5df; border: 2px solid #c93326; border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; text-align: center; }
   .cause-main { font-family: "Jua", "Pretendard", sans-serif; font-size: 19px; color: #a8281c; margin: 2px 0; }
   .cause-quip { font-size: 12.5px; font-weight: 600; color: #4f2a24; }
-  .r-rows {
-    border-top: 1.5px dashed rgba(34,38,46,0.22); border-bottom: 2px dashed rgba(34,38,46,0.35);
-    padding: 8px 0; margin-bottom: 10px; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px;
-  }
+  .r-rows { border-top: 1.5px dashed rgba(34,38,46,0.22); border-bottom: 2px dashed rgba(34,38,46,0.35); padding: 8px 0; margin-bottom: 10px; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; }
   .r-row { display: flex; justify-content: space-between; }
   .r-key { color: var(--ink-soft); font-weight: 600; }
   .r-val { font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -555,7 +286,8 @@
 </head>
 <body>
 <div class="app">
-  <!-- HUD -->
+  <canvas id="game"></canvas>
+
   <div class="hud" id="hud" style="display:none;">
     <div class="hud-left">
       <div class="pill score-pill" id="scoreText">0점</div>
@@ -567,83 +299,20 @@
     </div>
   </div>
 
-  <!-- Office Scene -->
-  <div class="scene" id="scene">
-    <div class="partition">
-      <div class="blinds"></div>
-      <div class="eye-beams" id="eyeBeams"></div>
-      <div class="boss-status" id="bossStatus">☕ 딴짓 안전!</div>
-      <div class="boss-bubble" id="bossBubble">흠...</div>
+  <div class="boss-banner" id="bossBanner" style="display:none;">☕ 대표님은 대표실에 있어요</div>
 
-      <!-- Expressive Boss SVG -->
-      <div class="boss-wrap calm" id="bossWrap">
-        <svg viewBox="0 0 170 150" width="170" height="150" aria-hidden="true">
-          <!-- Back view (calm) vs Front view (warn/watch) swapped via JS -->
-          <g id="bossBack">
-            <rect x="40" y="76" width="90" height="74" rx="26" fill="#3a4556" stroke="#1e242d" stroke-width="4"/>
-            <path d="M68 76 L85 96 L102 76" fill="#fff" stroke="#1e242d" stroke-width="3"/>
-            <circle cx="85" cy="48" r="28" fill="#463830" stroke="#1e242d" stroke-width="4"/>
-            <path d="M62 56 Q85 48 108 56 Q106 76 85 78 Q64 76 62 56Z" fill="#f3d2b3" opacity="0.25"/>
-          </g>
-          <g id="bossFront" style="display:none;">
-            <rect x="38" y="76" width="94" height="74" rx="24" fill="#3a4556" stroke="#1e242d" stroke-width="4"/>
-            <polygon points="85,78 72,102 85,126 98,102" fill="#fff" stroke="#1e242d" stroke-width="3"/>
-            <polygon points="85,84 78,100 85,134 92,100" fill="#d93025" stroke="#1e242d" stroke-width="2.5"/>
-            <circle cx="85" cy="48" r="29" fill="#f6d2b0" stroke="#1e242d" stroke-width="4"/>
-            <!-- Hair -->
-            <path d="M56 44 Q60 14 85 15 Q110 14 114 44 Q102 28 85 30 Q68 28 56 44Z" fill="#3d3028" stroke="#1e242d" stroke-width="3.5"/>
-            <!-- Glasses -->
-            <rect x="64" y="40" width="18" height="12" rx="4" fill="rgba(255,255,255,0.65)" stroke="#1e242d" stroke-width="3"/>
-            <rect x="88" y="40" width="18" height="12" rx="4" fill="rgba(255,255,255,0.65)" stroke="#1e242d" stroke-width="3"/>
-            <line x1="82" y1="45" x2="88" y2="45" stroke="#1e242d" stroke-width="3"/>
-            <!-- Pupils -->
-            <circle cx="73" cy="46" r="3.4" fill="#111" id="eyeL"/>
-            <circle cx="97" cy="46" r="3.4" fill="#111" id="eyeR"/>
-            <!-- Angry brows -->
-            <line x1="62" y1="33" x2="80" y2="38" stroke="#1e242d" stroke-width="4" stroke-linecap="round" id="browL"/>
-            <line x1="108" y1="33" x2="90" y2="38" stroke="#1e242d" stroke-width="4" stroke-linecap="round" id="browR"/>
-            <!-- Mouth -->
-            <path d="M75 63 Q85 57 95 63" fill="none" stroke="#1e242d" stroke-width="3.5" stroke-linecap="round" id="bossMouth"/>
-          </g>
-        </svg>
-      </div>
+  <div class="controls" id="controls" style="display:none;">
+    <div class="mode-bar" id="modeBar">
+      <button class="mode-chip active" data-mode="shop" type="button">🛍️ 쇼핑</button>
+      <button class="mode-chip" data-mode="chat" type="button">💬 카톡</button>
+      <button class="mode-chip" data-mode="nap" type="button">💤 꿀잠</button>
+      <button class="mode-chip" data-mode="game" type="button">🕊️ 비둘기</button>
     </div>
-
-    <div class="desk-area">
-      <div class="mode-bar" id="modeBar">
-        <button class="mode-chip active" data-mode="shop" type="button">🛍️ 몰폰 쇼핑</button>
-        <button class="mode-chip" data-mode="chat" type="button">💬 카톡 수다</button>
-        <button class="mode-chip" data-mode="nap" type="button">💤 꿀잠</button>
-        <button class="mode-chip" data-mode="game" type="button">🎮 비둘기 게임</button>
-      </div>
-
-      <div class="monitor">
-        <div class="screen">
-          <!-- Fake Excel -->
-          <div class="excel-screen">
-            <div class="excel-bar">
-              <span>📊 2026_월간_매출_진짜최종_v7.xlsx</span>
-              <span>자동 저장</span>
-            </div>
-            <div class="excel-grid" id="excelGrid"></div>
-          </div>
-
-          <!-- Slacking overlays -->
-          <div class="slack-screen slack-shop" id="slackScreen">
-            <div class="slack-emoji" id="slackEmoji">🛍️</div>
-            <div class="slack-title" id="slackTitle">장바구니 담는 중...</div>
-            <div class="slack-sub" id="slackSub">아 이 코트 151cm에 딱 맞겠는데?!</div>
-          </div>
-        </div>
-      </div>
-      <div class="monitor-stand"></div>
-
-      <div class="action-zone">
-        <div class="slack-meter-wrap"><div class="slack-meter" id="slackMeter"></div></div>
-        <button class="hold-btn" id="holdBtn" type="button">
-          <span id="holdLabel">👆 꾹 눌러서 딴짓하기</span>
-        </button>
-      </div>
+    <div class="action-wrap">
+      <div class="meter-wrap"><div class="meter" id="meter"></div></div>
+      <button class="hold-btn" id="holdBtn" type="button">
+        <span id="holdLabel">👆 꾹 눌러서 딴짓하기</span>
+      </button>
     </div>
   </div>
 
@@ -654,11 +323,11 @@
     <div class="sheet">
       <span class="badge">나경 게임 스튜디오 · 2탄</span>
       <h1 class="title-h1">대표님 몰래<br>딴짓하기</h1>
-      <p class="sub">대표님이 등 돌렸을 때만 꾹 눌러서 딴짓하세요!<br>노란 경고 뜨면 손 떼고 엑셀하는 척하기</p>
+      <p class="sub">북적거리는 사무실 동료들 사이에서<br>대표님이 돌아설 때만 꾹 눌러 딴짓하세요!</p>
 
       <div class="how-grid">
-        <div class="how-box"><b>☕ 등 돌림 (초록)</b>버튼을 꾹 눌러서<br>몰폰·쇼핑·꿀잠 게이지 업!</div>
-        <div class="how-box"><b>👀 의심·감시 (빨강)</b>얼른 손을 떼세요!<br>걸리면 시말서 1장 적립</div>
+        <div class="how-box"><b>🏢 살아있는 사무실</b>탕비실 동료·전화 받는 동료·타자 치는 동료가 분주해요!</div>
+        <div class="how-box"><b>👀 대표님 순찰</b>빨간 시선 콘이 내 책상으로 오기 전에 손을 떼세요!</div>
       </div>
 
       <div class="best-row" id="startBestRow" style="display:none;">
@@ -710,7 +379,6 @@
   const K_BEST_SCORE = 'slacking_best_score';
   const K_BEST_SEC = 'slacking_best_sec';
   const K_RUNS = 'slacking_runs';
-
   const readNum = (k) => { try { const v = Number(localStorage.getItem(k)); return Number.isFinite(v) && v > 0 ? v : 0; } catch (_) { return 0; } };
   const saveKey = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) {} };
 
@@ -733,12 +401,47 @@
     } catch (_) {}
   }
 
-  // Modes
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  let W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  // Layout anchors
+  let wallH = 190, floorTop = 190, aisleY = 260, playerDesk = { x: 195, y: 460 };
+  let desks = [];
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    wallH = Math.round(clamp(H * 0.27, 150, 235));
+    floorTop = wallH;
+    const usableH = Math.max(240, H - wallH - 148);
+    aisleY = wallH + Math.round(usableH * 0.34);
+
+    const cx = W / 2;
+    const spread = Math.min(W * 0.33, 195);
+    playerDesk = { x: cx, y: wallH + Math.round(usableH * 0.86) };
+
+    desks = [
+      // Back row left & right (facing front/side)
+      { x: cx - spread, y: wallH + Math.round(usableH * 0.56), role: 'sleepy', coat: '#738fa8', hair: '#3b2e26', label: '이 대리' },
+      { x: cx + spread, y: wallH + Math.round(usableH * 0.56), role: 'phone', coat: '#c97b63', hair: '#2a241d', label: '박 과장' },
+      // Front-side coworker
+      { x: cx - spread * 0.96, y: wallH + Math.round(usableH * 0.88), role: 'typing', coat: '#6c9178', hair: '#4a3528', label: '최 사원' },
+      { x: cx + spread * 0.96, y: wallH + Math.round(usableH * 0.88), role: 'typing2', coat: '#8a7ca8', hair: '#2a241d', label: '정 주임' },
+    ];
+  }
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rand = (a, b) => a + Math.random() * (b - a);
+
   const MODES = {
-    shop: { cls: 'slack-shop', emoji: '🛍️', title: '몰래 장바구니 쇼핑', sub: '지금 사면 무료배송... 찜!', caught: '몰래 쇼핑하다 딱 걸림', quip: '“아니 이건 경쟁사 디자인 시장조사라니까요?”', mult: 1.0 },
-    chat: { cls: 'slack-chat', emoji: '💬', title: '카톡으로 뒷담 중', sub: '아 오늘 회의 진짜 길다ㅋㅋ', caught: '카톡 창 띄우다 딱 걸림', quip: '“협업 툴 오류로 메신저가 켜졌습니다!”', mult: 1.1 },
-    nap: { cls: 'slack-nap', emoji: '💤', title: '책상에서 꿀잠', sub: '딱 3분만 눈 붙이자...', caught: '졸다가 침 흘려 적발됨', quip: '“눈을 감고 심층 기획을 구상 중이었습니다.”', mult: 1.25 },
-    game: { cls: 'slack-game', emoji: '🕊️', title: '비둘기 광장 플레이', sub: '아악 대왕 비둘기 피해!!', caught: '몰래 게임하다 딱 걸림', quip: '“신규 캐주얼 게임 벤치마킹 중입니다!”', mult: 1.35 },
+    shop: { emoji: '🛍️', tag: '쇼핑 중!', color: '#ffe5e0', caught: '몰래 쇼핑하다 딱 걸림', quip: '“아니 이건 경쟁사 디자인 시장조사라니까요?”', mult: 1.0 },
+    chat: { emoji: '💬', tag: '카톡 중!', color: '#d7e7f5', caught: '카톡 창 띄우다 딱 걸림', quip: '“협업 툴 오류로 메신저가 켜졌습니다!”', mult: 1.1 },
+    nap: { emoji: '💤', tag: '꿀잠 중~', color: '#2b3254', caught: '졸다가 침 흘려 적발됨', quip: '“눈을 감고 심층 기획을 구상 중이었습니다.”', mult: 1.25 },
+    game: { emoji: '🕊️', tag: '비둘기 게임!', color: '#e6dfd1', caught: '몰래 게임하다 딱 걸림', quip: '“신규 캐주얼 게임 벤치마킹 중입니다!”', mult: 1.35 },
   };
   let curMode = 'shop';
 
@@ -748,21 +451,11 @@
   const clockText = document.getElementById('clockText');
   const heartsText = document.getElementById('heartsText');
   const soundBtn = document.getElementById('soundBtn');
-  const scene = document.getElementById('scene');
-  const bossWrap = document.getElementById('bossWrap');
-  const bossBack = document.getElementById('bossBack');
-  const bossFront = document.getElementById('bossFront');
-  const bossStatus = document.getElementById('bossStatus');
-  const bossBubble = document.getElementById('bossBubble');
-  const eyeBeams = document.getElementById('eyeBeams');
-  const slackScreen = document.getElementById('slackScreen');
-  const slackEmoji = document.getElementById('slackEmoji');
-  const slackTitle = document.getElementById('slackTitle');
-  const slackSub = document.getElementById('slackSub');
-  const slackMeter = document.getElementById('slackMeter');
+  const bossBanner = document.getElementById('bossBanner');
+  const controls = document.getElementById('controls');
+  const meterEl = document.getElementById('meter');
   const holdBtn = document.getElementById('holdBtn');
   const holdLabel = document.getElementById('holdLabel');
-  const excelGrid = document.getElementById('excelGrid');
   const pop = document.getElementById('pop');
 
   const startOverlay = document.getElementById('startOverlay');
@@ -779,109 +472,74 @@
   const overScore = document.getElementById('overScore');
   const overBest = document.getElementById('overBest');
   const overSec = document.getElementById('overSec');
-  const overClock = document.getElementById('overClock');
   const overClutch = document.getElementById('overClutch');
+  const overClock = document.getElementById('overClock');
   const overRank = document.getElementById('overRank');
 
-  // Build fake Excel cells
-  const cols = ['', 'A', 'B', 'C', 'D'];
-  const fakeData = [
-    ['1', '항목', '11월', '12월', '증감'],
-    ['2', '커피값', '84,000', '112,000', '+33%'],
-    ['3', '야근식대', '62,000', '98,000', '+58%'],
-    ['4', '매출목표', '1,240', '1,390', '+12%'],
-    ['5', '퇴근희망', '99%', '100%', 'MAX'],
-  ];
-  excelGrid.innerHTML = '';
-  for (const h of cols) {
-    const d = document.createElement('div'); d.className = 'cell hdr'; d.textContent = h; excelGrid.appendChild(d);
-  }
-  fakeData.forEach((row, ri) => {
-    row.forEach((val, ci) => {
-      const d = document.createElement('div');
-      d.className = ci === 0 ? 'cell hdr' : (ri === 4 && ci === 4 ? 'cell sel' : 'cell');
-      d.textContent = val;
-      excelGrid.appendChild(d);
-    });
-  });
-
   if (!AudioCtx) soundBtn.style.display = 'none';
-  soundBtn.addEventListener('click', () => {
-    soundOn = !soundOn; soundBtn.textContent = soundOn ? '🔊' : '🔇';
-  });
-
-  // Mode switch
+  soundBtn.addEventListener('click', () => { soundOn = !soundOn; soundBtn.textContent = soundOn ? '🔊' : '🔇'; });
   document.querySelectorAll('.mode-chip').forEach(btn => {
     btn.addEventListener('click', () => {
       curMode = btn.dataset.mode;
       document.querySelectorAll('.mode-chip').forEach(b => b.classList.toggle('active', b === btn));
-      applyModeUI();
       beep(520, 620, 0.06, 'triangle', 0.05);
     });
   });
 
-  function applyModeUI() {
-    const m = MODES[curMode];
-    slackScreen.className = `slack-screen ${m.cls}${holding && state === 'playing' ? ' on' : ''}`;
-    slackEmoji.textContent = m.emoji;
-    slackTitle.textContent = m.title;
-    slackSub.textContent = m.sub;
+  // State
+  let state = 'title', holding = false;
+  let score = 0, slackSec = 0, elapsed = 0, hearts = 3, clutch = 0, meter = 0;
+  let animTime = 0, lastTs = 0, popTimer = 0, lastHoldWarn = false, lastReport = null;
+
+  // Boss patrolling state
+  const boss = {
+    x: 0, y: 0,
+    facing: 1,
+    state: 'calm', // 'calm' | 'warn' | 'watch'
+    timer: 2.8,
+    grace: 0,
+    hitThisWatch: false,
+    targetX: 0,
+    line: '',
+    phase: 0,
+  };
+
+  // Roaming office coworkers (pantry coffee/ramen, printer paper runner!)
+  let walkers = [];
+  let walkerSpawnTimer = 2.0;
+
+  const PHONE_LINES = ['네 확인해 볼게요!', '아 넵 알겠습니다~', '죄송합니다 잠시만요', '오늘 4시 회의요?'];
+  const PANTRY_LINES = ['아 뜨거~', '커피 한 잔!', '오늘 간식 뭐지?', '탕비실 믹스 최고'];
+  const PAPER_LINES = ['출력물 가져가요~', '복사기 또 걸림 ㅠ', '결재 서류요!'];
+
+  function spawnWalker() {
+    const kind = Math.random() < 0.58 ? 'pantry' : 'paper';
+    const fromPantry = kind === 'pantry';
+    const startX = fromPantry ? Math.max(66, W * 0.16) : -24;
+    const endX = fromPantry ? W + 30 : W + 30;
+    const dir = Math.random() < 0.72 || fromPantry ? 1 : -1;
+    walkers.push({
+      x: dir === 1 ? startX : W + 24,
+      y: aisleY + rand(-14, 18),
+      vx: dir * rand(58, 84),
+      kind,
+      line: fromPantry ? PANTRY_LINES[Math.floor(Math.random() * PANTRY_LINES.length)] : PAPER_LINES[Math.floor(Math.random() * PAPER_LINES.length)],
+      showLine: rand(1.2, 3.2),
+      coat: ['#5a82a6', '#d68952', '#709c72', '#a86f8c'][Math.floor(Math.random() * 4)],
+      hair: ['#2a241d', '#4f3a2c'][Math.floor(Math.random() * 2)],
+      phase: rand(0, 6.2),
+    });
   }
 
-  // State
-  let state = 'title';
-  let holding = false;
-  let score = 0;
-  let slackSec = 0;
-  let elapsed = 0;
-  let hearts = 3;
-  let clutch = 0;
-  let meter = 0;
-  let bossState = 'calm'; // 'calm' | 'warn' | 'watch'
-  let bossTimer = 2.6;
-  let watchGrace = 0;
-  let hitThisWatch = false;
-  let lastHoldWarn = false;
-  let lastTs = 0;
-  let popTimer = 0;
-  let lastReport = null;
-
-  const rand = (a, b) => a + Math.random() * (b - a);
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
   function showPop(txt, color = '#22262e') {
-    pop.textContent = txt;
-    pop.style.color = color;
-    pop.classList.add('show');
-    popTimer = 0.9;
+    pop.textContent = txt; pop.style.color = color;
+    pop.classList.add('show'); popTimer = 0.9;
   }
 
   function formatClock() {
-    const mins = Math.min(540, Math.floor(elapsed * 7.5)); // 09:00 -> 18:00 in ~72s!
-    const h = 9 + Math.floor(mins / 60);
-    const m = mins % 60;
+    const mins = Math.min(540, Math.floor(elapsed * 7.5));
+    const h = 9 + Math.floor(mins / 60), m = mins % 60;
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-  }
-
-  function setBossVisual(st, msg = '') {
-    bossState = st;
-    bossWrap.className = `boss-wrap ${st}`;
-    if (st === 'calm') {
-      bossBack.style.display = 'block'; bossFront.style.display = 'none';
-      bossStatus.className = 'boss-status'; bossStatus.textContent = '☕ 딴짓 안전!';
-      eyeBeams.classList.remove('on'); scene.classList.remove('danger-bg');
-      bossBubble.classList.remove('show');
-    } else if (st === 'warn') {
-      bossBack.style.display = 'block'; bossFront.style.display = 'none';
-      bossStatus.className = 'boss-status warn'; bossStatus.textContent = '⚠️ 어?! 인기척!';
-      eyeBeams.classList.remove('on'); scene.classList.remove('danger-bg');
-      if (msg) { bossBubble.textContent = msg; bossBubble.classList.add('show'); }
-    } else {
-      bossBack.style.display = 'none'; bossFront.style.display = 'block';
-      bossStatus.className = 'boss-status watch'; bossStatus.textContent = '👀 쳐다보는 중!!';
-      eyeBeams.classList.add('on'); scene.classList.add('danger-bg');
-      bossBubble.textContent = msg || '열심히 하고 있나?'; bossBubble.classList.add('show');
-    }
   }
 
   function updateHud() {
@@ -890,23 +548,30 @@
     let h = '';
     for (let i = 0; i < 3; i++) h += i < hearts ? '<span>❤️</span>' : '<span class="heart-lost">❤️</span>';
     heartsText.innerHTML = h;
-    slackMeter.style.width = `${clamp(meter, 0, 100)}%`;
+    meterEl.style.width = `${clamp(meter, 0, 100)}%`;
+
+    if (boss.state === 'calm') {
+      bossBanner.className = 'boss-banner';
+      bossBanner.textContent = '☕ 딴짓 안전! 대표님 딴 데 보는 중';
+    } else if (boss.state === 'warn') {
+      bossBanner.className = 'boss-banner warn';
+      bossBanner.textContent = '⚠️ 어?! 대표님 고개 돌리신다!!';
+    } else {
+      bossBanner.className = 'boss-banner watch';
+      bossBanner.textContent = '👀 대표님이 내 책상 쳐다보는 중!!';
+    }
   }
 
   function setHolding(on) {
-    if (state !== 'playing') return;
-    if (holding === on) return;
+    if (state !== 'playing' || holding === on) return;
     holding = on;
     holdBtn.classList.toggle('holding', on);
     holdLabel.textContent = on ? '😆 딴짓 중! (떼면 엑셀)' : '👆 꾹 눌러서 딴짓하기';
-    slackScreen.classList.toggle('on', on);
-
     if (on) {
-      lastHoldWarn = (bossState === 'warn');
+      lastHoldWarn = (boss.state === 'warn');
       beep(420, 560, 0.06, 'triangle', 0.05);
-    } else if (bossState === 'warn' && lastHoldWarn) {
-      clutch++;
-      score += 45;
+    } else if (boss.state === 'warn' && lastHoldWarn) {
+      clutch++; score += 45;
       showPop('🔥 아슬아슬 세이프 +45', '#1c613b');
       beep(660, 880, 0.09, 'sine', 0.07);
     }
@@ -915,15 +580,8 @@
   holdBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); setHolding(true); });
   window.addEventListener('pointerup', () => setHolding(false));
   window.addEventListener('pointercancel', () => setHolding(false));
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space' && !e.repeat) {
-      e.preventDefault();
-      if (state === 'playing') { ensureAudio(); setHolding(true); }
-    }
-  });
-  window.addEventListener('keyup', (e) => {
-    if (e.code === 'Space') setHolding(false);
-  });
+  window.addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && state === 'playing') { e.preventDefault(); ensureAudio(); setHolding(true); } });
+  window.addEventListener('keyup', (e) => { if (e.code === 'Space') setHolding(false); });
 
   function refreshStartBest() {
     const b = readNum(K_BEST_SCORE);
@@ -935,16 +593,17 @@
     ensureAudio();
     state = 'playing'; holding = false;
     score = 0; slackSec = 0; elapsed = 0; hearts = 3; clutch = 0; meter = 0;
-    hitThisWatch = false; lastHoldWarn = false;
-    applyModeUI();
-    setBossVisual('calm');
-    bossTimer = rand(2.2, 3.6);
+    boss.x = W * 0.8; boss.y = aisleY - 10; boss.state = 'calm'; boss.timer = 2.6;
+    boss.targetX = W * 0.25; boss.line = ''; boss.hitThisWatch = false;
+    walkers = []; walkerSpawnTimer = 0.8;
+    spawnWalker();
     holdBtn.classList.remove('holding');
     holdLabel.textContent = '👆 꾹 눌러서 딴짓하기';
-    slackScreen.classList.remove('on');
     startOverlay.classList.add('hidden');
     overOverlay.classList.add('hidden');
     hud.style.display = 'flex';
+    bossBanner.style.display = 'block';
+    controls.style.display = 'flex';
     updateHud();
     lastTs = performance.now();
     beep(440, 660, 0.1, 'triangle', 0.08);
@@ -958,51 +617,34 @@
   }
 
   function caught() {
-    if (hitThisWatch || state !== 'playing') return;
-    hitThisWatch = true;
-    hearts--;
+    if (boss.hitThisWatch || state !== 'playing') return;
+    boss.hitThisWatch = true; hearts--;
     setHolding(false);
     meter = Math.max(0, meter - 35);
-    const msgs = ['딱 걸렸다!!', '눈치 -1 ㅠㅠ', '시말서 각!!'];
-    showPop(msgs[Math.max(0, 2 - hearts)], '#c93326');
+    showPop(['딱 걸렸다!!', '눈치 -1 ㅠㅠ', '시말서 각!!'][Math.max(0, 2 - hearts)], '#c93326');
     beep(210, 95, 0.25, 'sawtooth', 0.11);
     updateHud();
     if (hearts <= 0) endGame();
   }
 
   function endGame() {
-    state = 'over';
-    holding = false;
-    const finalScore = Math.floor(score);
-    const finalSec = Number(slackSec.toFixed(1));
-    const prevBest = readNum(K_BEST_SCORE);
-    const isNew = finalScore > prevBest;
-    const best = isNew ? finalScore : prevBest;
-    const runs = readNum(K_RUNS) + 1;
+    state = 'over'; holding = false;
+    const finalScore = Math.floor(score), finalSec = Number(slackSec.toFixed(1));
+    const prevBest = readNum(K_BEST_SCORE), isNew = finalScore > prevBest;
+    const best = isNew ? finalScore : prevBest, runs = readNum(K_RUNS) + 1;
+    saveKey(K_BEST_SCORE, best); saveKey(K_BEST_SEC, Math.max(readNum(K_BEST_SEC), finalSec)); saveKey(K_RUNS, runs);
 
-    saveKey(K_BEST_SCORE, best);
-    saveKey(K_BEST_SEC, Math.max(readNum(K_BEST_SEC), finalSec));
-    saveKey(K_RUNS, runs);
-
-    const m = MODES[curMode];
-    const clk = formatClock();
-    const rank = getRank(finalScore);
-    const serial = `DOC-2026-${String(runs).padStart(4, '0')}`;
-
+    const m = MODES[curMode], clk = formatClock(), rank = getRank(finalScore), serial = `DOC-2026-${String(runs).padStart(4, '0')}`;
     lastReport = { cause: m.caught, quip: m.quip, finalScore, best, isNew, finalSec, clutch, clk, rank, serial };
 
     overTitle.textContent = isNew ? '🎉 신기록 시말서' : '시말서 접수증';
-    overSerial.textContent = serial;
-    overCause.textContent = m.caught;
-    overQuip.textContent = m.quip;
-    overScore.innerHTML = `${finalScore}점`;
+    overSerial.textContent = serial; overCause.textContent = m.caught; overQuip.textContent = m.quip;
+    overScore.textContent = `${finalScore}점`;
     overBest.innerHTML = `${best}점${isNew ? '<span class="new-best">NEW</span>' : ''}`;
-    overSec.textContent = `${finalSec.toFixed(1)}초`;
-    overClutch.textContent = `${clutch}회`;
-    overClock.textContent = clk;
-    overRank.textContent = `등급: ${rank}`;
+    overSec.textContent = `${finalSec.toFixed(1)}초`; overClutch.textContent = `${clutch}회`;
+    overClock.textContent = clk; overRank.textContent = `등급: ${rank}`;
 
-    hud.style.display = 'none';
+    hud.style.display = 'none'; bossBanner.style.display = 'none'; controls.style.display = 'none';
     overOverlay.classList.remove('hidden');
   }
 
@@ -1051,57 +693,84 @@
   startBtn.addEventListener('click', startGame);
   retryBtn.addEventListener('click', startGame);
 
+  // ---- Update ----
   function update(dt) {
+    animTime += dt;
     if (popTimer > 0) { popTimer -= dt; if (popTimer <= 0) pop.classList.remove('show'); }
-    if (state !== 'playing') return;
+
+    // Roaming coworkers even on title screen so the office feels super alive!
+    walkerSpawnTimer -= dt;
+    if (walkerSpawnTimer <= 0) {
+      if (walkers.length < 2) spawnWalker();
+      walkerSpawnTimer = rand(3.5, 6.2);
+    }
+    for (let i = walkers.length - 1; i >= 0; i--) {
+      const wk = walkers[i];
+      wk.x += wk.vx * dt;
+      wk.phase += dt * 10;
+      wk.showLine -= dt;
+      if (wk.x < -70 || wk.x > W + 70) walkers.splice(i, 1);
+    }
+
+    if (state !== 'playing') {
+      boss.phase += dt * 4;
+      boss.x = W * 0.5 + Math.sin(animTime * 0.45) * (W * 0.28);
+      boss.facing = Math.cos(animTime * 0.45) >= 0 ? 1 : -1;
+      return;
+    }
 
     elapsed += dt;
-    const speedFactor = clamp(1 + elapsed * 0.015, 1, 2.0);
+    const speedFactor = clamp(1 + elapsed * 0.015, 1, 1.9);
 
-    // Boss state machine
-    bossTimer -= dt;
-    if (bossState === 'calm') {
-      if (bossTimer <= 0) {
-        const warns = ['어? 뭐해?', '저기...', '잠깐만!', '김 주임?'];
-        setBossVisual('warn', warns[Math.floor(Math.random() * warns.length)]);
-        bossTimer = clamp(rand(0.68, 1.02) / (0.85 + speedFactor * 0.15), 0.45, 0.95);
+    // Boss movement & state machine
+    boss.phase += dt * 8;
+    boss.timer -= dt;
+    if (boss.state === 'calm') {
+      const dx = boss.targetX - boss.x;
+      if (Math.abs(dx) > 8) {
+        boss.x += Math.sign(dx) * 85 * dt;
+        boss.facing = dx > 0 ? 1 : -1;
+      } else {
+        boss.targetX = rand(W * 0.16, W * 0.84);
+      }
+      if (boss.timer <= 0) {
+        boss.state = 'warn';
+        boss.line = ['어? 뭐해?', '김 주임?', '잠깐만!', '음?'][Math.floor(Math.random() * 4)];
+        boss.timer = clamp(rand(0.72, 1.05) / (0.85 + speedFactor * 0.15), 0.48, 0.98);
         beep(540, 620, 0.08, 'triangle', 0.06);
         if (holding) lastHoldWarn = true;
       }
-    } else if (bossState === 'warn') {
-      if (bossTimer <= 0) {
-        // 18% chance of funny fake-out!
+    } else if (boss.state === 'warn') {
+      if (boss.timer <= 0) {
         if (Math.random() < 0.18 && elapsed > 8) {
-          setBossVisual('calm');
-          bossTimer = rand(1.1, 2.2);
+          boss.state = 'calm'; boss.line = ''; boss.timer = rand(1.1, 2.2);
           showPop('페이크였다! ㅋㅋ', '#596170');
         } else {
-          const lines = ['뭐 하는 거야?!', '엑셀 잘 돌아가나?', '일 열심히 하네~', '방금 뭐 닫았지?'];
-          setBossVisual('watch', lines[Math.floor(Math.random() * lines.length)]);
-          bossTimer = clamp(rand(1.05, 1.85), 0.95, 1.85);
-          watchGrace = 0.2;
-          hitThisWatch = false;
+          boss.state = 'watch';
+          boss.line = ['열심히 하나?', '방금 뭐 닫았지?', '엑셀 잘 돌아가나?', '일 많아?'][Math.floor(Math.random() * 4)];
+          boss.timer = clamp(rand(1.05, 1.85), 0.95, 1.85);
+          boss.grace = 0.22;
+          boss.hitThisWatch = false;
           beep(320, 190, 0.12, 'square', 0.05);
         }
       }
-    } else if (bossState === 'watch') {
-      if (watchGrace > 0) watchGrace -= dt;
+    } else {
+      if (boss.grace > 0) boss.grace -= dt;
       else if (holding) caught();
-      if (bossTimer <= 0) {
-        setBossVisual('calm');
-        bossTimer = clamp(rand(1.5, 3.3) / speedFactor, 0.9, 2.9);
+      if (boss.timer <= 0) {
+        boss.state = 'calm'; boss.line = '';
+        boss.targetX = rand(W * 0.16, W * 0.84);
+        boss.timer = clamp(rand(1.6, 3.3) / speedFactor, 1.0, 2.9);
       }
     }
 
-    // Slacking points & satisfaction meter
-    if (holding && bossState !== 'watch') {
+    if (holding && boss.state !== 'watch') {
       const m = MODES[curMode];
       slackSec += dt;
       score += dt * 42 * m.mult;
       meter += dt * 28 * m.mult;
       if (meter >= 100) {
-        meter = 0;
-        score += 120;
+        meter = 0; score += 120;
         showPop('🎉 퇴근력 풀충전 +120!', '#e85d3f');
         beep(520, 920, 0.16, 'triangle', 0.09);
       }
@@ -1112,16 +781,318 @@
     updateHud();
   }
 
+  // ---- Drawing helpers ----
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function drawBubble(x, y, txt, fg = '#22262e', bg = '#fff') {
+    ctx.save();
+    ctx.font = 'bold 11.5px Jua, Pretendard, sans-serif';
+    const tw = ctx.measureText(txt).width + 14;
+    ctx.fillStyle = bg; ctx.strokeStyle = '#22262e'; ctx.lineWidth = 1.8;
+    roundRect(x - tw / 2, y - 22, tw, 22, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, x, y - 10.5);
+    ctx.restore();
+  }
+
+  function drawOfficeRoom() {
+    // Wall
+    ctx.fillStyle = '#edf1f5';
+    ctx.fillRect(0, 0, W, wallH);
+
+    // Big office windows (sky shifts gently from day to sunset as clock advances!)
+    const dayProg = clamp(elapsed / 72, 0, 1);
+    const winW = Math.min(W * 0.34, 210), winH = Math.max(62, wallH - 54);
+    const winX = W / 2 - winW / 2, winY = Math.max(24, wallH - winH - 22);
+    const sky = ctx.createLinearGradient(0, winY, 0, winY + winH);
+    if (dayProg < 0.5) {
+      sky.addColorStop(0, '#9bd0f2'); sky.addColorStop(1, '#e1f3fc');
+    } else {
+      sky.addColorStop(0, '#eb8d6c'); sky.addColorStop(1, '#ffe0a3');
+    }
+    ctx.fillStyle = sky;
+    roundRect(winX, winY, winW, winH, 6); ctx.fill();
+    // Distant Seoul buildings
+    ctx.fillStyle = dayProg < 0.5 ? '#b3c9d9' : '#9c7874';
+    for (let i = 0; i < 6; i++) {
+      const bx = winX + i * (winW / 6) + 4;
+      const bh = 18 + (i % 3) * 14;
+      ctx.fillRect(bx, winY + winH - bh, winW / 7, bh);
+    }
+    ctx.strokeStyle = '#687380'; ctx.lineWidth = 4;
+    roundRect(winX, winY, winW, winH, 6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(winX + winW / 2, winY); ctx.lineTo(winX + winW / 2, winY + winH); ctx.stroke();
+
+    // Pantry Door (left)
+    const pdX = Math.max(14, W * 0.08), pdW = 58, pdH = Math.min(98, wallH - 36), pdY = wallH - pdH;
+    ctx.fillStyle = '#c89b6e'; ctx.strokeStyle = '#3b3026'; ctx.lineWidth = 3;
+    roundRect(pdX, pdY, pdW, pdH, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#eef5f9'; ctx.fillRect(pdX + 10, pdY + 12, pdW - 20, 26); ctx.strokeRect(pdX + 10, pdY + 12, pdW - 20, 26);
+    ctx.fillStyle = '#fff3c4'; ctx.strokeStyle = '#22262e'; ctx.lineWidth = 1.6;
+    roundRect(pdX + 4, pdY - 22, pdW - 8, 18, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#22262e'; ctx.font = 'bold 10.5px Pretendard, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('탕비실', pdX + pdW / 2, pdY - 9);
+
+    // CEO Glass Office Door (right)
+    const cdW = 66, cdH = Math.min(104, wallH - 34), cdX = Math.min(W - cdW - 14, W * 0.92 - cdW), cdY = wallH - cdH;
+    ctx.fillStyle = '#b7d4e6'; ctx.strokeStyle = '#47525e'; ctx.lineWidth = 3.5;
+    roundRect(cdX, cdY, cdW, cdH, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffd35c'; ctx.strokeStyle = '#22262e'; ctx.lineWidth = 1.6;
+    roundRect(cdX + 6, cdY - 22, cdW - 12, 18, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#22262e'; ctx.fillText('대표실', cdX + cdW / 2, cdY - 9);
+
+    // Carpet floor
+    const flGrad = ctx.createLinearGradient(0, floorTop, 0, H);
+    flGrad.addColorStop(0, '#c8d1da'); flGrad.addColorStop(1, '#aeb9c4');
+    ctx.fillStyle = flGrad; ctx.fillRect(0, floorTop, W, H - floorTop);
+
+    // Subtle carpet tile grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 44) { ctx.beginPath(); ctx.moveTo(x, floorTop); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = floorTop; y < H; y += 34) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Baseboard trim
+    ctx.fillStyle = '#798490'; ctx.fillRect(0, wallH - 5, W, 8);
+
+    // Subtle potted plant beside pantry
+    const px = pdX + pdW + 18, py = wallH + 6;
+    ctx.fillStyle = '#b56c47'; ctx.strokeStyle = '#22262e'; ctx.lineWidth = 2;
+    ctx.fillRect(px - 8, py - 18, 16, 18); ctx.strokeRect(px - 8, py - 18, 16, 18);
+    ctx.fillStyle = '#5c9445';
+    ctx.beginPath(); ctx.arc(px, py - 28, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  function drawBossVisionCone() {
+    if (boss.state === 'calm') return;
+    ctx.save();
+    const isWatch = boss.state === 'watch';
+    ctx.fillStyle = isWatch ? 'rgba(217,48,37,0.28)' : 'rgba(245,183,39,0.2)';
+    ctx.beginPath();
+    ctx.moveTo(boss.x, boss.y - 26);
+    ctx.lineTo(playerDesk.x - 95, playerDesk.y + 40);
+    ctx.lineTo(playerDesk.x + 95, playerDesk.y + 40);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBoss() {
+    const x = boss.x, y = boss.y;
+    const bob = boss.state === 'calm' ? Math.abs(Math.sin(boss.phase)) * 3.5 : 0;
+    ctx.save(); ctx.translate(x, y);
+
+    // Contact shadow
+    ctx.fillStyle = 'rgba(34,38,46,0.22)';
+    ctx.beginPath(); ctx.ellipse(0, 2, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Legs
+    const stride = boss.state === 'calm' ? Math.sin(boss.phase) * 5 : 0;
+    ctx.fillStyle = '#2f3745'; ctx.strokeStyle = '#1e242d'; ctx.lineWidth = 2;
+    roundRect(-8 + stride, -18, 7, 18, 3); ctx.fill(); ctx.stroke();
+    roundRect(1 - stride, -18, 7, 18, 3); ctx.fill(); ctx.stroke();
+
+    ctx.translate(0, -bob);
+    // Suit body
+    ctx.fillStyle = '#3a4556';
+    roundRect(-14, -44, 28, 28, 8); ctx.fill(); ctx.stroke();
+    if (boss.state !== 'calm') {
+      // Tie & shirt facing us
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.moveTo(-5, -42); ctx.lineTo(5, -42); ctx.lineTo(0, -28); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#d93025'; ctx.fillRect(-2.5, -40, 5, 16);
+    }
+
+    // Head
+    ctx.fillStyle = '#f6d2b0';
+    ctx.beginPath(); ctx.arc(0, -56, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3d3028';
+    ctx.beginPath(); ctx.arc(0, -59, 14.3, boss.state === 'calm' ? 0 : Math.PI * 0.85, boss.state === 'calm' ? Math.PI * 2 : Math.PI * 2.15); ctx.fill(); ctx.stroke();
+
+    if (boss.state !== 'calm') {
+      // Glasses & fierce eyes
+      ctx.strokeStyle = '#1e242d'; ctx.lineWidth = 2;
+      ctx.strokeRect(-9, -60, 8, 6); ctx.strokeRect(1, -60, 8, 6);
+      ctx.fillStyle = '#111';
+      ctx.beginPath(); ctx.arc(-5, -57, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(5, -57, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Name tag
+    ctx.fillStyle = '#22262e'; ctx.font = 'bold 10.5px Pretendard, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('대표님', 0, -76);
+    ctx.restore();
+
+    if (boss.line) {
+      drawBubble(x, y - 82, boss.line, boss.state === 'watch' ? '#a51c14' : '#7a5000', boss.state === 'watch' ? '#ffe5df' : '#fff7cc');
+    }
+  }
+
+  function drawWalker(wk) {
+    const bob = Math.abs(Math.sin(wk.phase)) * 3;
+    const stride = Math.sin(wk.phase) * 5;
+    const facing = wk.vx >= 0 ? 1 : -1;
+    ctx.save(); ctx.translate(wk.x, wk.y);
+    ctx.fillStyle = 'rgba(34,38,46,0.2)';
+    ctx.beginPath(); ctx.ellipse(0, 2, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.scale(facing, 1);
+    ctx.strokeStyle = '#22262e'; ctx.lineWidth = 2;
+    ctx.fillStyle = '#404a57';
+    roundRect(-7 + stride, -15, 6, 15, 2.5); ctx.fill(); ctx.stroke();
+    roundRect(1 - stride, -15, 6, 15, 2.5); ctx.fill(); ctx.stroke();
+    ctx.translate(0, -bob);
+    ctx.fillStyle = wk.coat;
+    roundRect(-11, -37, 22, 24, 7); ctx.fill(); ctx.stroke();
+    // Prop carried!
+    if (wk.kind === 'pantry') {
+      ctx.fillStyle = '#fff'; roundRect(10, -28, 10, 12, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#6f4e37'; ctx.fillRect(11, -27, 8, 4);
+    } else {
+      ctx.fillStyle = '#fff'; roundRect(8, -32, 14, 15, 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = '#ffe3c4';
+    ctx.beginPath(); ctx.arc(0, -48, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = wk.hair;
+    ctx.beginPath(); ctx.arc(0, -51, 11.2, Math.PI * 0.9, Math.PI * 2.1); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#22262e';
+    ctx.beginPath(); ctx.arc(4, -47, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    if (wk.showLine > 0) drawBubble(wk.x, wk.y - 64, wk.line, '#22262e', '#fff');
+  }
+
+  function drawCoworkerDesk(d) {
+    const typingBob = Math.sin(animTime * 9 + d.x) * 1.6;
+    ctx.save(); ctx.translate(d.x, d.y);
+
+    // Desk shadow
+    ctx.fillStyle = 'rgba(34,38,46,0.18)';
+    ctx.beginPath(); ctx.ellipse(0, 8, 48, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Coworker sitting behind desk
+    ctx.save();
+    ctx.translate(0, d.role === 'sleepy' ? 4 : typingBob);
+    ctx.strokeStyle = '#22262e'; ctx.lineWidth = 2;
+    ctx.fillStyle = d.coat;
+    roundRect(-14, -44, 28, 28, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffe3c4';
+    const headTilt = d.role === 'sleepy' ? 8 : 0;
+    ctx.beginPath(); ctx.arc(0, -55 + headTilt, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = d.hair;
+    ctx.beginPath(); ctx.arc(0, -58 + headTilt, 12.8, Math.PI * 0.9, Math.PI * 2.1); ctx.fill(); ctx.stroke();
+
+    // Phone coworker holds handset!
+    if (d.role === 'phone') {
+      ctx.fillStyle = '#22262e';
+      roundRect(10, -61, 6, 15, 3); ctx.fill();
+    }
+    ctx.restore();
+
+    // Desk surface
+    ctx.fillStyle = '#e0bf96'; ctx.strokeStyle = '#5c4630'; ctx.lineWidth = 2.5;
+    roundRect(-42, -22, 84, 26, 6); ctx.fill(); ctx.stroke();
+
+    // Monitor back facing camera
+    ctx.fillStyle = '#2d333d';
+    roundRect(-20, -40, 40, 24, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#475161'; ctx.fillRect(-5, -16, 10, 8);
+
+    // Little ambient speech bubbles
+    if (d.role === 'phone' && Math.floor(animTime / 3.2) % 2 === 0) {
+      const idx = Math.floor(animTime / 3.2) % PHONE_LINES.length;
+      drawBubble(0, -76, PHONE_LINES[idx], '#22262e', '#fff');
+    } else if (d.role === 'sleepy' && Math.floor(animTime / 2.8) % 2 === 0) {
+      drawBubble(10, -74, 'Zzz...', '#4a5680', '#eef2ff');
+    }
+
+    ctx.restore();
+  }
+
+  function drawPlayerDesk() {
+    const x = playerDesk.x, y = playerDesk.y;
+    const isSlack = holding && state === 'playing';
+    const m = MODES[curMode];
+    ctx.save(); ctx.translate(x, y);
+
+    // Highlight glow ring for YOUR desk
+    ctx.fillStyle = isSlack ? 'rgba(43,138,87,0.22)' : 'rgba(255,211,92,0.26)';
+    ctx.beginPath(); ctx.ellipse(0, 12, 74, 20, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Player character sitting at front center!
+    const bob = isSlack ? Math.sin(animTime * 14) * 2.5 : Math.sin(animTime * 7) * 1;
+    ctx.save(); ctx.translate(0, bob);
+    ctx.strokeStyle = '#22262e'; ctx.lineWidth = 2.4;
+    ctx.fillStyle = '#e85d3f';
+    roundRect(-17, -50, 34, 34, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffe3c4';
+    ctx.beginPath(); ctx.arc(0, -64, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3b2e26';
+    ctx.beginPath(); ctx.arc(0, -67, 15.3, Math.PI * 0.9, Math.PI * 2.1); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Desk
+    ctx.fillStyle = '#e6c69c'; ctx.strokeStyle = '#5c4630'; ctx.lineWidth = 2.8;
+    roundRect(-58, -24, 116, 30, 8); ctx.fill(); ctx.stroke();
+
+    // Big Monitor Screen showing Excel vs Slacking LIVE right on your desk!
+    ctx.fillStyle = '#22262e';
+    roundRect(-34, -56, 68, 40, 6); ctx.fill();
+    if (isSlack) {
+      ctx.fillStyle = m.color;
+      roundRect(-30, -52, 60, 32, 4); ctx.fill();
+      ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(m.emoji, 0, -35);
+      drawBubble(0, -90, m.tag, '#1c613b', '#dff7e7');
+    } else {
+      ctx.fillStyle = '#fff';
+      roundRect(-30, -52, 60, 32, 4); ctx.fill();
+      ctx.fillStyle = '#1f6f43'; ctx.fillRect(-30, -52, 60, 8);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+      for (let gx = -18; gx < 30; gx += 12) { ctx.beginPath(); ctx.moveTo(gx, -44); ctx.lineTo(gx, -20); ctx.stroke(); }
+      for (let gy = -36; gy < -20; gy += 8) { ctx.beginPath(); ctx.moveTo(-30, gy); ctx.lineTo(30, gy); ctx.stroke(); }
+      if (state === 'playing') drawBubble(0, -90, '열일 중...', '#374151', '#f3f4f6');
+    }
+
+    // Little "나" tag
+    ctx.fillStyle = '#22262e';
+    roundRect(-16, -2, 32, 16, 8); ctx.fill();
+    ctx.fillStyle = '#ffd35c'; ctx.font = 'bold 10px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('나', 0, 6.5);
+
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    drawOfficeRoom();
+    drawBossVisionCone();
+
+    const list = [];
+    list.push({ y: boss.y, fn: drawBoss });
+    for (const wk of walkers) list.push({ y: wk.y, fn: () => drawWalker(wk) });
+    for (const d of desks) list.push({ y: d.y, fn: () => drawCoworkerDesk(d) });
+    list.push({ y: playerDesk.y, fn: drawPlayerDesk });
+    list.sort((a, b) => a.y - b.y);
+    for (const item of list) item.fn();
+  }
+
   function loop(ts) {
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
     lastTs = ts;
     update(dt);
+    render();
     requestAnimationFrame(loop);
   }
 
-  applyModeUI();
+  resize();
+  window.addEventListener('resize', resize);
   refreshStartBest();
+  spawnWalker();
   requestAnimationFrame(loop);
 })();
 </script>
