@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 스튜디오 이름·소개는 여기와 아래 <header>·hero 문구만 바꾸면 됩니다. -->
+<title>나경 게임 스튜디오</title>
+<meta name="description" content="한입 크기 게임을 굽는 작은 스튜디오, 나경 게임 스튜디오. 지금은 비둘기 광장에서 살아남아 보세요.">
+<meta name="theme-color" content="#fffaf0">
+<meta property="og:title" content="나경 게임 스튜디오">
+<meta property="og:description" content="한입 크기 게임을 굽는 작은 스튜디오. 🕊️ 비둘기 광장 살아남기 플레이 가능!">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕊️</text></svg>">
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #fffaf0;
+    --paper-2: #f7efdf;
+    --paper-3: #efe4cf;
+    --ink: #2a241d;
+    --ink-soft: #5c5348;
+    --ink-faint: #8b8175;
+    --accent: #e85d3f;
+    --accent-dark: #c04328;
+    --accent-soft: #ffe5df;
+    --sun: #ffd35c;
+    --sun-soft: #fff3c9;
+    --sky: #8ec9ec;
+    --lawn: #99c472;
+    --line: rgba(42, 36, 29, 0.14);
+    --line-strong: rgba(42, 36, 29, 0.28);
+    --shadow: 0 6px 0 rgba(42, 36, 29, 0.16);
+    --shadow-lift: 0 10px 0 rgba(42, 36, 29, 0.18);
+    --radius: 22px;
+    --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+            "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image: radial-gradient(rgba(42, 36, 29, 0.055) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  ::selection { background: var(--sun); color: var(--ink); }
+
+  a { color: inherit; }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 100;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .skip-link:focus { top: 12px; }
+
+  .wrap {
+    width: min(100% - 36px, 1040px);
+    margin-inline: auto;
+  }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255, 250, 240, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1.5px solid var(--line);
+  }
+  .site-header .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 64px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: var(--sun);
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 0 3px 0 rgba(42, 36, 29, 0.22);
+    font-size: 20px;
+    line-height: 1;
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+  .brand-text strong { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-text span {
+    font-family: var(--mono);
+    font-size: 0.63rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .nav a {
+    text-decoration: none;
+    color: var(--ink-soft);
+    padding: 8px 12px;
+    border-radius: 999px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .nav a:hover { background: var(--paper-2); color: var(--ink); }
+
+  @media (max-width: 480px) {
+    .nav a { padding: 8px 9px; font-size: 0.86rem; }
+    .brand-text span { display: none; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    padding: clamp(40px, 8vw, 88px) 0 clamp(28px, 5vw, 48px);
+    overflow: hidden;
+  }
+  .hero-inner { max-width: 660px; position: relative; z-index: 1; }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    box-shadow: 0 3px 0 rgba(42, 36, 29, 0.18);
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    margin: 0 0 16px;
+    font-size: clamp(2.05rem, 6.2vw, 3.55rem);
+    line-height: 1.14;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+    background: linear-gradient(transparent 62%, var(--sun) 62%);
+    padding: 0 2px;
+  }
+
+  .lead {
+    margin: 0 0 26px;
+    font-size: clamp(1rem, 2.4vw, 1.12rem);
+    color: var(--ink-soft);
+    max-width: 34em;
+  }
+
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 12px 22px;
+    border-radius: 16px;
+    border: 2.5px solid var(--ink);
+    font-family: var(--font);
+    font-size: 1rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 5px 0 var(--accent-dark);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 0 var(--accent-dark); }
+  .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-dark); }
+  .btn-ghost {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 5px 0 rgba(42, 36, 29, 0.2);
+  }
+  .btn-ghost:hover { transform: translateY(-1px); box-shadow: 0 6px 0 rgba(42, 36, 29, 0.22); background: #fff; }
+  .btn-ghost:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(42, 36, 29, 0.2); }
+
+  /* hero doodles */
+  .doodle {
+    position: absolute;
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    line-height: 1;
+    filter: drop-shadow(0 5px 0 rgba(42, 36, 29, 0.14));
+    pointer-events: none;
+    user-select: none;
+    animation: bob 4.2s ease-in-out infinite;
+  }
+  .doodle-d1 { right: 4%; top: 16%; }
+  .doodle-d2 { right: 16%; top: 50%; font-size: clamp(1.8rem, 3.6vw, 2.6rem); animation-delay: -1.4s; }
+  .doodle-d3 { right: 3%; top: 68%; font-size: clamp(1.7rem, 3.4vw, 2.4rem); animation-delay: -2.6s; }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-9px) rotate(3deg); }
+  }
+  @media (max-width: 720px) {
+    .doodle { opacity: 0.5; }
+    .doodle-d1 { top: 7%; right: 5%; }
+    .doodle-d2 { top: 30%; right: 3%; }
+    .doodle-d3 { display: none; }
+    .hero-inner { position: relative; z-index: 2; }
+  }
+
+  /* ---------- Section ---------- */
+  .section { padding: clamp(26px, 4vw, 40px) 0 clamp(36px, 6vw, 56px); }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-bottom: 22px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: clamp(1.45rem, 3.4vw, 1.9rem);
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+  .section-head p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+
+  /* ---------- Game cards ---------- */
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .game-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    text-decoration: none;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  a.game-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+  a.game-card:active { transform: translateY(1px); box-shadow: 0 3px 0 rgba(42, 36, 29, 0.18); }
+
+  .game-art {
+    position: relative;
+    height: 190px;
+    overflow: hidden;
+    border-bottom: 2.5px solid var(--ink);
+    background: linear-gradient(180deg, #8ec9ec 0%, #b9def3 58%, #dcf0fa 100%);
+    flex: none;
+  }
+  .game-art .sun {
+    position: absolute;
+    top: 22px;
+    right: 26px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--sun);
+    border: 2.5px solid var(--ink);
+    box-shadow: 0 3px 0 rgba(42, 36, 29, 0.16);
+  }
+  .game-art .cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 999px;
+  }
+  .game-art .cloud::before,
+  .game-art .cloud::after {
+    content: "";
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+  }
+  .game-art .c1 { width: 58px; height: 18px; top: 36px; left: 12%; }
+  .game-art .c1::before { width: 24px; height: 24px; left: 10px; top: -12px; }
+  .game-art .c1::after { width: 18px; height: 18px; right: 9px; top: -8px; }
+  .game-art .c2 { width: 44px; height: 14px; top: 66px; left: 48%; opacity: 0.8; }
+  .game-art .c2::before { width: 18px; height: 18px; left: 8px; top: -9px; }
+  .game-art .c2::after { width: 14px; height: 14px; right: 6px; top: -6px; }
+
+  .game-art .lawn {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 34%;
+    background: var(--lawn);
+    border-top: 2.5px solid var(--ink);
+  }
+  .game-art .lawn::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 6px;
+    height: 2px;
+    background: rgba(42, 36, 29, 0.14);
+  }
+  .game-art .path {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 22%;
+    background: #cfc6b3;
+    border-top: 1.5px solid rgba(42, 36, 29, 0.2);
+  }
+  .game-art .path::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 34px, rgba(42, 36, 29, 0.1) 34px 36px);
+  }
+
+  .game-art .sprite {
+    position: absolute;
+    line-height: 1;
+    filter: drop-shadow(0 4px 0 rgba(42, 36, 29, 0.18));
+    user-select: none;
+  }
+  .game-art .sp-pigeon-big { font-size: 54px; left: 17%; bottom: 17%; }
+  .game-art .sp-pigeon-small { font-size: 27px; left: 43%; bottom: 32%; }
+  .game-art .sp-umbrella { font-size: 28px; right: 26%; bottom: 24%; }
+  .game-art .sp-coffee { font-size: 26px; right: 11%; bottom: 30%; }
+  .game-art .sp-skater { font-size: 26px; left: 62%; bottom: 12%; }
+
+  .game-art .art-label {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 11.5px;
+    font-weight: 800;
+    box-shadow: 0 2px 0 rgba(42, 36, 29, 0.18);
+  }
+
+  .game-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 18px 20px;
+    flex: 1;
+  }
+  .game-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: var(--paper-2);
+    line-height: 1.5;
+  }
+  .pill-live { background: var(--sun); }
+  .pill-soon { background: var(--paper-3); color: var(--ink-soft); border-color: var(--line-strong); }
+
+  .game-body h3 {
+    margin: 0;
+    font-size: 1.32rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+  }
+  .game-body p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.62;
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: var(--paper-2);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 2px 8px;
+  }
+
+  .game-cta {
+    margin-top: auto;
+    padding-top: 6px;
+    font-weight: 800;
+    font-size: 0.97rem;
+    color: var(--accent-dark);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .game-cta .arrow { transition: transform 0.16s ease; }
+  a.game-card:hover .game-cta .arrow { transform: translateX(4px); }
+  .game-cta.muted { color: var(--ink-faint); }
+
+  /* Coming soon card */
+  .game-card-soon {
+    background: rgba(247, 239, 223, 0.62);
+    border-style: dashed;
+    border-color: var(--line-strong);
+    box-shadow: none;
+    cursor: default;
+  }
+  .game-card-soon .game-art {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--paper-2) 0 14px,
+      var(--paper) 14px 28px
+    );
+    border-bottom: 2.5px dashed var(--line-strong);
+    display: grid;
+    place-items: center;
+  }
+  .soon-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--paper);
+    border: 2.5px dashed var(--line-strong);
+    border-radius: 16px;
+    padding: 12px 20px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    font-size: 1rem;
+  }
+  .soon-badge .soon-emoji { font-size: 1.7rem; line-height: 1; }
+  .game-card-soon h3 { color: var(--ink-soft); }
+  .game-card-soon p { color: var(--ink-faint); }
+
+  /* ---------- About ---------- */
+  .about-box {
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    border-radius: var(--radius);
+    padding: clamp(22px, 4vw, 34px);
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .about-box h2 {
+    margin: 0;
+    font-size: clamp(1.4rem, 3.2vw, 1.75rem);
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+  .about-box p { margin: 0; color: var(--ink-soft); max-width: 46em; }
+  .about-points {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 10px;
+  }
+  .about-points li {
+    background: var(--paper-2);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .about-points .pt-emoji { font-size: 1.15rem; line-height: 1.4; flex: none; }
+
+  /* ---------- Footer ---------- */
+  .site-footer {
+    padding: 28px 0 40px;
+    border-top: 1.5px solid var(--line);
+    margin-top: clamp(12px, 3vw, 28px);
+  }
+  .site-footer .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+  .site-footer a {
+    color: var(--ink-soft);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+  .site-footer a:hover { color: var(--ink); text-decoration-color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#games">게임 바로 보기</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="나경 게임 스튜디오 처음으로">
+      <span class="brand-mark" aria-hidden="true">🕊️</span>
+      <span class="brand-text">
+        <strong>나경 게임 스튜디오</strong>
+        <span>Nagyeong Game Studio</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#games">게임</a>
+      <a href="#about">소개</a>
+      <a href="https://github.com/kimnk7014-web" rel="noopener" target="_blank">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="doodle doodle-d1" aria-hidden="true">🕊️</span>
+    <span class="doodle doodle-d2" aria-hidden="true">☂️</span>
+    <span class="doodle doodle-d3" aria-hidden="true">🥤</span>
+    <div class="wrap">
+      <div class="hero-inner">
+        <span class="eyebrow">🎮 작은 게임 스튜디오</span>
+        <h1>한입 크기 게임을<br><em>구워 내는</em> 작은 스튜디오</h1>
+        <p class="lead">
+          브라우저만 열면 바로 노는, 귀엽고 재치 있는 작은 게임들.
+          하나씩 천천히 만들어 이 선반에 올려 둡니다. 지금은 광장의 비둘기들이 제일 바쁘답니다.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#games">게임 구경하기</a>
+          <a class="btn btn-ghost" href="./pigeon-plaza/">🕊️ 비둘기 광장 바로 가기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="games" aria-labelledby="games-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="games-title">게임들</h2>
+        <p>새 게임은 이 선반에 하나씩 추가됩니다.</p>
+      </div>
+
+      <div class="game-grid">
+        <a class="game-card" href="./pigeon-plaza/">
+          <div class="game-art" aria-hidden="true">
+            <span class="sun"></span>
+            <span class="cloud c1"></span>
+            <span class="cloud c2"></span>
+            <span class="lawn"></span>
+            <span class="path"></span>
+            <span class="art-label">☀️ 서울 공원 광장</span>
+            <span class="sprite sp-pigeon-big">🕊️</span>
+            <span class="sprite sp-pigeon-small">🕊️</span>
+            <span class="sprite sp-umbrella">☂️</span>
+            <span class="sprite sp-coffee">🥤</span>
+            <span class="sprite sp-skater">🛼</span>
+          </div>
+          <div class="game-body">
+            <div class="game-meta">
+              <span class="pill pill-live">▶ 플레이 가능</span>
+              <span class="pill">2.5D 생존</span>
+            </div>
+            <h3>🕊️ 비둘기 광장 살아남기</h3>
+            <p>비둘기를 밟거나 새똥을 맞지 말고, 스케이터·전단지·싸우는 커플·대왕 비둘기까지 피해 살아남는 광장 2.5D 게임</p>
+            <div class="tags">
+              <span class="tag">#비둘기</span>
+              <span class="tag">#새똥피하기</span>
+              <span class="tag">#스케이터</span>
+              <span class="tag">#대왕비둘기</span>
+            </div>
+            <span class="game-cta">지금 플레이하기 <span class="arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <div class="game-card game-card-soon">
+          <div class="game-art" aria-hidden="true">
+            <span class="soon-badge"><span class="soon-emoji">🍳</span>오븐에서 굽는 중</span>
+          </div>
+          <div class="game-body">
+            <div class="game-meta">
+              <span class="pill pill-soon">🍳 준비 중</span>
+            </div>
+            <h3>다음 게임 준비 중...</h3>
+            <p>아이디어를 반죽하고 예쁘게 구워서, 이 자리에 짠하고 내놓을게요. 조금만 기다려 주세요!</p>
+            <span class="game-cta muted">Coming soon</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="about-box">
+        <h2 id="about-title">스튜디오 소개</h2>
+        <p>
+          나경 게임 스튜디오는 작은 아이디어를 바로 손에 잡히는 게임으로 만드는 작은 스튜디오입니다.
+          설치도, 회원가입도 없이 링크만 열면 1분 안에 시작할 수 있는 귀엽고 장난스러운 게임을 지향해요.
+        </p>
+        <ul class="about-points">
+          <li><span class="pt-emoji" aria-hidden="true">📱</span><span>모바일·PC 모두 바로 플레이</span></li>
+          <li><span class="pt-emoji" aria-hidden="true">⚡</span><span>설치도 로그인도 필요 없음</span></li>
+          <li><span class="pt-emoji" aria-hidden="true">🧁</span><span>한입 크기, 자꾸 늘어나는 게임 선반</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 나경 게임 스튜디오 · Made with 🕊️ &amp; ☕</span>
+    <span>
+      <a href="https://github.com/kimnk7014-web/kimnk7014-web.github.io" rel="noopener" target="_blank">GitHub 저장소 ↗</a>
+    </span>
+  </div>
+</footer>
+</body>
+</html>
