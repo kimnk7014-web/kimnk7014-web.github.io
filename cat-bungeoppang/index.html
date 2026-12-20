@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>붕어빵 포장마차 & 고양이 손님</title>
+<style>
+  :root {
+    --bg-night: #251d2e;
+    --bg-dusk: #453147;
+    --wood-dark: #4a2e20;
+    --wood-mid: #6b4430;
+    --wood-light: #8f6043;
+    --cream: #fff6e6;
+    --cream-soft: #f5e6cf;
+    --awning: #c4513d;
+    --awning-dark: #9c3a29;
+    --gold: #f5b942;
+    --gold-deep: #d4891c;
+    --iron: #2d2624;
+    --iron-rim: #433936;
+    --ink: #301f17;
+    --pat: #7b3035;
+    --cream-fill: #f6c95e;
+    --sweetpot: #9c5992;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: linear-gradient(180deg, #1d1626 0%, #36253b 42%, #4a3026 100%);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .app {
+    width: 100%;
+    max-width: 520px;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #1f1a2d 0%, #3a2a42 36%, #573629 100%);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Falling snow layer */
+  #snow-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  /* Top Header & Bulb String */
+  .awning-wrap {
+    position: relative;
+    z-index: 5;
+  }
+
+  .awning {
+    background: repeating-linear-gradient(
+      90deg,
+      var(--awning) 0px,
+      var(--awning) 28px,
+      var(--cream) 28px,
+      var(--cream) 52px
+    );
+    height: 28px;
+    border-bottom: 4px solid var(--awning-dark);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+  }
+
+  .bulbs {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 0 10px;
+    margin-top: -4px;
+    position: relative;
+  }
+
+  .bulbs::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #2b1f1b;
+    z-index: 0;
+  }
+
+  .bulb {
+    width: 12px;
+    height: 16px;
+    border-radius: 50% 50% 45% 45%;
+    background: radial-gradient(circle at 40% 35%, #fffce8 0%, #ffd978 55%, #f3a12f 100%);
+    box-shadow: 0 0 14px 4px rgba(255, 212, 102, 0.65);
+    position: relative;
+    z-index: 1;
+    animation: glow 2.8s ease-in-out infinite alternate;
+  }
+
+  .bulb:nth-child(even) {
+    animation-delay: 1.1s;
+    background: radial-gradient(circle at 40% 35%, #fffaf0 0%, #ffcb6b 55%, #eb8a34 100%);
+  }
+
+  @keyframes glow {
+    0% { opacity: 0.78; transform: scale(0.96); }
+    100% { opacity: 1; transform: scale(1.04); }
+  }
+
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px 4px;
+    color: var(--cream);
+    position: relative;
+    z-index: 6;
+    gap: 8px;
+  }
+
+  .brand {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 19px;
+    letter-spacing: -0.2px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill {
+    background: rgba(255, 246, 230, 0.16);
+    border: 1.5px solid rgba(255, 230, 180, 0.35);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff5df;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .icon-btn {
+    background: rgba(255, 246, 230, 0.18);
+    border: 1.5px solid rgba(255, 230, 180, 0.4);
+    color: #fff5df;
+    border-radius: 999px;
+    min-width: 36px;
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.93);
+  }
+
+  /* Cat Customer Counter Area */
+  .counter-scene {
+    position: relative;
+    padding: 12px 12px 0;
+    min-height: 196px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .moon {
+    position: absolute;
+    top: 10px;
+    right: 22px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffef2 0%, #f9df9d 70%, #e5b865 100%);
+    box-shadow: 0 0 28px rgba(255, 228, 150, 0.45);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  .sky-note {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    font-family: "Gaegu", "Jua", sans-serif;
+    font-size: 16px;
+    color: #fde9c5;
+    opacity: 0.92;
+    pointer-events: none;
+  }
+
+  .cats-row {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 0 4px;
+    position: relative;
+    z-index: 4;
+  }
+
+  .cat-slot {
+    flex: 1;
+    max-width: 155px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(.22,1.25,.5,1);
+    min-height: 152px;
+    justify-content: flex-end;
+  }
+
+  .cat-slot:active {
+    transform: scale(0.95);
+  }
+
+  .cat-bubble {
+    background: var(--cream);
+    color: var(--ink);
+    border: 2px solid var(--wood-dark);
+    border-radius: 14px;
+    padding: 5px 9px;
+    font-family: "Gaegu", "Pretendard", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    box-shadow: 0 4px 0 rgba(48, 31, 23, 0.18);
+    margin-bottom: 6px;
+    position: relative;
+    min-height: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .cat-bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 10px;
+    height: 10px;
+    background: var(--cream);
+    border-right: 2px solid var(--wood-dark);
+    border-bottom: 2px solid var(--wood-dark);
+  }
+
+  .want-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: "Pretendard", sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--wood-dark);
+  }
+
+  .want-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1.5px solid rgba(48, 31, 23, 0.3);
+  }
+
+  .cat-avatar {
+    width: 82px;
+    height: 76px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+    animation: catBob 2.4s ease-in-out infinite;
+  }
+
+  .cat-slot:nth-child(2) .cat-avatar { animation-delay: 0.6s; }
+  .cat-slot:nth-child(3) .cat-avatar { animation-delay: 1.2s; }
+
+  @keyframes catBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .cat-name-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff6e6;
+    background: rgba(52, 30, 20, 0.72);
+    border-radius: 999px;
+    padding: 2px 8px;
+    margin-top: -6px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .heart-float {
+    position: absolute;
+    pointer-events: none;
+    font-size: 18px;
+    animation: floatUp 0.95s ease-out forwards;
+    z-index: 30;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(0.8); }
+    100% { opacity: 0; transform: translateY(-48px) scale(1.25); }
+  }
+
+  /* Wooden Counter Ledge */
+  .counter-ledge {
+    height: 18px;
+    background: linear-gradient(180deg, #a87451 0%, #7d5036 60%, #5b3824 100%);
+    border-top: 3px solid #c9966f;
+    border-bottom: 4px solid #3c2315;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+    position: relative;
+    z-index: 5;
+  }
+
+  /* Warm Grill Section */
+  .grill-area {
+    flex: 1;
+    background: linear-gradient(180deg, #6a4431 0%, #4d3022 100%);
+    padding: 12px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  /* Filling Picker */
+  .filling-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(34, 20, 14, 0.35);
+    padding: 6px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(255, 224, 178, 0.16);
+  }
+
+  .fill-btn {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    background: rgba(255, 246, 230, 0.1);
+    color: #f5e6cf;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .fill-btn:active {
+    transform: scale(0.95);
+  }
+
+  .fill-btn.active {
+    background: var(--cream);
+    color: var(--ink);
+    border-color: var(--gold);
+    box-shadow: 0 3px 0 rgba(48, 31, 23, 0.25);
+  }
+
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(48, 31, 23, 0.35);
+  }
+
+  /* Cast-Iron Mold Grid */
+  .iron-plate {
+    background: linear-gradient(180deg, #352d2b 0%, #241e1d 100%);
+    border-radius: 22px;
+    padding: 12px;
+    border: 3px solid #4c413e;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,0.55), 0 8px 20px rgba(0,0,0,0.35);
+  }
+
+  .molds-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .mold {
+    aspect-ratio: 1 / 0.92;
+    min-height: 92px;
+    background: radial-gradient(circle at 50% 45%, #3d3533 0%, #1d1817 100%);
+    border-radius: 16px;
+    border: 2.5px solid #4c423f;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+  }
+
+  .mold:active {
+    transform: scale(0.94);
+  }
+
+  .mold.golden-glow {
+    border-color: #f8c653;
+    box-shadow: 0 0 14px rgba(248, 198, 83, 0.45);
+  }
+
+  .mold svg.fish-svg {
+    width: 82%;
+    height: auto;
+    transition: transform 0.25s ease;
+  }
+
+  .mold.flipping svg.fish-svg {
+    transform: scaleX(-1) translateY(-6px);
+  }
+
+  .mold-status {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff2dc;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    margin-top: 2px;
+    min-height: 14px;
+    letter-spacing: -0.2px;
+  }
+
+  .progress-track {
+    position: absolute;
+    bottom: 6px;
+    left: 10px;
+    right: 10px;
+    height: 5px;
+    background: rgba(255,255,255,0.14);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.1s linear, background-color 0.2s ease;
+  }
+
+  /* Steam effect */
+  .steam {
+    position: absolute;
+    top: 10px;
+    font-size: 13px;
+    opacity: 0.7;
+    pointer-events: none;
+    animation: steamRise 1.4s ease-in-out infinite;
+  }
+
+  @keyframes steamRise {
+    0% { opacity: 0; transform: translateY(8px) scale(0.8); }
+    45% { opacity: 0.75; }
+    100% { opacity: 0; transform: translateY(-16px) scale(1.2); }
+  }
+
+  /* Paper Bag / Ready Tray */
+  .tray-bar {
+    background: var(--cream);
+    border: 2.5px solid var(--wood-dark);
+    border-radius: 18px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 4px 0 rgba(48, 31, 23, 0.25);
+    min-height: 62px;
+  }
+
+  .tray-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .tray-title {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 13px;
+    color: var(--wood-mid);
+  }
+
+  .bag-items {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    min-height: 28px;
+    padding-bottom: 2px;
+  }
+
+  .bag-chip {
+    flex: 0 0 auto;
+    background: #fff2d6;
+    border: 1.5px solid #d4a66a;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+
+  .bag-chip.selected {
+    background: var(--gold);
+    border-color: var(--wood-dark);
+  }
+
+  .hint-line {
+    text-align: center;
+    font-family: "Gaegu", "Pretendard", sans-serif;
+    font-size: 15px;
+    color: #ffe8c8;
+    min-height: 22px;
+  }
+
+  /* Bottom Cozy Action Row */
+  .bottom-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .action-btn {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 14px;
+    border: 2px solid var(--wood-dark);
+    background: #fff5e2;
+    color: var(--ink);
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--wood-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.1s ease;
+  }
+
+  .action-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--wood-dark);
+  }
+
+  .action-btn.primary {
+    background: var(--gold);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(48, 31, 23, 0.92);
+    color: #fff6e6;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 40;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Modal Overlay (Cat Album / Postcard) */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 14, 24, 0.68);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 50;
+  }
+
+  .modal-bg.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 390px;
+    background: var(--cream);
+    border: 3px solid var(--wood-dark);
+    border-radius: 22px;
+    padding: 18px 16px 16px;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.4);
+    color: var(--ink);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .modal-title {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 20px;
+  }
+
+  .album-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 55vh;
+    overflow-y: auto;
+    margin-bottom: 12px;
+  }
+
+  .album-row {
+    background: #fff;
+    border: 2px solid #e7d3b7;
+    border-radius: 14px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .album-row.met {
+    border-color: var(--gold);
+    background: #fffaf0;
+  }
+
+  .album-name {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 16px;
+  }
+
+  .album-desc {
+    font-size: 12px;
+    color: #705445;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #e8dccb;
+    color: #7a604e;
+    white-space: nowrap;
+  }
+
+  .badge.ok {
+    background: #ffe09a;
+    color: #5c370b;
+  }
+
+  .close-btn {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 14px;
+    border: 2px solid var(--wood-dark);
+    background: var(--gold);
+    color: var(--ink);
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--wood-dark);
+  }
+</style>
+</head>
+<body>
+<canvas id="snow-canvas"></canvas>
+
+<div class="app">
+  <div class="awning-wrap">
+    <div class="awning"></div>
+    <div class="bulbs" aria-hidden="true">
+      <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+      <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+      <div class="bulb"></div><div class="bulb"></div>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="brand">♨️ 붕어빵 포장마차</div>
+    <div class="stats">
+      <div class="pill">🪙 <span id="coin-val">0</span></div>
+      <div class="pill">🐟 <span id="baked-val">0</span></div>
+      <button class="icon-btn" id="snow-btn" title="눈 토글">❄️</button>
+    </div>
+  </div>
+
+  <section class="counter-scene">
+    <div class="moon"></div>
+    <div class="sky-note" id="sky-note">오늘도 따뜻한 밤이에요</div>
+    <div class="cats-row" id="cats-row"></div>
+  </section>
+
+  <div class="counter-ledge"></div>
+
+  <main class="grill-area">
+    <div class="filling-bar" role="radiogroup" aria-label="속 재료 고르기">
+      <button class="fill-btn active" data-fill="pat">
+        <span class="swatch" style="background:var(--pat)"></span>팥
+      </button>
+      <button class="fill-btn" data-fill="cream">
+        <span class="swatch" style="background:var(--cream-fill)"></span>슈크림
+      </button>
+      <button class="fill-btn" data-fill="sweetpot">
+        <span class="swatch" style="background:var(--sweetpot)"></span>고구마
+      </button>
+    </div>
+
+    <div class="iron-plate">
+      <div class="molds-grid" id="molds-grid"></div>
+    </div>
+
+    <div class="tray-bar">
+      <div class="tray-left">
+        <div class="tray-title">🛍️ 종이봉투 (<span id="bag-count">0</span>/6) · 완성된 걸 눌러 고양이에게 줘요</div>
+        <div class="bag-items" id="bag-items"></div>
+      </div>
+    </div>
+
+    <div class="hint-line" id="hint-line">빈 틀을 톡 눌러 반죽을 부어 보세요!</div>
+
+    <div class="bottom-actions">
+      <button class="action-btn" id="album-btn">📖 고양이 도감</button>
+      <button class="action-btn primary" id="card-btn">💌 오늘의 일지 저장</button>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-bg" id="album-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">🐾 단골 고양이 도감</div>
+      <div class="pill" style="background:#fff2d6;color:#4a2e20;border-color:#d4a66a">
+        <span id="met-count">0</span>/5
+      </div>
+    </div>
+    <div class="album-list" id="album-list"></div>
+    <button class="close-btn" id="album-close">닫기</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Audio helper (safe on iPhone without AudioContext)
+  let audioCtx = null;
+  function playTone(freq, dur = 0.08, type = 'sine', vol = 0.06) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function playSizzle() { playTone(520, 0.07, 'triangle', 0.04); }
+  function playFlip() { playTone(360, 0.08, 'sine', 0.05); setTimeout(() => playTone(480, 0.07, 'sine', 0.04), 50); }
+  function playPurr() { playTone(260, 0.09, 'sine', 0.05); setTimeout(() => playTone(390, 0.11, 'sine', 0.05), 75); }
+  function playCoin() { playTone(740, 0.08, 'sine', 0.06); setTimeout(() => playTone(980, 0.14, 'sine', 0.06), 70); }
+
+  // Safe localStorage helpers (individual keys!)
+  const KEYS = {
+    coins: 'bungeoppang_coins',
+    baked: 'bungeoppang_baked',
+    served: 'bungeoppang_served',
+    pets: 'bungeoppang_pets',
+    met: 'bungeoppang_met_cats',
+  };
+
+  function getNum(k) {
+    try { return parseInt(localStorage.getItem(k) || '0', 10) || 0; } catch (_) { return 0; }
+  }
+  function setVal(k, v) {
+    try { localStorage.setItem(k, String(v)); } catch (_) {}
+  }
+  function getMet() {
+    try {
+      const raw = localStorage.getItem(KEYS.met);
+      if (!raw) return {};
+      return JSON.parse(raw) || {};
+    } catch (_) { return {}; }
+  }
+
+  let coins = getNum(KEYS.coins);
+  let baked = getNum(KEYS.baked);
+  let served = getNum(KEYS.served);
+  let pets = getNum(KEYS.pets);
+  let metCats = getMet();
+
+  const FILLINGS = {
+    pat: { name: '팥', color: '#7b3035', light: '#a34a50', emoji: '🫘' },
+    cream: { name: '슈크림', color: '#f2bd3e', light: '#ffe184', emoji: '💛' },
+    sweetpot: { name: '고구마', color: '#9c5992', light: '#c789bd', emoji: '🍠' },
+  };
+
+  const CATS = [
+    { id: 'cheese', name: '치즈냥', body: '#f2a64b', stripe: '#cf7422', ear: '#f5b870', pref: 'pat', line: '팥 붕어빵 따뜻하죠?' },
+    { id: 'black', name: '깜냥이', body: '#3a3440', stripe: '#221d26', ear: '#785a6a', pref: 'cream', line: '슈크림 꼬리 먼저 먹을래요' },
+    { id: 'calico', name: '삼색이', body: '#fff7ea', stripe: '#d97b38', ear: '#3a3230', pref: 'sweetpot', line: '고구마 냄새가 솔솔!' },
+    { id: 'snow', name: '눈꽃이', body: '#f4f6fb', stripe: '#d8e0ef', ear: '#f2c1c8', pref: 'any', line: '따뜻하면 뭐든 최고예요' },
+    { id: 'chonk', name: '둥이', body: '#8f939e', stripe: '#666b75', ear: '#c9a7ab', pref: 'any', line: '추운 날엔 붕어빵이죠~', double: true },
+  ];
+
+  const SKY_NOTES = [
+    '오늘도 따뜻한 밤이에요',
+    '붕어빵 굽는 냄새가 좋아요',
+    '고양이를 톡 눌러 쓰다듬어 봐요',
+    '천천히, 마음 편하게 구워요',
+  ];
+
+  let selectedFill = 'pat';
+  let bag = []; // { id, fill, crisp }
+  let selectedBagIdx = -1;
+  let snowOn = true;
+
+  // 6 cast-iron molds
+  // state: 'empty' | 'cooking1' | 'readyFlip' | 'cooking2' | 'done'
+  const molds = Array.from({ length: 6 }, (_, i) => ({
+    id: i,
+    state: 'empty',
+    fill: 'pat',
+    prog: 0, // 0..1
+    crisp: 'golden', // 'golden' | 'toasty'
+  }));
+
+  // 3 cozy waiting slots
+  const catSlots = [null, null, null];
+
+  function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function spawnCat(slotIdx) {
+    const activeIds = catSlots.filter(Boolean).map(c => c.def.id);
+    const pool = CATS.filter(c => !activeIds.includes(c.id));
+    const def = rand(pool.length ? pool : CATS);
+    const wantFill = def.pref === 'any' ? rand(['pat', 'cream', 'sweetpot']) : def.pref;
+    const need = def.double ? 2 : 1;
+    catSlots[slotIdx] = {
+      def,
+      wantFill,
+      need,
+      got: 0,
+      mood: 'waiting', // waiting | happy
+      msg: def.line,
+      leaveTimer: 0,
+    };
+    if (!metCats[def.id]) {
+      metCats[def.id] = 1;
+      setVal(KEYS.met, JSON.stringify(metCats));
+    }
+    renderCats();
+  }
+
+  function catSVG(def, happy = false) {
+    const eye = happy
+      ? `<path d="M29 36 Q33 32 37 36" fill="none" stroke="#2c1d18" stroke-width="2.6" stroke-linecap="round"/>
+         <path d="M47 36 Q51 32 55 36" fill="none" stroke="#2c1d18" stroke-width="2.6" stroke-linecap="round"/>`
+      : `<circle cx="33" cy="36" r="3.4" fill="#2c1d18"/><circle cx="34" cy="35" r="1.1" fill="#fff"/>
+         <circle cx="51" cy="36" r="3.4" fill="#2c1d18"/><circle cx="52" cy="35" r="1.1" fill="#fff"/>`;
+    return `
+      <svg viewBox="0 0 84 76" width="82" height="74" aria-hidden="true">
+        <!-- Ears -->
+        <polygon points="18,30 22,10 38,24" fill="${def.body}" stroke="#301f17" stroke-width="2.6" stroke-linejoin="round"/>
+        <polygon points="22,26 24,15 33,23" fill="${def.ear}"/>
+        <polygon points="66,30 62,10 46,24" fill="${def.body}" stroke="#301f17" stroke-width="2.6" stroke-linejoin="round"/>
+        <polygon points="62,26 60,15 51,23" fill="${def.ear}"/>
+        <!-- Body -->
+        <ellipse cx="42" cy="68" rx="28" ry="18" fill="${def.body}" stroke="#301f17" stroke-width="2.6"/>
+        <!-- Scarf -->
+        <path d="M21 54 Q42 63 63 54" fill="none" stroke="#c84c38" stroke-width="8" stroke-linecap="round"/>
+        <rect x="49" y="55" width="7" height="14" rx="3" fill="#c84c38" stroke="#301f17" stroke-width="1.5"/>
+        <!-- Head -->
+        <ellipse cx="42" cy="37" rx="24" ry="20" fill="${def.body}" stroke="#301f17" stroke-width="2.6"/>
+        <!-- Stripes -->
+        <path d="M36 18 L39 25 M42 17 L42 25 M48 18 L45 25" stroke="${def.stripe}" stroke-width="2.8" stroke-linecap="round"/>
+        <!-- Eyes & cheeks -->
+        ${eye}
+        <ellipse cx="26" cy="42" rx="4" ry="2.2" fill="#f5a2a8" opacity="0.65"/>
+        <ellipse cx="58" cy="42" rx="4" ry="2.2" fill="#f5a2a8" opacity="0.65"/>
+        <!-- Nose & mouth -->
+        <polygon points="40,40 44,40 42,42.5" fill="#d97b7e"/>
+        <path d="M38 44 Q40 46.5 42 44 Q44 46.5 46 44" fill="none" stroke="#301f17" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Paws -->
+        <ellipse cx="28" cy="66" rx="7" ry="5" fill="${def.body}" stroke="#301f17" stroke-width="2"/>
+        <ellipse cx="56" cy="66" rx="7" ry="5" fill="${def.body}" stroke="#301f17" stroke-width="2"/>
+      </svg>
+    `;
+  }
+
+  function fishSVG(m) {
+    if (m.state === 'empty') {
+      return `<svg class="fish-svg" viewBox="0 0 100 66">
+        <path d="M22,33 C28,12 62,10 74,26 L88,16 L84,33 L88,50 L74,40 C62,56 28,54 22,33 Z"
+          fill="#26201f" stroke="#534743" stroke-width="3" stroke-dasharray="5 4"/>
+      </svg>`;
+    }
+    let bodyColor = '#fff0b8';
+    let rimColor = '#d4b46c';
+    if (m.state === 'cooking1') {
+      bodyColor = m.prog < 0.5 ? '#fff2c2' : '#f7d683';
+      rimColor = '#d09b3e';
+    } else if (m.state === 'readyFlip') {
+      bodyColor = '#f4c55c';
+      rimColor = '#bd7b1e';
+    } else if (m.state === 'cooking2') {
+      bodyColor = m.prog < 0.55 ? '#eab147' : '#d68a28';
+      rimColor = '#9b5911';
+    } else if (m.state === 'done') {
+      bodyColor = m.crisp === 'toasty' ? '#b8681f' : '#de9428';
+      rimColor = m.crisp === 'toasty' ? '#6d350d' : '#8a4c0e';
+    }
+    const fCol = FILLINGS[m.fill].color;
+    return `<svg class="fish-svg" viewBox="0 0 100 66">
+      <path d="M16,33 C24,9 63,8 75,26 L92,15 L86,33 L92,51 L75,40 C63,58 24,57 16,33 Z"
+        fill="${bodyColor}" stroke="${rimColor}" stroke-width="3.2" stroke-linejoin="round"/>
+      <!-- scales -->
+      <path d="M40,22 Q46,33 40,44 M52,20 Q58,33 52,46 M63,23 Q68,33 63,43"
+        fill="none" stroke="${rimColor}" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+      <!-- filling peek -->
+      <ellipse cx="48" cy="33" rx="6" ry="3.8" fill="${fCol}" opacity="0.88"/>
+      <!-- eye -->
+      <circle cx="29" cy="29" r="2.8" fill="#4f2d14"/>
+      <path d="M18,34 Q23,37 28,35" fill="none" stroke="#8a4c0e" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 1450);
+  }
+
+  function floatHeart(parent, emoji = '💛') {
+    const h = document.createElement('div');
+    h.className = 'heart-float';
+    h.textContent = emoji;
+    h.style.left = (26 + Math.random() * 44) + '%';
+    h.style.top = '30%';
+    parent.appendChild(h);
+    setTimeout(() => h.remove(), 980);
+  }
+
+  function updateStats() {
+    document.getElementById('coin-val').textContent = coins;
+    document.getElementById('baked-val').textContent = baked;
+  }
+
+  function renderMolds() {
+    const grid = document.getElementById('molds-grid');
+    grid.innerHTML = '';
+    molds.forEach(m => {
+      const btn = document.createElement('button');
+      btn.className = 'mold';
+      if (m.state === 'readyFlip' || m.state === 'done') btn.classList.add('golden-glow');
+
+      let label = '반죽 붓기';
+      let pct = 0;
+      let barCol = '#f5c253';
+      if (m.state === 'cooking1') {
+        label = `${FILLINGS[m.fill].name} 굽는 중`;
+        pct = Math.min(100, Math.round(m.prog * 100));
+        barCol = '#f5cf6e';
+      } else if (m.state === 'readyFlip') {
+        label = '뒤집어요!';
+        pct = 100;
+        barCol = '#ffad33';
+      } else if (m.state === 'cooking2') {
+        label = '노릇노릇…';
+        pct = Math.min(100, Math.round(m.prog * 100));
+        barCol = '#ea9329';
+      } else if (m.state === 'done') {
+        label = m.crisp === 'toasty' ? '바삭 꺼내기!' : '딱 좋다!';
+        pct = 100;
+        barCol = '#e67e22';
+      }
+
+      btn.innerHTML = `
+        ${(m.state === 'cooking1' || m.state === 'cooking2' || m.state === 'done') ? '<span class="steam">♨️</span>' : ''}
+        ${fishSVG(m)}
+        <div class="mold-status">${label}</div>
+        ${m.state !== 'empty' ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${barCol}"></div></div>` : ''}
+      `;
+      btn.addEventListener('click', () => onMoldTap(m, btn));
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderBag() {
+    document.getElementById('bag-count').textContent = bag.length;
+    const row = document.getElementById('bag-items');
+    row.innerHTML = '';
+    if (bag.length === 0) {
+      row.innerHTML = '<span style="font-size:12px;color:#8a6b54;">아직 비어 있어요. 다 구워진 붕어빵을 담아 봐요!</span>';
+      return;
+    }
+    bag.forEach((item, idx) => {
+      const chip = document.createElement('button');
+      chip.className = 'bag-chip' + (idx === selectedBagIdx ? ' selected' : '');
+      const f = FILLINGS[item.fill];
+      chip.innerHTML = `<span class="swatch" style="background:${f.color}"></span>${f.name}`;
+      chip.addEventListener('click', () => {
+        // Try giving immediately to a cat wanting this filling, else select it!
+        const matchIdx = catSlots.findIndex(c => c && c.mood === 'waiting' && c.wantFill === item.fill);
+        if (matchIdx !== -1) {
+          serveCat(matchIdx, idx);
+        } else {
+          selectedBagIdx = idx === selectedBagIdx ? -1 : idx;
+          showToast(`${f.name} 붕어빵 들었어요! 고양이에게 톡!`);
+          renderBag();
+        }
+      });
+      row.appendChild(chip);
+    });
+  }
+
+  function renderCats() {
+    const row = document.getElementById('cats-row');
+    row.innerHTML = '';
+    catSlots.forEach((c, idx) => {
+      const slot = document.createElement('div');
+      slot.className = 'cat-slot';
+      if (!c) {
+        row.appendChild(slot);
+        return;
+      }
+      const f = FILLINGS[c.wantFill];
+      const wantHtml = c.mood === 'waiting'
+        ? `<div class="want-row"><span class="want-dot" style="background:${f.color}"></span>${f.name} ${c.need - c.got}개</div>`
+        : `<div class="want-row">💛 고마워요!</div>`;
+      slot.innerHTML = `
+        <div class="cat-bubble">
+          ${wantHtml}
+        </div>
+        <div class="cat-avatar">${catSVG(c.def, c.mood === 'happy')}</div>
+        <div class="cat-name-tag">${c.def.name}</div>
+      `;
+      slot.addEventListener('click', () => onCatTap(idx, slot));
+      row.appendChild(slot);
+    });
+  }
+
+  function onMoldTap(m, el) {
+    if (m.state === 'empty') {
+      m.state = 'cooking1';
+      m.fill = selectedFill;
+      m.prog = 0;
+      m.crisp = 'golden';
+      playSizzle();
+      document.getElementById('hint-line').textContent = `${FILLINGS[m.fill].name} 반죽 지글지글~`;
+      renderMolds();
+    } else if (m.state === 'readyFlip') {
+      m.state = 'cooking2';
+      m.prog = 0;
+      playFlip();
+      el.classList.add('flipping');
+      setTimeout(() => renderMolds(), 180);
+    } else if (m.state === 'done') {
+      if (bag.length >= 6) {
+        showToast('종이봉투가 가득 찼어요! 고양이에게 먼저 주세요');
+        return;
+      }
+      bag.push({ fill: m.fill, crisp: m.crisp });
+      baked += 1;
+      setVal(KEYS.baked, baked);
+      updateStats();
+      playCoin();
+      m.state = 'empty';
+      m.prog = 0;
+      showToast(`${FILLINGS[m.fill].name} 붕어빵 완성!`);
+      renderMolds();
+      renderBag();
+    } else {
+      showToast('조금만 더 익으면 훨씬 맛있어요 ☕');
+    }
+  }
+
+  function serveCat(catIdx, bagIdx) {
+    const c = catSlots[catIdx];
+    const item = bag[bagIdx];
+    if (!c || !item || c.mood !== 'waiting') return;
+
+    bag.splice(bagIdx, 1);
+    selectedBagIdx = -1;
+    const isFav = item.fill === c.wantFill;
+    const earned = isFav ? 12 : 8;
+    coins += earned;
+    served += 1;
+    c.got += 1;
+
+    setVal(KEYS.coins, coins);
+    setVal(KEYS.served, served);
+    updateStats();
+    playPurr();
+
+    const slotEl = document.getElementById('cats-row').children[catIdx];
+    if (slotEl) floatHeart(slotEl, isFav ? '💖' : '💛');
+
+    if (c.got >= c.need) {
+      c.mood = 'happy';
+      c.leaveTimer = 2.0;
+      showToast(isFav ? `${c.def.name}: 완전 맛있어요! +${earned}냥` : `${c.def.name}: 따뜻해서 좋아요! +${earned}냥`);
+    } else {
+      showToast(`${c.def.name}: 하나 더 주세요~ +${earned}냥`);
+    }
+    renderBag();
+    renderCats();
+  }
+
+  function onCatTap(idx, slotEl) {
+    const c = catSlots[idx];
+    if (!c) return;
+    if (c.mood === 'waiting' && bag.length > 0) {
+      if (selectedBagIdx >= 0 && bag[selectedBagIdx]) {
+        serveCat(idx, selectedBagIdx);
+        return;
+      }
+      const matchIdx = bag.findIndex(b => b.fill === c.wantFill);
+      if (matchIdx !== -1) {
+        serveCat(idx, matchIdx);
+        return;
+      }
+      serveCat(idx, 0);
+      return;
+    }
+    // Just pet the cat!
+    pets += 1;
+    setVal(KEYS.pets, pets);
+    coins += 1;
+    setVal(KEYS.coins, coins);
+    updateStats();
+    playPurr();
+    floatHeart(slotEl, '💕');
+    showToast(`${c.def.name}가 골골거려요! (+1냥)`);
+  }
+
+  // Filling selector
+  document.querySelectorAll('.fill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedFill = btn.dataset.fill;
+      playTone(440, 0.05, 'sine', 0.04);
+      document.getElementById('hint-line').textContent = `${FILLINGS[selectedFill].name} 반죽을 골랐어요!`;
+    });
+  });
+
+  // Snow toggle
+  document.getElementById('snow-btn').addEventListener('click', () => {
+    snowOn = !snowOn;
+    showToast(snowOn ? '눈이 솔솔 내려요 ❄️' : '잠시 눈을 멈췄어요');
+  });
+
+  // Cat Album Modal
+  document.getElementById('album-btn').addEventListener('click', () => {
+    const list = document.getElementById('album-list');
+    list.innerHTML = '';
+    let count = 0;
+    CATS.forEach(c => {
+      const met = !!metCats[c.id];
+      if (met) count++;
+      const row = document.createElement('div');
+      row.className = 'album-row' + (met ? ' met' : '');
+      const prefName = c.pref === 'any' ? '뭐든 좋아함' : `${FILLINGS[c.pref].name} 러버`;
+      row.innerHTML = `
+        <div>
+          <div class="album-name">${met ? c.name : '???'}</div>
+          <div class="album-desc">${met ? `${prefName} · “${c.line}”` : '조금만 더 구우면 찾아와요'}</div>
+        </div>
+        <div class="badge ${met ? 'ok' : ''}">${met ? '방문함' : '대기 중'}</div>
+      `;
+      list.appendChild(row);
+    });
+    document.getElementById('met-count').textContent = count;
+    document.getElementById('album-modal').classList.add('open');
+  });
+
+  document.getElementById('album-close').addEventListener('click', () => {
+    document.getElementById('album-modal').classList.remove('open');
+  });
+
+  // Cozy Postcard Save (PNG)
+  document.getElementById('card-btn').addEventListener('click', () => {
+    const cv = document.createElement('canvas');
+    cv.width = 720; cv.height = 460;
+    const cx = cv.getContext('2d');
+    const g = cx.createLinearGradient(0, 0, 0, 460);
+    g.addColorStop(0, '#2a2035');
+    g.addColorStop(1, '#613c2b');
+    cx.fillStyle = g;
+    cx.fillRect(0, 0, 720, 460);
+
+    cx.fillStyle = '#fff6e6';
+    cx.roundRect(36, 36, 648, 388, 28);
+    cx.fill();
+    cx.lineWidth = 6;
+    cx.strokeStyle = '#6b4430';
+    cx.stroke();
+
+    cx.fillStyle = '#c4513d';
+    cx.font = 'bold 34px sans-serif';
+    cx.textAlign = 'center';
+    cx.fillText('♨️ 오늘의 붕어빵 포장마차 일지', 360, 108);
+
+    cx.fillStyle = '#4a2e20';
+    cx.font = 'bold 24px sans-serif';
+    cx.fillText(`구운 붕어빵 : ${baked}개`, 360, 190);
+    cx.fillText(`나눠 준 붕어빵 : ${served}개`, 360, 236);
+    cx.fillText(`고양이 쓰담쓰담 : ${pets}번`, 360, 282);
+    cx.fillText(`모은 냥코인 : ${coins}냥`, 360, 328);
+
+    const metTotal = Object.keys(metCats).length;
+    cx.fillStyle = '#8f6043';
+    cx.font = '20px sans-serif';
+    cx.fillText(`만난 단골 고양이 ${metTotal}/5 · 스트레스 0% 힐링 완료`, 360, 386);
+
+    const url = cv.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'bungeoppang-diary.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('오늘의 붕어빵 일지를 저장했어요 💌');
+  });
+
+  // Gentle cooking loop
+  let last = performance.now();
+  let noteTimer = 0;
+  let moldDirty = false;
+  function tick(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+
+    let stateChanged = false;
+    molds.forEach(m => {
+      if (m.state === 'cooking1') {
+        m.prog += dt / 3.2;
+        if (m.prog >= 1) { m.prog = 1; m.state = 'readyFlip'; stateChanged = true; }
+      } else if (m.state === 'cooking2') {
+        m.prog += dt / 3.0;
+        if (m.prog >= 1) { m.prog = 1; m.state = 'done'; m.crisp = 'golden'; stateChanged = true; }
+      }
+    });
+    if (stateChanged) {
+      renderMolds();
+    } else {
+      const grid = document.getElementById('molds-grid');
+      if (grid && grid.children.length === molds.length) {
+        molds.forEach((m, i) => {
+          if (m.state === 'cooking1' || m.state === 'cooking2') {
+            const bar = grid.children[i].querySelector('.progress-fill');
+            if (bar) bar.style.width = `${Math.min(100, Math.round(m.prog * 100))}%`;
+          }
+        });
+      }
+    }
+
+    catSlots.forEach((c, idx) => {
+      if (c && c.mood === 'happy') {
+        c.leaveTimer -= dt;
+        if (c.leaveTimer <= 0) spawnCat(idx);
+      }
+    });
+
+    noteTimer += dt;
+    if (noteTimer > 9) {
+      noteTimer = 0;
+      document.getElementById('sky-note').textContent = rand(SKY_NOTES);
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  // Snowflakes canvas
+  const snowCv = document.getElementById('snow-canvas');
+  const sctx = snowCv.getContext('2d');
+  let flakes = [];
+  function resizeSnow() {
+    snowCv.width = window.innerWidth;
+    snowCv.height = window.innerHeight;
+    flakes = Array.from({ length: 34 }, () => ({
+      x: Math.random() * snowCv.width,
+      y: Math.random() * snowCv.height,
+      r: 1.5 + Math.random() * 2.8,
+      s: 16 + Math.random() * 28,
+      w: (Math.random() - 0.5) * 14,
+    }));
+  }
+  resizeSnow();
+  window.addEventListener('resize', resizeSnow);
+
+  let snowLast = performance.now();
+  function drawSnow(now) {
+    const dt = Math.min(0.08, (now - snowLast) / 1000);
+    snowLast = now;
+    sctx.clearRect(0, 0, snowCv.width, snowCv.height);
+    if (snowOn) {
+      sctx.fillStyle = 'rgba(255, 250, 240, 0.72)';
+      for (const f of flakes) {
+        f.y += f.s * dt;
+        f.x += f.w * dt + Math.sin(now / 1200 + f.r) * 0.25;
+        if (f.y > snowCv.height + 6) { f.y = -6; f.x = Math.random() * snowCv.width; }
+        if (f.x < -6) f.x = snowCv.width + 6;
+        if (f.x > snowCv.width + 6) f.x = -6;
+        sctx.beginPath();
+        sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        sctx.fill();
+      }
+    }
+    requestAnimationFrame(drawSnow);
+  }
+
+  // Boot
+  updateStats();
+  renderMolds();
+  renderBag();
+  spawnCat(0);
+  spawnCat(1);
+  spawnCat(2);
+  requestAnimationFrame(tick);
+  requestAnimationFrame(drawSnow);
+})();
+</script>
+</body>
+</html>
