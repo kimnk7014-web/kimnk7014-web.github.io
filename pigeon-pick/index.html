@@ -208,20 +208,33 @@
     border-color: rgba(61, 122, 82, 0.35);
   }
 
-  /* 1st-person POV right hand entering from bottom-right */
+  /* 1st-person POV TWO hands + cozy embraced sleeping pigeon */
+  .pov-hands {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 14;
+    overflow: hidden;
+  }
+
   .pov-hand {
     position: absolute;
-    right: -46px;
-    bottom: -24px;
-    width: 280px;
-    max-width: 78%;
+    bottom: -18px;
+    width: 245px;
+    max-width: 66%;
     pointer-events: none;
-    z-index: 12;
-    transform-origin: 85% 90%;
-    transform: translate(120px, 210px) rotate(18deg) scale(0.92);
-    opacity: 0;
     will-change: transform, opacity;
-    filter: drop-shadow(-8px 12px 20px rgba(0, 0, 0, 0.28));
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.3));
+  }
+
+  .pov-hand-right {
+    right: -48px;
+    transform-origin: 85% 92%;
+  }
+
+  .pov-hand-left {
+    left: -48px;
+    transform-origin: 15% 92%;
   }
 
   .pov-hand img {
@@ -229,6 +242,49 @@
     height: auto;
     display: block;
     pointer-events: none;
+  }
+
+  .pov-hand-left img {
+    transform: scaleX(-1);
+  }
+
+  /* Cozy closed-eye pigeon nestled inside both hands ("품안") */
+  .hug-bird {
+    position: absolute;
+    left: 50%;
+    bottom: calc(150px + var(--safe-bottom));
+    width: 205px;
+    max-width: 58%;
+    pointer-events: none;
+    z-index: 15;
+    transform-origin: center 80%;
+    transform: translate(-50%, 60px) scale(0.45);
+    opacity: 0;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.28));
+  }
+
+  .hug-bird img {
+    width: 100%;
+    height: auto;
+    display: block;
+    pointer-events: none;
+  }
+
+  .hug-badge {
+    position: absolute;
+    left: 50%;
+    top: -22px;
+    transform: translateX(-50%);
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 250, 240, 0.96);
+    color: #2f6942;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+    border: 1.5px solid rgba(61, 122, 82, 0.35);
   }
 
   /* Footstep indicator in bottom-center during real-time walking */
@@ -647,9 +703,18 @@
     </div>
     <div class="park-vignette"></div>
 
-    <!-- 1st-person POV reaching hand -->
-    <div class="pov-hand" id="povHand">
-      <img src="hand-reach.webp" alt="내 손" draggable="false" />
+    <!-- 1st-person POV TWO hands + cozy hugged sleeping pigeon -->
+    <div class="pov-hands" id="povHands">
+      <div class="pov-hand pov-hand-left" id="povHandLeft">
+        <img src="hand-reach.webp" alt="내 왼손" draggable="false" />
+      </div>
+      <div class="pov-hand pov-hand-right" id="povHandRight">
+        <img src="hand-reach.webp" alt="내 오른손" draggable="false" />
+      </div>
+      <div class="hug-bird" id="hugBird">
+        <div class="hug-badge" id="hugBadge">😌 품안에 쏙! 눈 감고 꾸벅…</div>
+        <img id="hugBirdImg" src="pigeon-gray-sleep.webp" alt="품에 안긴 비둘기" draggable="false" />
+      </div>
     </div>
 
     <div class="step-badge" id="stepBadge">🚶 걸어가는 중…</div>
@@ -816,9 +881,9 @@
   }
 
   const SPECIES = [
-    { id: 'gray', name: '서울 둘기', img: 'pigeon-gray.webp' },
-    { id: 'white', name: '눈송이 둘기', img: 'pigeon-white.webp' },
-    { id: 'brown', name: '라떼 둘기', img: 'pigeon-brown.webp' }
+    { id: 'gray', name: '서울 둘기', img: 'pigeon-gray.webp', sleepImg: 'pigeon-gray-sleep.webp' },
+    { id: 'white', name: '눈송이 둘기', img: 'pigeon-white.webp', sleepImg: 'pigeon-white-sleep.webp' },
+    { id: 'brown', name: '라떼 둘기', img: 'pigeon-brown.webp', sleepImg: 'pigeon-brown-sleep.webp' }
   ];
 
   // Persistent keys (same keys as before so records stay!)
@@ -842,7 +907,11 @@
   const parkBg = document.getElementById('parkBg');
   const field = document.getElementById('field');
   const fxLayer = document.getElementById('fxLayer');
-  const povHand = document.getElementById('povHand');
+  const povHandLeft = document.getElementById('povHandLeft');
+  const povHandRight = document.getElementById('povHandRight');
+  const hugBird = document.getElementById('hugBird');
+  const hugBirdImg = document.getElementById('hugBirdImg');
+  const hugBadge = document.getElementById('hugBadge');
   const stepBadge = document.getElementById('stepBadge');
   const caughtNum = document.getElementById('caughtNum');
   const levelNum = document.getElementById('levelNum');
@@ -874,8 +943,8 @@
   let lastStepHalf = 0;
 
   let walkInput = { left: false, right: false, fwd: false };
-  let handPetAnim = 0;  // 0..1 gentle pet celebration
-  let handCoolWave = 0; // 0..1 cool retreat animation
+  let hugTimer = 0;     // seconds remaining of cozy closed-eye embrace in both hands
+  let handCoolWave = 0; // 0..1 startled/cool retreat animation
 
   // Game state
   let running = false;
@@ -1091,46 +1160,53 @@
     dexCounts[p.species.id] = (dexCounts[p.species.id] || 0) + 1;
     writeDex(dexCounts);
 
-    handPetAnim = 1.0;
+    // Show the cozy closed-eye pigeon nestled RIGHT IN BOTH HANDS ("품안으로")!
+    hugBirdImg.src = p.species.sleepImg;
+    hugBadge.textContent = `😌 ${p.species.name} 품안에 쏙!`;
+    hugTimer = 1.65;
     sfxCatch();
     if (navigator.vibrate) try { navigator.vibrate([18, 35, 22]); } catch (_) {}
 
-    const emojis = ['💚', '✨', '🎉', '🕊️', '🥰'];
-    for (let i = 0; i < 9; i++) {
-      spawnFx(p.sx, p.sy - 46, pick(emojis), rand(-70, 70), rand(-100, -35), 960, rand(17, 24));
+    const emojis = ['💚', '✨', '🥰', '💤', '🕊️'];
+    const cx = (shell.clientWidth || 390) * 0.5;
+    const cy = (shell.clientHeight || 720) * 0.62;
+    for (let i = 0; i < 10; i++) {
+      spawnFx(cx + rand(-55, 55), cy - 30, pick(emojis), rand(-65, 65), rand(-120, -45), 1100, rand(17, 25));
     }
     showBanner(`${p.species.name} — ${pick(CATCH_PRAISE)}`, 'good', 2300);
 
-    p.el.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
+    // Immediately hide the park sprite since it is now nestled inside your arms!
     p.el.style.opacity = '0';
+    p.el.remove();
+    pigeons = pigeons.filter(item => item.id !== p.id);
+    deselectPigeon();
+
     setTimeout(() => {
-      p.el.remove();
-      pigeons = pigeons.filter(item => item.id !== p.id);
-      deselectPigeon();
       if (running) {
         while (pigeons.filter(x => !x.flying && !x.caught).length < targetCountForLevel()) {
           createPigeon();
         }
         ensureDerpyExists();
       }
-    }, 460);
+    }, 850);
 
     updateHUD();
   }
 
   function handleSpook(p) {
     p.flying = true;
+    p.flyScale = 1.05;
     const goRight = p.sx < (shell.clientWidth || 390) / 2 ? 1 : -1;
     p.dir = goRight === 1 ? -1 : 1;
-    p.vx = goRight * rand(300, 380);
-    p.vy = -rand(280, 360);
-    showCue(p, '푸드덕!!', 'alert', 1.2);
+    p.vx = goRight * rand(210, 310);
+    p.vy = -rand(440, 560);
+    showCue(p, '푸드덕! 날아갔다!!', 'alert', 1.4);
     handCoolWave = 1.0;
     sfxFly();
-    if (navigator.vibrate) try { navigator.vibrate([40, 25, 40]); } catch (_) {}
+    if (navigator.vibrate) try { navigator.vibrate([45, 25, 45]); } catch (_) {}
 
-    for (let i = 0; i < 8; i++) {
-      spawnFx(p.sx, p.sy - 28, '🪶', rand(-65, 65), rand(-75, 20), 920, rand(15, 22));
+    for (let i = 0; i < 10; i++) {
+      spawnFx(p.sx, p.sy - 28, '🪶', rand(-75, 75), rand(-95, 20), 980, rand(16, 24));
     }
 
     hearts = Math.max(0, hearts - 1);
@@ -1140,7 +1216,7 @@
     showBanner(pick(COOL_EXIT_LINES), 'cool', 2200);
 
     if (hearts <= 0) {
-      setTimeout(() => endGame(), 740);
+      setTimeout(() => endGame(), 860);
     } else {
       setTimeout(() => {
         if (running) {
@@ -1149,7 +1225,7 @@
           }
           ensureDerpyExists();
         }
-      }, 680);
+      }, 720);
     }
   }
 
@@ -1346,28 +1422,59 @@
     const bgShiftY = -camCrouch * h * 0.08 + camZ * h * 0.06 + bobY;
     parkBg.style.transform = `translate3d(${bgShiftX}px, ${bgShiftY}px, 0) scale(${bgScale})`;
 
-    // 4. Hand animation (appears smoothly as you crouch/reach in!)
-    handPetAnim = Math.max(0, handPetAnim - dt * 1.7);
-    handCoolWave = Math.max(0, handCoolWave - dt * 1.4);
+    // 4. TWO POV hands animation (ALWAYS visible at bottom edges, cup in to embrace!)
+    hugTimer = Math.max(0, hugTimer - dt);
+    handCoolWave = Math.max(0, handCoolWave - dt * 1.35);
 
-    const reachProg = sel ? clamp((sitProgress - 40) / 58, 0, 1) : 0;
-    if (handPetAnim > 0) {
-      const petBob = Math.sin(handPetAnim * Math.PI * 3) * 18;
-      povHand.style.opacity = '1';
-      povHand.style.transform = `translate(${-34}px, ${-72 + petBob}px) rotate(-12deg) scale(1.02)`;
+    const idleSway = Math.sin(t * 2.1) * 4 + (walkingNow ? Math.sin(walkPhase) * 9 : 0);
+    const reachProg = sel ? clamp((sitProgress - 18) / 80, 0, 1) : 0;
+
+    if (hugTimer > 0) {
+      // Cozy embrace in front of chest — closed-eye pigeon nestled right inside both hands!
+      const easeIn = Math.min(1, (1.65 - hugTimer) * 5.0);
+      const easeOut = Math.min(1, hugTimer * 3.2);
+      const hugAmt = Math.min(easeIn, easeOut);
+      const cozyBob = Math.sin(t * 4.2) * 5;
+
+      povHandLeft.style.opacity = '1';
+      povHandRight.style.opacity = '1';
+      povHandLeft.style.transform = `translate(${24 + hugAmt * 56}px, ${-74 - hugAmt * 66 + cozyBob}px) rotate(${14 + hugAmt * 8}deg) scale(${1.0 + hugAmt * 0.08})`;
+      povHandRight.style.transform = `translate(${-24 - hugAmt * 56}px, ${-74 - hugAmt * 66 + cozyBob}px) rotate(${-14 - hugAmt * 8}deg) scale(${1.0 + hugAmt * 0.08})`;
+
+      hugBird.style.opacity = String(hugAmt);
+      hugBird.style.transform = `translate(-50%, ${75 - hugAmt * 88 + cozyBob * 0.9}px) scale(${0.55 + hugAmt * 0.55}) rotate(${Math.sin(t * 3.0) * 2.5}deg)`;
     } else if (handCoolWave > 0) {
-      const wave = Math.sin(handCoolWave * Math.PI * 4) * 14;
-      povHand.style.opacity = String(Math.min(1, handCoolWave * 1.4));
-      povHand.style.transform = `translate(${58}px, ${85}px) rotate(${18 + wave}deg) scale(0.88)`;
+      // Startled/cool retreat when pigeon flies away
+      const wave = Math.sin(handCoolWave * Math.PI * 3.5) * 12;
+      povHandLeft.style.opacity = '0.96';
+      povHandRight.style.opacity = '0.96';
+      povHandLeft.style.transform = `translate(${-22 - wave}px, ${-36 + handCoolWave * 28}px) rotate(${-18 - wave * 0.6}deg) scale(0.95)`;
+      povHandRight.style.transform = `translate(${22 + wave}px, ${-36 + handCoolWave * 28}px) rotate(${18 + wave * 0.6}deg) scale(0.95)`;
+
+      hugBird.style.opacity = '0';
+      hugBird.style.transform = 'translate(-50%, 60px) scale(0.45)';
     } else if (reachProg > 0.01) {
-      const tx = 120 - reachProg * 165;
-      const ty = 210 - reachProg * 285 + Math.sin(t * 3.0) * 3;
-      const rot = 18 - reachProg * 30;
-      povHand.style.opacity = String(clamp(reachProg * 1.45, 0, 1));
-      povHand.style.transform = `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${0.92 + reachProg * 0.14})`;
+      // Both hands glide inward & forward together toward the pigeon!
+      const ltx = -16 + reachProg * 74;
+      const rtx = 16 - reachProg * 74;
+      const ty = -42 - reachProg * 96 + Math.sin(t * 3.0) * 3;
+      const rot = 6 + reachProg * 14;
+      povHandLeft.style.opacity = '1';
+      povHandRight.style.opacity = '1';
+      povHandLeft.style.transform = `translate(${ltx}px, ${ty}px) rotate(${rot}deg) scale(${0.92 + reachProg * 0.14})`;
+      povHandRight.style.transform = `translate(${rtx}px, ${ty}px) rotate(${-rot}deg) scale(${0.92 + reachProg * 0.14})`;
+
+      hugBird.style.opacity = '0';
+      hugBird.style.transform = 'translate(-50%, 60px) scale(0.45)';
     } else {
-      povHand.style.opacity = '0';
-      povHand.style.transform = `translate(120px, 210px) rotate(18deg) scale(0.92)`;
+      // Idle ready position — ALWAYS clearly visible at bottom-left & bottom-right!
+      povHandLeft.style.opacity = '0.94';
+      povHandRight.style.opacity = '0.94';
+      povHandLeft.style.transform = `translate(${-16}px, ${-44 + idleSway}px) rotate(${4}deg) scale(0.92)`;
+      povHandRight.style.transform = `translate(${16}px, ${-44 + idleSway}px) rotate(${-4}deg) scale(0.92)`;
+
+      hugBird.style.opacity = '0';
+      hugBird.style.transform = 'translate(-50%, 60px) scale(0.45)';
     }
 
     // 5. Update and depth-project pigeons in 1st-person space
@@ -1378,11 +1485,13 @@
       if (p.flying) {
         p.sx += p.vx * dt;
         p.sy += p.vy * dt;
-        const flap = Math.sin(t * 24 + p.phase) * 0.24;
+        p.vy -= 140 * dt; // accelerates up into the sky!
+        p.flyScale = Math.max(0.28, (p.flyScale || 1.05) - dt * 0.52);
+        const flap = Math.sin(t * 28 + p.phase) * 0.34;
         p.el.style.left = `${p.sx - 60}px`;
         p.el.style.top = `${p.sy - 96}px`;
-        p.wrap.style.transform = `scale(${p.dir === 1 ? 1.1 : -1.1}, ${1.1 + flap}) rotate(${p.vx > 0 ? 18 : -18}deg)`;
-        if (p.sx < -140 || p.sx > w + 140 || p.sy < -160) {
+        p.wrap.style.transform = `scale(${p.dir === 1 ? p.flyScale : -p.flyScale}, ${p.flyScale + flap}) rotate(${p.vx > 0 ? -24 : 24}deg)`;
+        if (p.sx < -160 || p.sx > w + 160 || p.sy < -180) {
           p.el.remove();
           pigeons.splice(i, 1);
         }
