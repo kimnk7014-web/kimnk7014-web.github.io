@@ -462,6 +462,68 @@
     transform: scale(0.96);
   }
 
+  .feed-btn {
+    min-width: 72px;
+    height: 44px;
+    padding: 0 13px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(255, 224, 150, 0.75);
+    background: linear-gradient(180deg, #e5a93b 0%, #c8861e 100%);
+    color: #fffdf7;
+    font-size: 13.5px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(130, 82, 10, 0.32);
+    cursor: pointer;
+    touch-action: none;
+    white-space: nowrap;
+  }
+
+  .feed-btn:active {
+    transform: scale(0.94);
+    background: linear-gradient(180deg, #d1962b 0%, #b37416 100%);
+  }
+
+  .sit-actions {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .sit-actions .hold-btn {
+    flex: 1;
+  }
+
+  .sit-feed-btn {
+    min-width: 92px;
+    min-height: 52px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 15px;
+    background: linear-gradient(180deg, #f0b646 0%, #d48e1f 100%);
+    color: #fff;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 16px;
+    box-shadow: 0 5px 0 #9f6712, 0 8px 16px rgba(145, 92, 12, 0.28);
+    cursor: pointer;
+    touch-action: none;
+    white-space: nowrap;
+  }
+
+  .sit-feed-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #9f6712, 0 4px 8px rgba(145, 92, 12, 0.22);
+  }
+
+  .crumb {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 42% 58% 50% 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe9a8 0%, #e7b54a 60%, #b77e20 100%);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+    will-change: transform, left, top, opacity;
+    z-index: 4;
+  }
+
   .hint-card {
     pointer-events: none;
     align-self: center;
@@ -749,9 +811,10 @@
       </div>
 
       <div class="walk-dock" id="walkDock">
-        <button class="walk-btn" id="walkLeft" type="button">◀ 왼쪽</button>
-        <button class="walk-btn" id="walkFwd" type="button">▲ 앞으로 걷기</button>
-        <button class="walk-btn" id="walkRight" type="button">오른쪽 ▶</button>
+        <button class="walk-btn" id="walkLeft" type="button">◀</button>
+        <button class="walk-btn" id="walkFwd" type="button">▲ 걷기</button>
+        <button class="walk-btn" id="walkRight" type="button">▶</button>
+        <button class="feed-btn" id="feedBtn" type="button">🌾 먹이</button>
       </div>
 
       <div class="sit-panel" id="sitPanel">
@@ -767,7 +830,10 @@
           <span>🧘 쪼그려 앉기</span>
           <span>✋ 스윽 손 뻗기</span>
         </div>
-        <button class="hold-btn" id="holdBtn" type="button">꾹 눌러서 걸어가 앉기</button>
+        <div class="sit-actions">
+          <button class="sit-feed-btn" id="sitFeedBtn" type="button">🌾 먹이 주기</button>
+          <button class="hold-btn" id="holdBtn" type="button">꾹 눌러서 걸어가 앉기</button>
+        </div>
       </div>
     </div>
 
@@ -866,6 +932,11 @@
   }
   function sfxSelect() { playTone(460, 560, 0.09, 'triangle', 0.07); }
   function sfxStep() { playTone(125, 85, 0.06, 'sine', 0.035); }
+  function sfxFeed() {
+    playTone(720, 980, 0.055, 'triangle', 0.055);
+    setTimeout(() => playTone(840, 1120, 0.05, 'triangle', 0.045), 45);
+    setTimeout(() => playTone(640, 880, 0.05, 'triangle', 0.04), 90);
+  }
   function sfxCoo() {
     playTone(290, 360, 0.14, 'sine', 0.08);
     setTimeout(() => playTone(340, 260, 0.18, 'sine', 0.08), 110);
@@ -945,6 +1016,10 @@
   let walkInput = { left: false, right: false, fwd: false };
   let hugTimer = 0;     // seconds remaining of cozy closed-eye embrace in both hands
   let handCoolWave = 0; // 0..1 startled/cool retreat animation
+  let feedAnim = 0;     // 0..1 forward scatter toss gesture
+  let crumbs = [];      // ground bread/grain crumbs in world space
+  let fedCount = 0;
+  let lastFeedAt = 0;
 
   // Game state
   let running = false;
@@ -965,6 +1040,7 @@
   const DERPY_LINES = ['멍~', '…', '졸려', '빵?', '꾸벅', 'ㅎ_ㅎ'];
   const CAUTIOUS_LINES = ['흠…', '👀', '누구지', '잠깐…'];
   const ALERT_LINES = ['!', '파닥', '저리가', '?!'];
+  const EAT_LINES = ['콕콕!', '냠냠', '빵이다!', '오 모이', '맛있다!'];
   const CATCH_PRAISE = [
     '스윽 잡혔다! 완전 맹한 애네요 👍',
     '옆자리 허락받음! 구룩구룩 성공',
@@ -1090,7 +1166,9 @@
       vx: 0, vy: 0,
       spookAt: trait === 'alert' ? rand(30, 58) : (trait === 'cautious' ? rand(56, 84) : 100),
       spookChance: trait === 'alert' ? 0.92 : (trait === 'cautious' ? 0.40 : 0.0),
-      bobSpeed: trait === 'derpy' ? rand(2.0, 2.8) : (trait === 'cautious' ? rand(3.5, 4.6) : rand(5.4, 7.2))
+      bobSpeed: trait === 'derpy' ? rand(2.0, 2.8) : (trait === 'cautious' ? rand(3.5, 4.6) : rand(5.4, 7.2)),
+      fedCalm: 0,
+      pecking: 0
     };
 
     el.addEventListener('pointerdown', (e) => {
@@ -1229,9 +1307,64 @@
     }
   }
 
+  function tossFeed() {
+    if (!running) return;
+    const now = performance.now();
+    if (now - lastFeedAt < 260) return;
+    lastFeedAt = now;
+    getAudio();
+    sfxFeed();
+    feedAnim = 1.0;
+    if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+
+    const sel = selectedId !== null ? pigeons.find(p => p.id === selectedId && !p.flying && !p.caught) : null;
+    const baseWx = sel ? sel.wx : camX;
+    const baseWz = sel ? sel.wz : clamp(camZ * 0.5 + 0.56, 0.48, 0.78);
+
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('div');
+      el.className = 'crumb';
+      const sz = rand(6, 11);
+      el.style.width = `${sz}px`;
+      el.style.height = `${sz * 0.78}px`;
+      field.appendChild(el);
+      crumbs.push({
+        el,
+        wx: clamp(camX + rand(-0.08, 0.08), -0.78, 0.78),
+        wz: 0.92,
+        tx: clamp(baseWx + rand(-0.18, 0.18), -0.68, 0.68),
+        tz: clamp(baseWz + rand(-0.09, 0.09), 0.34, 0.84),
+        arcT: 0,
+        arcDur: rand(0.28, 0.46),
+        landed: false,
+        life: rand(8.5, 12.5),
+        rot: rand(0, 360),
+        sz
+      });
+    }
+    // Keep crumb count light for smooth 60fps mobile play
+    while (crumbs.length > 48) {
+      const old = crumbs.shift();
+      old.el.remove();
+    }
+
+    if (sel) {
+      sel.fedCalm = Math.min(1, sel.fedCalm + 0.55);
+      sel.pecking = Math.max(sel.pecking, 1.3);
+      showCue(sel, pick(EAT_LINES), 'derpy', 1.2);
+      showBanner(`🌾 ${sel.species.name}이(가) 모이에 집중 중! 경계심이 풀렸어요`, 'good', 1800);
+    } else {
+      showBanner('🌾 모이를 톡톡 뿌렸어요! 둘기들이 쪼르르 모여들어요', '', 1600);
+    }
+    fedCount += 1;
+  }
+
   function clearField() {
     pigeons.forEach(p => p.el.remove());
     pigeons = [];
+    crumbs.forEach(c => c.el.remove());
+    crumbs = [];
     camX = 0; camZ = 0; camCrouch = 0;
     targetCamX = 0; targetCamZ = 0; targetCrouch = 0;
     deselectPigeon();
@@ -1375,11 +1508,12 @@
 
         if (sitProgress >= sel.spookAt && !spookRolled) {
           spookRolled = true;
-          if (Math.random() < sel.spookChance) {
+          const effChance = sel.trait === 'derpy' ? 0 : sel.spookChance * (1 - sel.fedCalm * 0.72);
+          if (Math.random() < effChance) {
             handleSpook(sel);
             sel = null;
           } else {
-            showCue(sel, '어… 괜찮네?', 'derpy', 0.9);
+            showCue(sel, sel.fedCalm > 0.25 ? '냠냠… 상관없어' : '어… 괜찮네?', 'derpy', 0.95);
           }
         }
         if (running && sel && !sel.flying && sitProgress >= 100) {
@@ -1425,9 +1559,11 @@
     // 4. TWO POV hands animation (ALWAYS visible at bottom edges, cup in to embrace!)
     hugTimer = Math.max(0, hugTimer - dt);
     handCoolWave = Math.max(0, handCoolWave - dt * 1.35);
+    feedAnim = Math.max(0, feedAnim - dt * 2.8);
 
     const idleSway = Math.sin(t * 2.1) * 4 + (walkingNow ? Math.sin(walkPhase) * 9 : 0);
     const reachProg = sel ? clamp((sitProgress - 18) / 80, 0, 1) : 0;
+    const feedLift = feedAnim > 0 ? Math.sin(feedAnim * Math.PI) : 0;
 
     if (hugTimer > 0) {
       // Cozy embrace in front of chest — closed-eye pigeon nestled right inside both hands!
@@ -1455,10 +1591,10 @@
       hugBird.style.transform = 'translate(-50%, 60px) scale(0.45)';
     } else if (reachProg > 0.01) {
       // Both hands glide inward & forward together toward the pigeon!
-      const ltx = -16 + reachProg * 74;
-      const rtx = 16 - reachProg * 74;
-      const ty = -42 - reachProg * 96 + Math.sin(t * 3.0) * 3;
-      const rot = 6 + reachProg * 14;
+      const ltx = -16 + reachProg * 74 + feedLift * 24;
+      const rtx = 16 - reachProg * 74 - feedLift * 24;
+      const ty = -42 - reachProg * 96 - feedLift * 34 + Math.sin(t * 3.0) * 3;
+      const rot = 6 + reachProg * 14 + feedLift * 14;
       povHandLeft.style.opacity = '1';
       povHandRight.style.opacity = '1';
       povHandLeft.style.transform = `translate(${ltx}px, ${ty}px) rotate(${rot}deg) scale(${0.92 + reachProg * 0.14})`;
@@ -1470,11 +1606,43 @@
       // Idle ready position — ALWAYS clearly visible at bottom-left & bottom-right!
       povHandLeft.style.opacity = '0.94';
       povHandRight.style.opacity = '0.94';
-      povHandLeft.style.transform = `translate(${-16}px, ${-44 + idleSway}px) rotate(${4}deg) scale(0.92)`;
-      povHandRight.style.transform = `translate(${16}px, ${-44 + idleSway}px) rotate(${-4}deg) scale(0.92)`;
+      povHandLeft.style.transform = `translate(${-16 + feedLift * 38}px, ${-44 + idleSway - feedLift * 46}px) rotate(${4 + feedLift * 16}deg) scale(${0.92 + feedLift * 0.08})`;
+      povHandRight.style.transform = `translate(${16 - feedLift * 38}px, ${-44 + idleSway - feedLift * 46}px) rotate(${-4 - feedLift * 16}deg) scale(${0.92 + feedLift * 0.08})`;
 
       hugBird.style.opacity = '0';
       hugBird.style.transform = 'translate(-50%, 60px) scale(0.45)';
+    }
+
+    // 4.5 Update ground crumbs thrown from your hands
+    const horizonY = h * 0.48 - camCrouch * h * 0.10 + bobY * 0.8;
+    const groundSpread = h * (0.30 + camZ * 0.16);
+    for (let i = crumbs.length - 1; i >= 0; i--) {
+      const c = crumbs[i];
+      if (!c.landed) {
+        c.arcT += dt;
+        const u = Math.min(1, c.arcT / c.arcDur);
+        const curWx = c.wx + (c.tx - c.wx) * u;
+        const curWz = c.wz + (c.tz - c.wz) * u;
+        const arcH = Math.sin(u * Math.PI) * 90;
+        const relX = (curWx - camX) * (0.85 + camZ * 0.55);
+        const sx = w * 0.5 + relX * w * 0.62 + bobX * 0.65;
+        const sy = horizonY + Math.pow(curWz, 1.25) * groundSpread - arcH;
+        c.el.style.left = `${sx - c.sz / 2}px`;
+        c.el.style.top = `${sy - c.sz / 2}px`;
+        c.el.style.transform = `rotate(${c.rot + u * 240}deg)`;
+        if (u >= 1) { c.landed = true; c.wx = c.tx; c.wz = c.tz; }
+      } else {
+        c.life -= dt;
+        if (c.life <= 0) { c.el.remove(); crumbs.splice(i, 1); continue; }
+        const relX = (c.wx - camX) * (0.85 + camZ * 0.55);
+        const sx = w * 0.5 + relX * w * 0.62 + bobX * 0.65;
+        const sy = horizonY + Math.pow(c.wz, 1.25) * groundSpread;
+        const pScale = clamp((1.0 / (0.45 + (1.0 - c.wz) * 0.95)) * (1.0 + camZ * 0.68) * 0.68, 0.5, 1.8);
+        c.el.style.left = `${sx - c.sz / 2}px`;
+        c.el.style.top = `${sy - c.sz / 2}px`;
+        c.el.style.opacity = String(Math.min(1, c.life * 0.7));
+        c.el.style.transform = `scale(${pScale}) rotate(${c.rot}deg)`;
+      }
     }
 
     // 5. Update and depth-project pigeons in 1st-person space
@@ -1503,9 +1671,39 @@
         if (p.cueShowLeft <= 0) p.cueEl.classList.remove('show');
       }
 
-      // World wander (selected pigeon pauses patiently while you approach!)
+      // World wander (selected pigeon pauses patiently while you approach; others flock to crumbs!)
+      if (p.pecking > 0) p.pecking = Math.max(0, p.pecking - dt);
+      let attractedCrumb = null;
+      if (selectedId !== p.id && crumbs.length > 0) {
+        let bestDist = p.trait === 'alert' ? 0.34 : 0.62;
+        for (const c of crumbs) {
+          if (!c.landed) continue;
+          const d = Math.hypot(c.wx - p.wx, c.wz - p.wz);
+          if (d < bestDist) { bestDist = d; attractedCrumb = c; }
+        }
+      }
+
       if (selectedId === p.id && pressing) {
         p.twx = p.wx; p.twz = p.wz;
+      } else if (attractedCrumb) {
+        p.twx = attractedCrumb.wx; p.twz = attractedCrumb.wz;
+        const dx = attractedCrumb.wx - p.wx;
+        const dz = attractedCrumb.wz - p.wz;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 0.045) {
+          const speed = p.trait === 'derpy' ? 0.14 : 0.19;
+          p.wx += (dx / dist) * speed * dt;
+          p.wz += (dz / dist) * speed * dt;
+          if (Math.abs(dx) > 0.004) p.dir = dx < 0 ? 1 : -1;
+        } else {
+          // Eat and peck happily!
+          p.pecking = 0.45;
+          p.fedCalm = Math.min(1, p.fedCalm + dt * 0.48);
+          attractedCrumb.life -= dt * 2.1;
+          if (!p.cueShowLeft && Math.random() < dt * 1.4) {
+            showCue(p, pick(EAT_LINES), 'derpy', 0.95);
+          }
+        }
       } else {
         const dx = p.twx - p.wx;
         const dz = p.twz - p.wz;
@@ -1541,8 +1739,6 @@
 
       const relX = (p.wx - camX) * (0.85 + camZ * 0.55);
       p.sx = w * 0.5 + relX * w * 0.62 + bobX * 0.65;
-      const horizonY = h * 0.48 - camCrouch * h * 0.10 + bobY * 0.8;
-      const groundSpread = h * (0.30 + camZ * 0.16);
       p.sy = horizonY + Math.pow(p.wz, 1.25) * groundSpread;
 
       p.el.style.left = `${p.sx - 60}px`;
@@ -1555,7 +1751,11 @@
 
       const moving = Math.hypot(p.twx - p.wx, p.twz - p.wz) > 0.02;
       let tilt = 0, pyBob = 0;
-      if (moving) {
+      if (p.pecking > 0) {
+        const peckWave = Math.sin(t * 16 + p.phase);
+        tilt = peckWave > 0 ? -14 : 4;
+        pyBob = peckWave > 0 ? 5 : 0;
+      } else if (moving) {
         pyBob = -Math.abs(Math.sin(t * p.bobSpeed * 2.1 + p.phase)) * 5;
         tilt = Math.sin(t * p.bobSpeed * 2.1 + p.phase) * (p.trait === 'alert' ? 9 : 4);
       } else if (p.trait === 'derpy') {
@@ -1586,6 +1786,17 @@
   bindWalk('walkLeft', 'left');
   bindWalk('walkRight', 'right');
   bindWalk('walkFwd', 'fwd');
+
+  document.getElementById('feedBtn').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    tossFeed();
+  });
+  document.getElementById('sitFeedBtn').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    tossFeed();
+  });
 
   function startPress(e) {
     e.preventDefault();
