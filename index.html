@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 스튜디오 이름·소개는 여기와 아래 <header>·hero 문구만 바꾸면 됩니다. -->
 <title>나경 게임 스튜디오</title>
-<meta name="description" content="한입 크기 게임을 굽는 작은 스튜디오, 나경 게임 스튜디오. 비둘기 광장 살아남기·비둘기 복복복과 함께 놀아 보세요.">
+<meta name="description" content="한입 크기 게임을 굽는 작은 스튜디오, 나경 게임 스튜디오. 비둘기 광장 살아남기·비둘기 복복복·비둘기 간택하기와 함께 놀아 보세요.">
 <meta name="theme-color" content="#fffaf0">
 <meta property="og:title" content="나경 게임 스튜디오">
-<meta property="og:description" content="한입 크기 게임을 굽는 작은 스튜디오. 🕊️ 비둘기 광장 살아남기, 🕊️ 비둘기 복복복 플레이 가능!">
+<meta property="og:description" content="한입 크기 게임을 굽는 작은 스튜디오. 🕊️ 비둘기 광장 살아남기, 🕊️ 비둘기 복복복, 🕊️ 비둘기 간택하기 플레이 가능!">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕊️</text></svg>">
 <style>
@@ -659,6 +659,63 @@
     display: block;
   }
 
+  /* ---------- Game 4 art: pigeon pick (park path photo + real pigeon cutouts) ---------- */
+  .game-art.art-pigeonpick {
+    background: #9fbf8c;
+  }
+  .art-pigeonpick .pp-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 58%;
+    transform: scale(1.12);
+  }
+  .art-pigeonpick::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(34, 48, 38, 0) 48%, rgba(34, 48, 38, 0.3) 100%);
+  }
+  .art-pigeonpick .pp-bird {
+    position: absolute;
+    height: auto;
+    filter: drop-shadow(0 4px 3px rgba(20, 30, 22, 0.4));
+    z-index: 1;
+  }
+  .art-pigeonpick .pp-gray { width: 43%; left: 0; bottom: 3%; }
+  .art-pigeonpick .pp-white { width: 39%; left: 34%; bottom: 12%; z-index: 2; }
+  .art-pigeonpick .pp-brown { width: 37%; right: -2%; bottom: 0; }
+  .art-pigeonpick .pp-say {
+    position: absolute;
+    right: 12px;
+    top: 14px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    box-shadow: 0 2px 0 rgba(42, 36, 29, 0.18);
+    transform: rotate(2deg);
+    z-index: 3;
+  }
+  .art-pigeonpick .pp-say::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    bottom: -7px;
+    width: 10px;
+    height: 10px;
+    background: var(--paper);
+    border-right: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    transform: rotate(45deg);
+  }
+
   .game-body {
     display: flex;
     flex-direction: column;
@@ -1030,6 +1087,31 @@
               <span class="tag">#힐링게임</span>
               <span class="tag">#비둘기복복복</span>
               <span class="tag">#응가치우기</span>
+            </div>
+            <span class="game-cta">지금 플레이하기 <span class="arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <a class="game-card" href="./pigeon-pick/">
+          <div class="game-art art-pigeonpick" aria-hidden="true">
+            <img class="pp-bg" src="./pigeon-pick/park-bg.jpg" alt="" draggable="false">
+            <img class="pp-bird pp-gray" src="./pigeon-pick/pigeon-gray.webp" alt="" draggable="false">
+            <img class="pp-bird pp-white" src="./pigeon-pick/pigeon-white.webp" alt="" draggable="false">
+            <img class="pp-bird pp-brown" src="./pigeon-pick/pigeon-brown.webp" alt="" draggable="false">
+            <span class="pp-say">멍~</span>
+            <span class="art-label">🕊️ 공원 산책로 간택</span>
+          </div>
+          <div class="game-body">
+            <div class="game-meta">
+              <span class="pill pill-live">▶ 플레이 가능</span>
+              <span class="pill">멍한 둘기 간택</span>
+            </div>
+            <h3>🕊️ 비둘기 간택하기</h3>
+            <p>공원 산책로에서 눈치 없는 멍~한 비둘기를 간택해 옆자리에 스윽 앉아 보세요. 예민한 둘기는 도망가고, 기회는 세 번!</p>
+            <div class="tags">
+              <span class="tag">#비둘기</span>
+              <span class="tag">#간택하기</span>
+              <span class="tag">#공원산책</span>
             </div>
             <span class="game-cta">지금 플레이하기 <span class="arrow" aria-hidden="true">→</span></span>
           </div>
