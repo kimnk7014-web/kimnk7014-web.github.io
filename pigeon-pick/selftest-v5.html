@@ -2613,42 +2613,44 @@
 </script>
 
 <script>
+window.__errs = [];
+window.addEventListener('error', e => window.__errs.push('err:' + e.message));
+window.addEventListener('unhandledrejection', e => window.__errs.push('rej:' + e.reason));
 (async () => {
   const log = [];
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const q = s => document.querySelector(s);
   const qa = s => [...document.querySelectorAll(s)];
-  let sawDanger = false, sawFlash = false, sawVibrate = false;
-  const origVib = navigator.vibrate ? navigator.vibrate.bind(navigator) : null;
-  try { Object.defineProperty(navigator, 'vibrate', { value: (...a) => { sawVibrate = true; return true; }, configurable: true }); } catch (_) {}
+  let sawDanger = false, sawFlash = false, sawVibrate = false, sawSparrow = false, sawMagpie = false;
+  try { Object.defineProperty(navigator, 'vibrate', { value: () => { sawVibrate = true; return true; }, configurable: true }); } catch (_) {}
   const obs = new MutationObserver(() => {
     if (q('.pigeon.danger')) sawDanger = true;
     if (q('.screen-warn.flash')) sawFlash = true;
+    if (q('.sparrow')) sawSparrow = true;
+    if (q('.magpie-fx')) sawMagpie = true;
   });
   obs.observe(q('#gameShell'), { attributes: true, subtree: true, attributeFilter: ['class'] });
   q('#startBtn').click();
   await sleep(300);
 
-  // 1) shrimp feed → sparrow chance check (repeat a few times)
+  // 1) shrimp feed → sparrow chance check (cooldown 17s → try up to 3 tosses spaced 17.6s)
   const shrimp = q('.feed-chip[data-feed="shrimp"]'); if (shrimp) shrimp.click();
-  let sawSparrow = false;
-  for (let i = 0; i < 4 && !sawSparrow; i++) {
+  for (let i = 0; i < 3 && !sawSparrow; i++) {
+    if (i > 0) await sleep(17600);
+    if (q('#sitPanel').classList.contains('open')) { q('#cancelBtn').click(); await sleep(200); }
     const fb = q('#feedBtn');
     if (fb && fb.offsetParent) fb.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-    await sleep(500);
-    if (qa('.sparrow').length) sawSparrow = true;
-    await sleep(500);
+    await sleep(1200);
   }
-  log.push('sparrows=' + (sawSparrow ? qa('.sparrow').length : 0));
-  if (shrimp) shrimp.click();
+  log.push('sparrows=' + sawSparrow, 'magpie=' + sawMagpie);
 
-  // 2) hold sessions until at least one catch and warnings seen
-  let caught = 0;
-  for (let round = 0; round < 14 && !(caught > 0 && sawDanger && sawFlash); round++) {
+  // 2) catch a docile (derpy) pigeon: startGame spawn order is cautious, derpy, alert, cautious, alert → index 1 is derpy
+  for (let round = 0; round < 3 && Number(q('#caughtNum').textContent) === 0; round++) {
     if (!q('#endOverlay').classList.contains('hidden')) { q('#retryBtn').click(); await sleep(400); }
     if (q('#sitPanel').classList.contains('open')) { q('#cancelBtn').click(); await sleep(200); }
-    const p = qa('.pigeon').find(el => !el.classList.contains('flying'));
-    if (!p) { await sleep(400); continue; }
+    const list = qa('.pigeon').filter(el => !el.classList.contains('flying'));
+    const p = list[Math.min(1, list.length - 1)];
+    if (!p) { await sleep(300); continue; }
     p.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     await sleep(120);
     const hb = q('#holdBtn');
@@ -2656,18 +2658,15 @@
     await sleep(2500);
     hb.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
     window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
-    await sleep(400);
-    caught = Number(q('#caughtNum').textContent) || caught;
-    if (Number(q('#caughtNum').textContent) > caught) caught = Number(q('#caughtNum').textContent);
+    await sleep(600);
   }
-  caught = Number(q('#caughtNum').textContent);
-  log.push('danger=' + sawDanger, 'flash=' + sawFlash, 'vibrate=' + sawVibrate, 'caught=' + caught, 'hug=' + q('#hugBadge').textContent);
+  log.push('danger=' + sawDanger, 'flash=' + sawFlash, 'vibrate=' + sawVibrate, 'caught=' + q('#caughtNum').textContent, 'hug=' + q('#hugBadge').textContent);
   log.push('dex=' + (localStorage.getItem('pigeon_pick_dex') || ''));
 
-  // 3) dex view
   q('#dexBtn').click(); await sleep(250);
   log.push('dexItems=' + qa('.dex-item').length, 'dexNick=' + (q('.dex-nick') ? q('.dex-nick').textContent : 'none'), 'dexStory=' + (q('.dex-story') ? q('.dex-story').textContent : 'none'));
   q('#closeDexBtn').click();
+  log.push('errs=' + JSON.stringify(window.__errs));
 
   const out = document.createElement('div'); out.id = '__selftest_out'; out.textContent = log.join(' || ');
   document.body.appendChild(out);
