@@ -44,6 +44,7 @@ ifr.addEventListener('load', async () => {
       });
       log(`   hudTop=${q('.hud-bottom').getBoundingClientRect().top.toFixed(0)} errs=${JSON.stringify(errs)}`);
     }
+    const freeze = async () => { win.requestAnimationFrame = () => 0; await sleep(120); };
     const clickStart = async () => { q('#startBtn').click(); await sleep(700); };
     const selectDerpy = async () => {
       const list = qa('.pigeon').filter(el => !el.classList.contains('flying'));
@@ -76,12 +77,30 @@ ifr.addEventListener('load', async () => {
     } else if (step === 'magpie') {
       await clickStart();
       const t0 = Date.now();
-      while (Date.now() - t0 < 60000) { if (q('.magpie-fx')) break; await sleep(250); }
+      while (Date.now() - t0 < 60000) { if (q('.magpie-fx')) break; await sleep(50); }
+      if (q('.magpie-fx')) await sleep(1050);
+      await freeze();
       metrics('magpie found=' + !!q('.magpie-fx'));
       if (q('.magpie-fx')) {
         const r = q('.magpie-fx').getBoundingClientRect();
         log(`   magpie rect bottom=${r.bottom.toFixed(0)} (${(r.bottom/win.innerHeight*100).toFixed(1)}%)`);
       }
+    } else if (step === 'hug') {
+      await clickStart(); await selectDerpy();
+      pe(q('#holdBtn'), 'pointerdown');
+      const t0 = Date.now();
+      while (Date.now() - t0 < 6000) {
+        if (Number(win.getComputedStyle(q('#hugBird')).opacity) > 0.6) break;
+        await sleep(50);
+      }
+      await freeze();
+      metrics('hug');
+      log('   hugOpacity=' + win.getComputedStyle(q('#hugBird')).opacity + ' caught=' + q('#caughtNum').textContent + ' badge=' + q('#hugBadge').textContent);
+    } else if (step === 'holdfreeze') {
+      await clickStart(); await selectDerpy();
+      pe(q('#holdBtn'), 'pointerdown'); await sleep(1250); await freeze();
+      metrics('holdfreeze');
+      log('   progress=' + q('#progressFill').style.width + ' label=' + q('#sitLabel').textContent);
     } else if (step === 'feed') {
       await clickStart();
       const shrimp = q('.feed-chip[data-feed="shrimp"]'); if (shrimp) shrimp.click();
@@ -89,9 +108,11 @@ ifr.addEventListener('load', async () => {
       for (let i = 0; i < 5 && !sawSparrow; i++) {
         if (i > 0) await sleep(17600);
         pe(q('#feedBtn'), 'pointerdown'); pe(q('#feedBtn'), 'pointerup');
-        await sleep(1400);
+        await sleep(1100);
         if (qa('.sparrow').length) sawSparrow = true;
       }
+      if (sawSparrow) await sleep(350);
+      await freeze();
       metrics('sparrow found=' + sawSparrow + ' count=' + qa('.sparrow').length);
       if (sawSparrow) {
         qa('.sparrow').forEach(s => { const r = s.getBoundingClientRect(); log(`   sparrow bottom=${r.bottom.toFixed(0)} (${(r.bottom/win.innerHeight*100).toFixed(1)}%)`); });
