@@ -74,11 +74,15 @@
 
   .park-bg {
     position: absolute;
-    inset: -14% -34% -12% -34%;
-    width: auto;
-    height: auto;
-    object-fit: cover;
-    object-position: center 54%;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    /* 실제 크기·위치는 JS(placeParkBackground)가 화면 비율마다 계산한다:
+       산책로 소실점(이미지 높이 50%)을 화면 HORIZON_RATIO 지점에 맞추고
+       좌우는 소실점이 화면 중앙에 오도록 배치. 요소의 세로 중앙 = 지평선. */
+    transform-origin: 50% 50%;
     pointer-events: none;
     user-select: none;
     will-change: transform;
@@ -229,10 +233,11 @@
   .critter {
     position: absolute;
     pointer-events: none;
+    transform-origin: 50% 100%;
     will-change: transform, left, top;
     filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25));
   }
-  .critter img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+  .critter img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; pointer-events: none; }
   .sparrow { width: 58px; height: 44px; z-index: 12; }
   .magpie-fx { width: 132px; height: 99px; z-index: 24; }
   .magpie-call {
@@ -277,13 +282,15 @@
   .pigeon-shadow {
     position: absolute;
     left: 50%;
-    bottom: 2px;
-    width: 64%;
-    height: 15px;
+    bottom: 0;
+    width: 58%;
+    height: 13px;
     transform: translateX(-50%);
+    transform-origin: 50% 100%;
     border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(16, 24, 18, 0.46) 0%, rgba(16, 24, 18, 0.14) 55%, rgba(16, 24, 18, 0) 76%);
+    background: radial-gradient(ellipse at center, rgba(14, 22, 16, 0.54) 0%, rgba(14, 22, 16, 0.2) 52%, rgba(14, 22, 16, 0) 78%);
     pointer-events: none;
+    will-change: transform;
   }
 
   .pigeon-ring {
@@ -342,7 +349,7 @@
   .pigeon-sprite-wrap {
     position: absolute;
     inset: 0;
-    transform-origin: center 88%;
+    transform-origin: center bottom;
     pointer-events: none;
     will-change: transform;
   }
@@ -1486,13 +1493,53 @@
     writeDex(dexCounts);
   }
 
+  // ---------- 지면(산책로) 투영 기준 ----------
+  // fpv-park.jpg(756×1344): 산책로가 사라지는 지평선은 정확히 이미지 높이의 50%(y=672),
+  // 소실점 좌우 위치는 이미지 중앙(x=378). 배경은 이 선을 기준으로 배치·확대한다.
+  const IMG_HORIZON = 0.50;
+  // 화면에서 산책로 끝(지평선)이 놓이는 높이 비율
+  const HORIZON_RATIO = 0.56;
+  // 지면 좌표 wz(0=지평선 … 1=발밑)의 원근 깊이 계수 (클수록 가까움)
+  const perspAt = (wz) => 1.0 / (0.45 + (1.0 - wz) * 0.95);
+  const PERSP_FAR = perspAt(0);
+  const PERSP_NEAR = perspAt(1);
+  const PERSP_SPAN = PERSP_NEAR - PERSP_FAR;
+  const clamp01 = (v, a, b) => Math.max(a, Math.min(b, v));
+  // 지평선에서 아래로 내려오는 양(0=지평선, 1=wz 1) — 원근(깊이)에 비례
+  const groundFrac = (wz) => clamp01((perspAt(wz) - PERSP_FAR) / PERSP_SPAN, 0, 1.3);
+  // 지평선 아래 지면이 차지하는 비율 (화면 아래 조작 UI 위까지만 쓰도록 0.72)
+  const GROUND_FILL = 0.72;
+  // 현재 프레임의 카메라 투영값 — tick에서 갱신하고 projectPoint·참새·까치·모이·비둘기가 함께 쓴다
+  const view = { horizonY: 0, groundSpan: 0, bobX: 0, valid: false };
+  let bgLayoutKey = '';
+
+  // 화면 비율(아이폰 세로 ~ 데스크톱)과 무관하게 배경 산책로의 지평선을 HORIZON_RATIO 지점에 고정
+  function placeParkBackground(w, h) {
+    const iw = parkBg.naturalWidth || 756;
+    const ih = parkBg.naturalHeight || 1344;
+    const key = `${w}x${h}:${iw}x${ih}`;
+    if (key === bgLayoutKey) return;
+    bgLayoutKey = key;
+    // 좌우로 끝까지 걸어갔을 때(camX ±0.95 → 배경 가로 이동 ≈ 0.285w + bob)도 배경 가장자리가 비지 않게,
+    // 위쪽도 밥걸음 밥(bob ±12px)에 잘리지 않게 덮을 최소 크기
+    const coverW = w * (1 + 2 * 0.95 * 0.30) + 16;
+    const bgH = Math.max((HORIZON_RATIO * h + 16) / IMG_HORIZON, (coverW * ih) / iw);
+    const bgW = bgH * iw / ih;
+    // 요소의 세로 중앙(=이미지 높이 50%=지평선)이 정확히 HORIZON_RATIO*h에 오도록
+    parkBg.style.width = `${bgW}px`;
+    parkBg.style.height = `${bgH}px`;
+    parkBg.style.left = `${(w - bgW) / 2}px`;
+    parkBg.style.top = `${HORIZON_RATIO * h - IMG_HORIZON * bgH}px`;
+  }
+
   function projectPoint(wx, wz, w, h) {
-    const horizonY = h * 0.48 - camCrouch * h * 0.10;
-    const groundSpread = h * (0.30 + camZ * 0.16);
-    const persp = 1.0 / (0.45 + (1.0 - wz) * 0.95);
+    const horizonY = view.valid ? view.horizonY : h * HORIZON_RATIO;
+    const groundSpan = view.valid ? view.groundSpan : (h - h * HORIZON_RATIO) * GROUND_FILL;
+    const bobX = view.valid ? view.bobX : 0;
+    const persp = perspAt(wz);
     return {
-      x: w * 0.5 + (wx - camX) * persp * 0.62 * w * 0.55,
-      y: horizonY + Math.pow(wz, 1.25) * groundSpread,
+      x: w * 0.5 + (wx - camX) * persp * 0.62 * w * 0.55 + bobX * 0.65,
+      y: horizonY + groundFrac(wz) * groundSpan,
       scale: clamp(persp * (1.0 + camZ * 0.68) * 0.68, 0.48, 1.9)
     };
   }
@@ -1528,7 +1575,7 @@
         el, wx: swx, wz: swz,
         t: -i * 0.2,
         arrive: 0.62, stay: rand(2.2, 2.9), leave: 0.85,
-        sx0: fromLeft ? -70 : w + 70, sy0: h * 0.47,
+        sx0: fromLeft ? -70 : w + 70, sy0: HORIZON_RATIO * h - h * 0.05,
         dir: fromLeft ? -1 : 1,
         phase: rand(0, 6.28),
         stolen: false
@@ -1617,7 +1664,7 @@
         if (u >= 1) { s.el.remove(); sparrows.splice(i, 1); continue; }
       }
       s.el.style.left = `${px - 29}px`;
-      s.el.style.top = `${py - 40}px`;
+      s.el.style.top = `${py - 44}px`;
       s.el.style.opacity = String(Math.min(1, s.t * 4));
       s.el.style.transform = `scale(${sc * (s.dir >= 0 ? 1 : -1)}, ${sc}) rotate(${rot}deg)`;
     }
@@ -1650,7 +1697,7 @@
       }
       if (magpieFx) {
         m.el.style.left = `${px - 66}px`;
-        m.el.style.top = `${py - 86}px`;
+        m.el.style.top = `${py - 99}px`;
         m.el.style.transform = `scale(${sc}, ${sc * (1 + flap)}) rotate(${rot}deg)`;
         const callEl = m.el.querySelector('.magpie-call');
         if (callEl) callEl.style.opacity = (m.t >= 0.85 && m.t < 2.35) ? '1' : '0';
@@ -1757,6 +1804,7 @@
       trait,
       el,
       wrap: el.querySelector('.pigeon-sprite-wrap'),
+      shadowEl: el.querySelector('.pigeon-shadow'),
       cueEl: el.querySelector('.pigeon-cue'),
       wx, wz,
       twx: wx, twz: wz,
@@ -2272,10 +2320,19 @@
     }
 
     // Background transform simulates walking forward, sideways & crouching down into the park path!
+    placeParkBackground(w, h);
     const bgScale = 1.0 + camZ * 0.62;
     const bgShiftX = -camX * w * 0.30 + bobX;
-    const bgShiftY = -camCrouch * h * 0.08 + camZ * h * 0.06 + bobY;
+    const bgShiftY = -camCrouch * h * 0.06 + bobY;
+    // transform-origin(50% 50%)이 바로 배경의 지평선(산책로 끝) → 확대해도 지평선은 제자리
     parkBg.style.transform = `translate3d(${bgShiftX}px, ${bgShiftY}px, 0) scale(${bgScale})`;
+    // 비둘기·모이·참새·까치의 지면 투영도 같은 지평선(horizonY)과 지면 범위(groundSpan)를 쓴다
+    const horizonY = HORIZON_RATIO * h + bgShiftY;
+    const groundSpan = (h - HORIZON_RATIO * h) * GROUND_FILL * (1.0 + camZ * 0.14);
+    view.horizonY = horizonY;
+    view.groundSpan = groundSpan;
+    view.bobX = bobX;
+    view.valid = true;
     // Foreground foliage layer moves faster (closer to the eye) → 좌우 이동 시 시차(패럴랙스)
     parkFore.style.transform = `translate3d(${-camX * w * 0.42 + bobX * 1.6}px, ${-camCrouch * h * 0.12 + camZ * h * 0.09 + bobY * 1.3}px, 0) scale(${1.0 + camZ * 0.72})`;
 
@@ -2337,8 +2394,6 @@
     }
 
     // 4.5 Update ground crumbs thrown from your hands
-    const horizonY = h * 0.48 - camCrouch * h * 0.10 + bobY * 0.8;
-    const groundSpread = h * (0.30 + camZ * 0.16);
     for (let i = crumbs.length - 1; i >= 0; i--) {
       const c = crumbs[i];
       if (!c.landed) {
@@ -2349,7 +2404,7 @@
         const arcH = Math.sin(u * Math.PI) * 90;
         const cP = 1.0 / (0.45 + (1.0 - curWz) * 0.95);
         const sx = w * 0.5 + (curWx - camX) * cP * 0.62 * w * 0.55 + bobX * 0.65;
-        const sy = horizonY + Math.pow(curWz, 1.25) * groundSpread - arcH;
+        const sy = horizonY + groundFrac(curWz) * groundSpan - arcH;
         c.el.style.left = `${sx - c.sz / 2}px`;
         c.el.style.top = `${sy - c.sz / 2}px`;
         c.el.style.transform = `rotate(${c.rot + u * 240}deg)`;
@@ -2359,7 +2414,7 @@
         if (c.life <= 0) { c.el.remove(); crumbs.splice(i, 1); continue; }
         const cP = 1.0 / (0.45 + (1.0 - c.wz) * 0.95);
         const sx = w * 0.5 + (c.wx - camX) * cP * 0.62 * w * 0.55 + bobX * 0.65;
-        const sy = horizonY + Math.pow(c.wz, 1.25) * groundSpread;
+        const sy = horizonY + groundFrac(c.wz) * groundSpan;
         const pScale = clamp(cP * (1.0 + camZ * 0.68) * 0.68, 0.5, 1.8);
         c.el.style.left = `${sx - c.sz / 2}px`;
         c.el.style.top = `${sy - c.sz / 2}px`;
@@ -2380,7 +2435,7 @@
         p.flyScale = Math.max(0.28, (p.flyScale || 1.05) - dt * 0.52);
         const flap = Math.sin(t * 28 + p.phase) * 0.34;
         p.el.style.left = `${p.sx - 60}px`;
-        p.el.style.top = `${p.sy - 96}px`;
+        p.el.style.top = `${p.sy - 104}px`;
         p.wrap.style.transform = `scale(${p.dir === 1 ? p.flyScale : -p.flyScale}, ${p.flyScale + flap}) rotate(${p.vx > 0 ? -24 : 24}deg)`;
         if (p.sx < -160 || p.sx > w + 160 || p.sy < -180) {
           p.el.remove();
@@ -2459,16 +2514,17 @@
 
       // 1st-person perspective projection from world (wx, wz) relative to camera (camX, camZ)
       // 원근(패럴랙스): 먼 둘기는 좌우 이동이 작게, 가까운 둘기는 크게 움직이며 가까워질수록 커진다.
-      const perspective = 1.0 / (0.45 + (1.0 - p.wz) * 0.95);
+      const perspective = perspAt(p.wz);
       const walkZoom = 1.0 + camZ * (p.id === selectedId ? 1.15 : 0.68);
       const screenScale = clamp(perspective * walkZoom * 0.68, 0.48, 2.05);
 
       const relX = (p.wx - camX) * perspective * 0.62;
       p.sx = w * 0.5 + relX * w * 0.55 + bobX * 0.65;
-      p.sy = horizonY + Math.pow(p.wz, 1.25) * groundSpread;
+      p.sy = horizonY + groundFrac(p.wz) * groundSpan;
 
       p.el.style.left = `${p.sx - 60}px`;
-      p.el.style.top = `${p.sy - 96}px`;
+      p.el.style.top = `${p.sy - 104}px`;
+      if (p.shadowEl) p.shadowEl.style.transform = `translateX(-50%) scale(${screenScale})`;
       p.el.style.zIndex = String(Math.floor(4 + p.wz * 10 + (p.id === selectedId ? 2 : 0)));
 
       // Fade out pigeons that are far off to the sides of the camera
@@ -2480,7 +2536,7 @@
       if (p.pecking > 0) {
         const peckWave = Math.sin(t * 16 + p.phase);
         tilt = peckWave > 0 ? -14 : 4;
-        pyBob = peckWave > 0 ? 5 : 0;
+        pyBob = 0;
       } else if (moving) {
         pyBob = -Math.abs(Math.sin(t * p.bobSpeed * 2.1 + p.phase)) * 5;
         tilt = Math.sin(t * p.bobSpeed * 2.1 + p.phase) * (p.trait === 'alert' ? 9 : 4);
