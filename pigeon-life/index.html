@@ -255,7 +255,19 @@
   #timerPill.low{ background: rgba(184,56,44,.9); border-color:#fff; animation: lowPulse .5s ease-in-out infinite alternate; }
   @keyframes lowPulse{ from{ transform: scale(1);} to{ transform: scale(1.07);} }
 
-  #fillBox{ flex:1 1 auto; min-width:0; background: rgba(20,14,10,.6); border:1.5px solid rgba(255,255,255,.26); border-radius: 13px; padding: 4px 9px 6px; }
+  #fillBox{ flex:1 1 auto; min-width:0; background: rgba(20,14,10,.6); border:1.5px solid rgba(255,255,255,.26); border-radius: 13px; padding: 4px 9px 6px; transition: background .2s ease, border-color .2s ease; }
+  #fillBox.low{ border-color:#ff9c8c; background: rgba(120,30,20,.68); animation: boxPulse .55s ease-in-out infinite alternate; }
+  #fillBox.low .fillTop{ color:#ffd0c6; }
+  #fillBox.low .fillTop b{ color:#fff; }
+  @keyframes boxPulse{ from{ filter: brightness(.95);} to{ filter: brightness(1.22);} }
+  #roundPill{
+    flex:none; display:flex; align-items:center; gap:3px;
+    background: rgba(20,14,10,.74); border:1.5px solid rgba(255,211,92,.72);
+    border-radius:999px; padding: 5px 9px 6px;
+    font: 800 12px/1 var(--f-read); color:#ffe066; white-space:nowrap; font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  }
+  #roundPill.hidden{ display:none; }
   .fillTop{ display:flex; justify-content:space-between; align-items:baseline; font: 800 10.5px/1.1 var(--f-read); letter-spacing:.02em; color:#ffe9bd; margin-bottom:3px; }
   .fillTop b{ font-variant-numeric: tabular-nums; font-weight:800; }
   .fillBar{ position:relative; height:9px; border-radius:99px; background: rgba(0,0,0,.5); overflow:hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
@@ -361,6 +373,17 @@
   .ctl.flap svg{ width:30px; height:30px; }
   .ctl.flap .lb{ font-size:11px; }
 
+  /* ====== flight forward/back pad (only while airborne) ====== */
+  #flyPad{
+    position:absolute; left:50%; bottom: calc(124px + var(--safe-bottom)); transform: translateX(-50%);
+    z-index:25; display:flex; gap:10px; transition: opacity .18s ease, transform .18s ease;
+  }
+  #flyPad.hide{ opacity:0; pointer-events:none; transform: translateX(-50%) translateY(8px); }
+  #flyPad.hide *{ pointer-events:none !important; }
+  .ctl.flybtn{ width:58px; height:58px; border-radius:20px; background: rgba(24,16,12,.62); }
+  .ctl.flybtn svg{ width:24px; height:24px; }
+  .ctl.flybtn .lb{ font-size:10.5px; opacity:.95; }
+
   /* ====== overlays ====== */
   .overlay{ position:absolute; inset:0; z-index:44; }
   .overlay.hidden{ display:none !important; }
@@ -406,7 +429,34 @@
     transition: transform .08s ease, box-shadow .08s ease;
   }
   .s-btn:active{ transform: translateY(4px); box-shadow: 0 2px 0 #8f2c1c; }
-  .s-note{ margin-top: 11px; text-align:center; font: 700 11.5px/1.3 var(--f-read); color:rgba(255,255,255,.62); }
+  .s-note{ margin-top: 10px; text-align:center; font: 700 11.5px/1.3 var(--f-read); color:rgba(255,255,255,.62); }
+
+  /* ====== mode pick ====== */
+  #modePick{ display:flex; flex-direction:column; gap: 8px; margin-top: 14px; }
+  .mode-card{
+    position:relative; display:flex; align-items:center; gap: 10px; width:100%;
+    padding: 10px 12px; border-radius: 16px; text-align:left;
+    background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.28);
+    color:#fff; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    transition: transform .07s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease;
+  }
+  .mode-card:active{ transform: scale(.985); }
+  .mode-card .mc-ico{ flex:none; width: 34px; text-align:center; font-size: 25px; line-height:1; }
+  .mode-card .mc-main{ flex:1 1 auto; min-width:0; display:block; }
+  .mode-card .mc-name{ display:block; font: 400 19px/1.15 var(--f-sign); letter-spacing:-.02em; white-space:nowrap; }
+  .mode-card .mc-name small{ font: 800 11px/1 var(--f-read); opacity:.85; margin-left: 4px; letter-spacing:0; }
+  .mode-card .mc-desc{ display:block; margin-top: 4px; font: 700 10.5px/1.25 var(--f-read); color:rgba(255,255,255,.82); letter-spacing:-.01em; white-space:nowrap; }
+  .mode-card .mc-rec{ flex:none; max-width: 106px; text-align:right; font: 700 10.5px/1.4 var(--f-read); color:#ffe9c4; letter-spacing:-.01em; }
+  .mode-card .mc-rec b{ display:block; font: 800 12px/1.35 var(--f-read); color: var(--sun); font-variant-numeric: tabular-nums; }
+  .mode-card.selected{
+    background: rgba(255,211,92,.22); border-color: #ffd35c;
+    box-shadow: 0 0 0 2px rgba(255,211,92,.35), 0 8px 18px rgba(0,0,0,.28);
+  }
+  .mode-card.selected::after{
+    content:"✓"; position:absolute; right:-7px; top:-7px; width:22px; height:22px; border-radius:50%;
+    background: var(--sun); color:#33240f; border:2px solid #241a12;
+    font: 900 12px/18px var(--f-read); text-align:center; box-shadow: 0 2px 0 rgba(0,0,0,.3);
+  }
 
   /* ====== ending diary ====== */
   #end{
@@ -503,7 +553,8 @@
 
   <!-- ============ HUD ============ -->
   <div id="hud" class="hide">
-    <div id="timerPill"><span class="tt">⏱</span><b id="timeNum">60</b><span class="s">s</span></div>
+    <div id="timerPill"><span class="tt" id="timeIcon">⏱</span><b id="timeNum">60</b><span class="s">s</span></div>
+    <div id="roundPill" class="hidden">🔁 1바퀴</div>
     <div id="fillBox">
       <div class="fillTop"><span>배부름</span><b id="fillPct">0%</b></div>
       <div class="fillBar"><i id="fillIn"></i></div>
@@ -550,6 +601,17 @@
     </div>
   </div>
 
+  <div id="flyPad" class="hide">
+    <button id="btnFwd" class="ctl flybtn" aria-label="앞으로 날기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15 L12 7 L19 15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="lb">앞으로</span>
+    </button>
+    <button id="btnBack" class="ctl flybtn" aria-label="뒤로 날기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9 L12 17 L19 9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="lb">뒤로</span>
+    </button>
+  </div>
+
   <!-- ============ START ============ -->
   <div id="start" class="overlay">
     <div class="s-kicker">🎬 인스타 릴스 「한국에서 1분 살기」 1화 재현</div>
@@ -557,23 +619,40 @@
     <div class="s-sub">1화 · 비둘기<small>2015년 늦가을 · 1인칭 비둘기 시점</small></div>
     <div class="s-quote">“떨어진 튀김 부스러기 좀 먹고 있었을 뿐인데…”</div>
     <div class="s-how">
-      <div><b>◀ ▶</b><span>걷기</span></div>
+      <div><b>◀ ▶</b><span>옆걸음 · 자동 전진</span></div>
       <div><b>쪼기</b><span>먹기·줍기</span></div>
-      <div><b>푸드덕</b><span>날아 피하기</span></div>
+      <div><b>푸드덕</b><span>하늘로 날기</span></div>
       <div><b>🥢</b><span>젓가락 사수</span></div>
     </div>
-    <div class="s-best" id="startBest"></div>
+    <div id="modePick" role="radiogroup" aria-label="모드 선택">
+      <button class="mode-card selected" data-mode="episode" role="radio" aria-checked="true">
+        <span class="mc-ico">📖</span>
+        <span class="mc-main">
+          <span class="mc-name">1분 이야기<small>(60초)</small></span>
+          <span class="mc-desc">에피소드 1화 · 60초 안에 집까지</span>
+        </span>
+        <span class="mc-rec" id="recEp"><b>아직 기록 없음</b>첫 비둘기가 되어 보세요</span>
+      </button>
+      <button class="mode-card" data-mode="endless" role="radio" aria-checked="false">
+        <span class="mc-ico">♾️</span>
+        <span class="mc-main">
+          <span class="mc-name">무한 모드</span>
+          <span class="mc-desc">시간 제한 없음 · 배부름 0이면 기절</span>
+        </span>
+        <span class="mc-rec" id="recEndless"><b>아직 기록 없음</b>끝까지 살아남아 보세요</span>
+      </button>
+    </div>
     <button id="startBtn" class="s-btn">🐦 1분 시작하기</button>
-    <div class="s-note">🔊 소리를 켜면 더 생생해요 · 화면을 탭해도 쪼기!</div>
+    <div class="s-note">🔊 소리를 켜면 더 생생해요 · 날 때 ▲▼로 앞뒤 조절!</div>
   </div>
 
   <!-- ============ END (DIARY) ============ -->
   <div id="end" class="overlay hidden">
     <div class="diary">
       <div class="tape"></div>
-      <div class="d-kicker">한국에서 1분 살기 · 1화 비둘기</div>
+      <div class="d-kicker" id="endKicker">한국에서 1분 살기 · 1화 비둘기</div>
       <h2 class="d-title">비둘기 일기장</h2>
-      <div class="d-date">2015년 늦가을 · 서울 어딘가</div>
+      <div class="d-date" id="endDate">2015년 늦가을 · 서울 어딘가</div>
       <div class="d-stamp ok" id="endStamp">생존</div>
       <ul class="d-rows" id="endRows"></ul>
       <div class="d-titlebox"><span>칭호</span><strong id="endTitle">…</strong></div>
@@ -597,6 +676,8 @@
   const W = 390, H = 844, K = 470, GROUND_BOTTOM = 830;
   const GROUND_TOP = [338, 304, 312, 380];   // scene별 지면 시작 y (배경 이미지 지평선 기준)
   const DUR = 60;
+  const FLY_T = 2.4;      // 한 번 푸드덕의 체공 시간(초)
+  const ZK = 0.42;        // 전진 깊이(z) → 원근 계수
   const EP_NAMES = ['① 분식집 앞', '② 세차장 앞', '③ 늦가을 공원', '④ 골목길 · 젓가락', '⑤ 집으로 날아가기'];
   const ITEM_DEF = {
     crumb:     { src: 'crumb.webp',     w: 60, val: 7,  label: '튀김' },
@@ -614,9 +695,15 @@
         timeNum = $('#timeNum'), timerPill = $('#timerPill'), fillIn = $('#fillIn'), fillPct = $('#fillPct'),
         chopBadge = $('#chopBadge'), soundBtn = $('#soundBtn'), tlIn = $('#tlIn'), epChip = $('#epChip'),
         hbIn = $('#hbIn'), slapEl = $('#slap'), splashEl = $('#splashFx'),
-        endStamp = $('#endStamp'), endRows = $('#endRows'), endTitle = $('#endTitle'), endBest = $('#endBest');
+        endStamp = $('#endStamp'), endRows = $('#endRows'), endTitle = $('#endTitle'), endBest = $('#endBest'),
+        roundPill = $('#roundPill'), timeIcon = $('#timeIcon'), fillBox = $('#fillBox'),
+        endKicker = $('#endKicker'), endDate = $('#endDate'), flyPad = $('#flyPad'),
+        startBtn = $('#startBtn');
+  const modeCards = Array.from(document.querySelectorAll('.mode-card'));
   const sceneEls = Array.from(document.querySelectorAll('.scene'));
   const bgEls = sceneEls.map(s => s.querySelector('.bg'));
+  // 전진 줌/고도 내려다보기 확대가 지평선을 고정하도록 씬별 지평선을 변환 기준점으로
+  bgEls.forEach((b, i) => { b.style.transformOrigin = '50% ' + GROUND_TOP[i] + 'px'; });
 
   const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -708,21 +795,23 @@
      ========================================================= */
   const G = {
     state: 'title', t: 0,
+    mode: 'episode', round: 1, roundT0: 0, rt: 0,
     camX: 0.5, energy: 100, fullness: 0,
     fried: 0, puffer: 0, hits: 0,
     chopstick: false, hadChop: false,
     alive: true, cleared: false,
-    fly: 0, peckT: 0, peckCd: 0,
+    fly: 0, alt: 0, flapCd: 0, vz: 0, dist: 0, sceneT: 0, horizon: GROUND_TOP[0],
+    peckT: 0, peckCd: 0,
     walkPhase: 0, moving: 0,
     shake: 0, scene: 0, ep: -1,
     homeP: 0, arrived: false,
     muted: false,
     capUntil: -1, toastUntil: -1,
-    splashCd: 0, tickSec: 99,
+    splashCd: 0, tickSec: 99, hungryWarned: false,
     titleT: 0, flags: {}, result: null,
     slapT: 0
   };
-  const keys = { left: false, right: false };
+  const keys = { left: false, right: false, up: false, down: false };
   const items = [];
   const actors = [];
   const markers = [];
@@ -738,7 +827,7 @@
   }
 
   /* ---------- 아이템 ---------- */
-  function spawnItem(kind, wx, depth, opt){
+  function spawnItem(kind, wx, z, opt){
     opt = opt || {};
     const def = ITEM_DEF[kind];
     const node = el('div', 'item ' + kind + (opt.hint ? ' hint' : ''));
@@ -750,7 +839,7 @@
     node.appendChild(sh); node.appendChild(img);
     itemsLayer.appendChild(node);
     const it = {
-      kind, wx, depth, el: node, sh, img, baseW: opt.w || def.w, rot: 0,
+      kind, wx, z, el: node, sh, img, baseW: opt.w || def.w, rot: 0,
       state: opt.falling ? 'falling' : 'ground',
       fallT: 0, p: opt.falling ? 0 : 1, fast: !!opt.fast,
       ttl: opt.ttl == null ? null : opt.ttl,
@@ -773,10 +862,10 @@
   function clearMarkers(){
     while (markers.length){ const m = markers.pop(); if (m.el.parentNode) m.el.parentNode.removeChild(m.el); }
   }
-  function addZone(wx, depth, label){
+  function addZone(wx, z, label){
     const node = el('div', 'zone', '<span class="ztag">' + label + '</span>');
     itemsLayer.appendChild(node);
-    const m = { wx, depth, el: node };
+    const m = { wx, z, el: node };
     markers.push(m);
     return m;
   }
@@ -791,12 +880,16 @@
     const bub = el('div', 'bub', kind === 'student' ? '학처럼!!' : '비둘기다! 잡아라!');
     node.appendChild(sh); node.appendChild(img); node.appendChild(bub);
     actorsLayer.appendChild(node);
-    const width = kind === 'student' ? 290 : 220;
+    const lv = diffLv();
+    const width = kind === 'student' ? 270 : 205;
     node.style.width = width + 'px';
     const a = {
-      kind, el: node, width, depth: kind === 'student' ? 0.86 : 0.9,
-      wx: kind === 'student' ? (G.camX > 0.5 ? 1.12 : -0.12) : (G.camX > 0.5 ? 1.32 : -0.32),
-      speed: kind === 'student' ? 0.115 : 0.15,
+      kind, el: node, baseW: width, width,
+      wx: clamp(G.camX + (Math.random() < 0.5 ? -0.36 : 0.36), 0.04, 0.96),
+      z: 6.8,
+      speed: (kind === 'student' ? 0.115 : 0.15) * Math.min(1.9, 1 + 0.15 * lv),
+      zspeed: (kind === 'student' ? 1.15 : 1.4) * Math.min(1.8, 1 + 0.13 * lv),
+      reach: (kind === 'student' ? 0.125 : 0.115) + Math.min(0.03, 0.008 * lv),
       mode: 'approach', timer: 0, retreatTo: 0, cd: 0, pause: kind === 'kid' ? 0.35 : 0
     };
     actors.push(a);
@@ -840,7 +933,7 @@
   }
 
   /* =========================================================
-     게임 진행 로직
+     게임 진행 로직 (전진 이동 · 비행 · 무한 모드)
      ========================================================= */
   const EPISODES = [
     { s: 0,  e: 12, scene: 0 },
@@ -850,8 +943,24 @@
     { s: 48, e: 60, scene: 3 }
   ];
 
+  function isEndless(){ return G.mode === 'endless'; }
+  function diffLv(){ return isEndless() ? Math.max(0, G.round - 1) : 0; }
+  function depthOf(z){ return 1 / (1 + Math.max(0, z) * ZK); }
+  function liftK(){ return 1 + G.alt * 0.55; }
+  function altitudeHigh(){ return G.alt > 0.4; }
+  function applyDamage(base){
+    const amt = Math.round(base * (isEndless() ? Math.min(1.6, 1 + 0.1 * diffLv()) : 1));
+    if (isEndless()) addFull(-amt);
+    else G.energy = Math.max(0, G.energy - amt);
+    return amt;
+  }
+  function isDead(){
+    return isEndless() ? G.fullness <= 0.001 : G.energy <= 0;
+  }
+
   function setScene(i){
     G.scene = i;
+    G.horizon = GROUND_TOP[clamp(i, 0, 3)];
     sceneEls.forEach((s, idx) => s.classList.toggle('active', idx === i));
     stage.classList.toggle('dusk', i === 3 && G.ep === 4);
   }
@@ -860,12 +969,15 @@
   }
 
   function resetGame(){
-    G.t = 0; G.energy = 100; G.fullness = 0; G.fried = 0; G.puffer = 0; G.hits = 0;
+    G.t = 0; G.energy = 100; G.fried = 0; G.puffer = 0; G.hits = 0;
+    G.fullness = isEndless() ? 100 : 0;
     G.chopstick = false; G.hadChop = false; G.alive = true; G.cleared = false;
-    G.fly = 0; G.peckT = 0; G.peckCd = 0; G.walkPhase = 0; G.moving = 0; G.shake = 0;
+    G.fly = 0; G.alt = 0; G.flapCd = 0; G.vz = 0; G.dist = 0; G.sceneT = 0;
+    G.peckT = 0; G.peckCd = 0; G.walkPhase = 0; G.moving = 0; G.shake = 0;
     G.camX = 0.5; G.ep = -1; G.homeP = 0; G.arrived = false;
+    G.round = 1; G.roundT0 = 0; G.rt = 0; G.hungryWarned = false;
     G.capUntil = -1; G.toastUntil = -1; G.splashCd = 0; G.tickSec = 99; G.flags = {}; G.result = null;
-    keys.left = false; keys.right = false;
+    keys.left = false; keys.right = false; keys.up = false; keys.down = false;
     clearItems(); clearMarkers(); removeActors();
     nest.classList.remove('show');
     hideCaption(); toastEl.classList.remove('show');
@@ -874,11 +986,15 @@
     chopBadge.classList.remove('on');
     slapEl.classList.remove('show');
     splashEl.classList.remove('go');
-    setScene(0);
+    fillBox.classList.remove('low');
+    flyPad.classList.add('hide');
+    timerPill.classList.remove('low');
     epChip.textContent = EP_NAMES[0];
+    setScene(0);
   }
 
-  function startGame(){
+  function startGame(mode){
+    if (mode === 'endless' || mode === 'episode') G.mode = mode;
     getAC();
     hideOverlays();
     resetGame();
@@ -887,8 +1003,14 @@
     stage.classList.add('playing');
     hud.classList.remove('hide'); timelineEl.classList.remove('hide'); pads.classList.remove('hide');
     homeBar.classList.add('hide');
-    // pill first frame values
-    timeNum.textContent = '60'; fillIn.style.width = '0%'; fillPct.textContent = '0%'; tlIn.style.width = '0%';
+    const endless = isEndless();
+    timeIcon.textContent = endless ? '♾️' : '⏱';
+    roundPill.classList.toggle('hidden', !endless);
+    roundPill.textContent = endless ? '🔁 1바퀴' : '';
+    timeNum.textContent = endless ? '0' : '60';
+    fillIn.style.width = endless ? '100%' : '0%';
+    fillPct.textContent = endless ? '100%' : '0%';
+    tlIn.style.width = '0%';
     enterEpisode(0);
   }
 
@@ -897,67 +1019,112 @@
     endEl.classList.add('hidden');
   }
 
+  function nextRound(){
+    G.round++;
+    G.roundT0 = G.t;
+    G.rt = 0;
+    G.flags = {};
+    G.homeP = 0; G.arrived = false;
+    G.splashCd = 0;
+    nest.classList.remove('show');
+    stage.classList.remove('dusk');
+    toast('🔄 ' + G.round + '바퀴째! 점점 빨라진다', 2.2);
+    [659, 784, 1047].forEach((v, i) => tone(v, 0.12, 'triangle', 0.1, null, i * 0.08));
+    enterEpisode(0);
+  }
+
   function enterEpisode(i){
     G.ep = i;
+    G.sceneT = 0;
     setScene(EPISODES[i].scene);
     epChip.textContent = EP_NAMES[i];
-    clearItems(); clearMarkers();
-    removeActors();
+    clearItems(); clearMarkers(); removeActors();
+    nest.classList.remove('show');
+    homeBar.classList.toggle('hide', i !== 4);
     const f = G.flags;
+    const lv = diffLv();
 
     if (i === 0){
-      say('떨어진 <em>튀김 부스러기</em> 좀 먹고 있었을 뿐인데', 3.7);
-      const spots = [[0.28, 0.74, -8], [0.42, 0.9, 12], [0.56, 0.7, 4], [0.68, 0.86, -16], [0.76, 0.76, 20]];
+      if (G.round > 1) say('<em>' + G.round + '바퀴째!</em> 다시 분식집 앞이다. 점점 빨라진다.', 3.2);
+      else say('떨어진 <em>튀김 부스러기</em> 좀 먹고 있었을 뿐인데', 3.7);
+      const spots = [[0.30, 1.3, -8], [0.44, 2.4, 12], [0.56, 3.6, 4], [0.68, 4.9, -16], [0.74, 6.6, 20]];
       spots.forEach(s => spawnItem('crumb', s[0], s[1], { rot: s[2] }));
+      if (isEndless() && lv > 0){
+        for (let k = 0; k < Math.min(3, lv); k++) spawnItem('crumb', rand(0.22, 0.78), rand(1.8, 7.4), { rot: rand(-20, 20) });
+      }
       f.e1t = 4.7;
     } else if (i === 1){
       say('세차하던 아저씨한테는 내가 잘못했다.', 3.1);
-      spawnItem('crumb', 0.68, 0.8, { rot: 6 });
-      spawnItem('crumb', 0.58, 0.9, { rot: -10 });
-      f.e2zone = 13.6;
+      spawnItem('crumb', 0.62, 2.1, { rot: 6 });
+      spawnItem('crumb', 0.48, 4.2, { rot: -10 });
+      if (isEndless() && lv > 0){
+        for (let k = 0; k < Math.min(3, lv); k++) spawnItem('crumb', rand(0.2, 0.8), rand(4.8, 8.2), { rot: rand(-20, 20) });
+      }
+      f.e2zone = 1.6;
     } else if (i === 2){
       say('공원 할아버지는 뻥튀기를 던져 주시다가', 3.5);
-      f.e3next = 24.55; f.e3cnt = 0; f.slapAt = 29.9;
+      f.e3next = 0.55; f.e3cnt = 0;
+      f.e3total = Math.min(14, 7 + lv * 2);
+      f.e3gap = 0.72 / Math.min(1.7, 1 + 0.12 * lv);
+      f.e3end = Math.min(9.0, Math.max(5.55, 0.55 + (f.e3total - 1) * f.e3gap + 0.15));
+      f.slapAt = 5.9;
+      f.btotal = Math.min(9, 5 + lv);
+      f.bgap = 0.22 / Math.min(1.6, 1 + 0.1 * lv);
     } else if (i === 3){
       say('나무젓가락 하나 주웠더니', 2.6);
-      f.e4stick = spawnItem('chopstick', 0.5, 0.83, { hint: true, hintText: '쪼기로 물어라!', rot: -20 });
-      f.kidAt = 38.3;
+      if (!isEndless() || !G.chopstick){
+        f.e4stick = spawnItem('chopstick', 0.5, 3.8, { hint: true, hintText: '쪼기로 물어라!', rot: -20 });
+      }
+      f.kidAt = 2.3;
     } else if (i === 4){
+      G.homeP = 0; G.arrived = false;
       if (G.chopstick){
         say('그래도 <em>젓가락은 끝까지 안 놓았다.</em>', 3.6);
         sfx.win();
       } else {
         say('젓가락은 놓쳤지만, 그래도 집에는 가야지.', 3.6);
       }
-      f.e5line = 51.8;
+      f.e5line = 3.8;
+      f.e5rate = isEndless() ? 0.15 : 0.105;
       homeBar.classList.remove('hide');
     }
   }
 
   function updateEpisode(dt){
     const f = G.flags;
+    const et = G.rt - EPISODES[Math.max(0, G.ep)].s;
     if (G.ep === 0){
-      if (G.t >= f.e1t && !f.student){
+      if (et >= f.e1t && !f.student){
         f.student = true;
         say('교복 입은 애가 갑자기 <em>학처럼</em> 섰다.', 3.9);
         addActor('student');
         fbubble(300, 470, '큭큭…', 2.2);
       }
     } else if (G.ep === 1){
-      if (G.t >= f.e2zone && !f.zone){
+      if (et >= f.e2zone && !f.zone){
         f.zone = true;
-        addZone(0.3, 0.8, '👋 이리 와~');
-        spawnItem('crumb', 0.3, 0.78, { rot: 8, hint: true, hintText: false });
+        const zm = addZone(0.3, 5.6, '👋 이리 와~');
+        f.zones = [zm];
+        spawnItem('crumb', 0.3, 5.4, { rot: 8, hint: true, hintText: false });
         fbubble(86, 322, '“야, 이리 와봐 ㅎㅎ”', 7.4);
         say("근데 '일로 오란다'고 진짜 가는 비둘기는 없다.", 4.6);
         sfx.tick();
       }
-      if (f.zone && !f.e2done && G.t < 22){
-        if (Math.abs(G.camX - 0.3) < 0.1 && G.fly <= 0 && G.splashCd <= 0){
-          splashHit();
+      if (isEndless() && G.round >= 2 && et >= 5.0 && !f.zone2){
+        f.zone2 = true;
+        const zm2 = addZone(0.68, 5.2, '👋 이리 와~');
+        if (f.zones) f.zones.push(zm2);
+        fbubble(336, 330, '“너도 이리 와봐 ㅎㅎ”', 5.2);
+        sfx.tick();
+      }
+      if (f.zones && !f.e2done && et < 10){
+        for (const zm of f.zones){
+          if (zm.z <= 0.62 && zm.z > -0.8 && Math.abs(G.camX - zm.wx) < 0.11 && !altitudeHigh() && G.splashCd <= 0){
+            splashHit(zm.wx); break;
+          }
         }
       }
-      if (G.t >= 22 && !f.e2done){
+      if (et >= 10 && !f.e2done){
         f.e2done = true;
         clearMarkers();
         if (!f.splashed){
@@ -967,35 +1134,35 @@
         }
       }
     } else if (G.ep === 2){
-      if (G.t < 29.55 && G.t >= f.e3next && f.e3cnt < 7){
-        f.e3next += 0.72; f.e3cnt++;
-        spawnItem('puffer', rand(0.16, 0.84), rand(0.68, 0.93), { falling: true, ttl: 35.8 - G.t, rot: rand(-40, 40) });
+      if (et < f.e3end && et >= f.e3next && f.e3cnt < f.e3total){
+        f.e3next += f.e3gap; f.e3cnt++;
+        spawnItem('puffer', rand(0.16, 0.84), rand(1.8, 5.0), { falling: true, ttl: 11.8 - et, rot: rand(-40, 40) });
       }
-      if (G.t >= f.slapAt && !f.slap){
+      if (et >= f.slapAt && !f.slap){
         f.slap = true;
         doSlap();
       }
       if (f.slap){
         if (f.bnext == null) f.bnext = f.slapAt + 0.28;
         if (f.bcnt == null) f.bcnt = 0;
-        if (f.bnext <= G.t && f.bcnt < 5){
-          f.bnext += 0.22; f.bcnt++;
-          spawnItem('puffer', rand(0.2, 0.8), rand(0.68, 0.93), { falling: true, fast: true, ttl: 35.8 - G.t, rot: rand(-40, 40) });
+        if (f.bnext <= et && f.bcnt < f.btotal){
+          f.bnext += f.bgap; f.bcnt++;
+          spawnItem('puffer', rand(0.2, 0.8), rand(1.6, 4.2), { falling: true, fast: true, ttl: 11.8 - et, rot: rand(-40, 40) });
         }
       }
     } else if (G.ep === 3){
-      if (G.t >= f.kidAt && !f.kid){
+      if (et >= f.kidAt && !f.kid){
         f.kid = true;
         say('이번에는 <em>꼬마</em>가 잡겠다고 뛰어왔다.', 4.0);
         addActor('kid');
       }
-      if (G.t >= 47.4 && !f.e4end){
+      if (et >= 11.4 && !f.e4end){
         f.e4end = true;
         removeActors('kid');
       }
     } else if (G.ep === 4){
-      G.homeP = Math.min(1, G.homeP + dt * 0.105);
-      if (G.t >= f.e5line && !f.e5b){
+      G.homeP = Math.min(1, G.homeP + dt * (f.e5rate || 0.105));
+      if (et >= f.e5line && !f.e5b){
         f.e5b = true;
         say('집에 <em>애가 둘이라.</em>', 3.3);
       }
@@ -1007,6 +1174,12 @@
   }
 
   function doSlap(){
+    if (altitudeHigh()){
+      say('할머니의 <em>찰싹!</em>이 허공을 갈랐다.', 3.0);
+      fbubble(302, 300, '“어라? 어디 갔어?!”', 2.4);
+      sfx.flap();
+      return;
+    }
     G.shake = 0.5;
     slapEl.classList.remove('show');
     void slapEl.offsetWidth;
@@ -1017,23 +1190,29 @@
     say('할머니한테 <em>등짝</em>을 맞으셨다.', 3.9);
     fbubble(302, 300, '“또 주지 말라니까!!”', 2.8);
     fbubble(96, 352, '“아야야…”', 2.6);
+    if (isEndless()){
+      const dmg = applyDamage(10);
+      toast('👋 할머니 등짝!  -' + dmg);
+      if (isDead()) finish(false);
+    }
   }
 
-  function splashHit(){
+  function splashHit(wx){
+    const zx = wx == null ? 0.3 : wx;
     G.flags.splashed = true;
     G.splashCd = 3.0;
-    G.energy = Math.max(0, G.energy - 22);
+    const dmg = applyDamage(22);
     G.hits++;
     G.shake = 0.45;
     splashEl.classList.remove('go');
     void splashEl.offsetWidth;
     splashEl.classList.add('go');
     sfx.splash(); sfx.hit();
-    toast('💦 물벼락! 아저씨가 부른 쪽으로 가면 안 돼!  -22');
+    toast('💦 물벼락! 아저씨가 부른 쪽으로 가면 안 돼!  -' + dmg);
     fbubble(300, 400, '“일로 오라니까 ㅋㅋㅋ”', 2.4);
     // knock back away from the call zone
-    G.camX = clamp(G.camX + (G.camX >= 0.3 ? 0.18 : -0.18), 0.08, 0.92);
-    if (G.energy <= 0) finish(false);
+    G.camX = clamp(G.camX + (G.camX >= zx ? 0.18 : -0.18), 0.08, 0.92);
+    if (isDead()) finish(false);
   }
 
   function arriveHome(){
@@ -1042,7 +1221,13 @@
     sfx.arrive();
     setTimeout(() => sfx.coo(), 500);
     setTimeout(() => sfx.coo(), 1300);
-    say('집에 도착했다. <em>내 새끼 둘</em>이 기다리고 있다.', 3.0);
+    if (isEndless()){
+      addFull(15);
+      say('집에 도착했다. <em>내 새끼 둘</em>이 기다리고 있다.', 2.5);
+      toast('🏠 둥지에서 잠깐 회복! 배부름 +15', 2.0);
+    } else {
+      say('집에 도착했다. <em>내 새끼 둘</em>이 기다리고 있다.', 3.0);
+    }
     if (G.camX !== 0.5){ G.camX = clamp(G.camX, 0.42, 0.58); }
   }
 
@@ -1055,8 +1240,13 @@
     tryPickup();
   }
   function doFlap(){
-    if (G.state !== 'playing') return;
-    G.fly = Math.max(G.fly, 0.85);
+    if (G.state !== 'playing' || G.flapCd > 0) return;
+    const airborne = G.alt > 0.05 || G.fly > 0;
+    if (!airborne){
+      G.fly = FLY_T; G.flapCd = 0.35;
+    } else {
+      G.fly = Math.max(G.fly, 1.5); G.flapCd = 0.6;
+    }
     sfx.flap();
     if (G.ep === 4 && G.homeP < 1){
       G.homeP = Math.min(1, G.homeP + 0.04);
@@ -1064,14 +1254,15 @@
   }
 
   function tryPickup(){
+    if (altitudeHigh()) return;
     let best = null, bestD = 1e9;
     for (const it of items){
       if (!it.alive || it.state !== 'ground') continue;
-      const sx = 195 + (it.wx - G.camX) * K;
-      const sy = groundY(G.scene, it.depth);
-      const dx = Math.abs(sx - 195);
-      if (dx <= 72 && sy >= 590 && sy <= 815){
-        if (dx < bestD){ bestD = dx; best = it; }
+      if (it.z < -0.2 || it.z > 1.25) continue;
+      const dx = Math.abs(it.wx - G.camX);
+      if (dx <= 0.2){
+        const sc = dx * 2 + Math.abs(it.z - 0.4) * 0.25;
+        if (sc < bestD){ bestD = sc; best = it; }
       }
     }
     if (best) eatItem(best);
@@ -1079,8 +1270,9 @@
 
   function eatItem(it){
     const idx = items.indexOf(it);
-    const sx = 195 + (it.wx - G.camX) * K;
-    const sy = groundY(G.scene, it.depth);
+    const d = depthOf(it.z);
+    const sx = 195 + (it.wx - G.camX) * K * d;
+    const sy = G.horizon + (GROUND_BOTTOM - G.horizon) * d * liftK();
     if (it.kind === 'crumb'){
       G.fried++; addFull(7); sfx.eat();
       popup(sx, sy - 36, '+1 튀김', true);
@@ -1104,14 +1296,15 @@
     heldStick.classList.remove('on');
     chopBadge.classList.remove('on');
     const wx = clamp(G.camX, 0.12, 0.88);
-    const it = spawnItem('chopstick', wx, 0.84, { hint: true, hintText: '얼른 다시 물어!', rot: -22, ttl: 5.4 });
+    const it = spawnItem('chopstick', wx, 2.0, { hint: true, hintText: '얼른 다시 물어!', rot: -22, ttl: 5.4 });
     sfx.drop();
     return it;
   }
 
   /* ---------- 배우 업데이트 ---------- */
   function updateActors(dt){
-    for (const a of actors){
+    for (let i = actors.length - 1; i >= 0; i--){
+      const a = actors[i];
       if (a.cd > 0) a.cd -= dt;
       if (a.pause > 0){ a.pause -= dt; continue; }
       if (a.mode === 'approach'){
@@ -1120,7 +1313,19 @@
           const step = Math.sign(dx) * a.speed * dt;
           a.wx += Math.abs(step) > Math.abs(dx) ? dx : step;
         }
-        if (Math.abs(G.camX - a.wx) < (a.kind === 'student' ? 0.125 : 0.115) && G.fly <= 0 && a.cd <= 0){
+        a.z -= a.zspeed * dt;
+        if (a.z < -0.9){
+          if (isEndless()){
+            a.z = 6.8;
+            a.wx = clamp(G.camX + (Math.random() < 0.5 ? -0.38 : 0.38), 0.04, 0.96);
+            a.mode = 'approach'; a.cd = 0.5;
+          } else {
+            if (a.el.parentNode) a.el.parentNode.removeChild(a.el);
+            actors.splice(i, 1);
+          }
+          continue;
+        }
+        if (a.z <= 0.55 && a.z > -0.8 && Math.abs(G.camX - a.wx) < a.reach && !altitudeHigh() && a.cd <= 0){
           onCaught(a);
         }
       } else if (a.mode === 'retreat'){
@@ -1130,6 +1335,7 @@
           const step = Math.sign(dx) * a.speed * 2.4 * dt;
           a.wx += Math.abs(step) > Math.abs(dx) ? dx : step;
         }
+        a.z += a.zspeed * 1.7 * dt;
         if (a.timer <= 0){ a.mode = 'approach'; }
       }
     }
@@ -1137,17 +1343,17 @@
 
   function onCaught(a){
     if (a.kind === 'student'){
-      G.energy = Math.max(0, G.energy - 25);
+      const dmg = applyDamage(25);
       G.hits++;
       G.shake = 0.4;
       sfx.hit();
-      toast('💥 학다리에 걸렸다!  -25');
+      toast('💥 학다리에 걸렸다!  -' + dmg);
       fbubble(195, 500, '“얍!”', 1.3);
       const dir = (G.camX >= a.wx) ? 1 : -1;
       G.camX = clamp(G.camX + dir * 0.14, 0.08, 0.92);
-      a.mode = 'retreat'; a.retreatTo = clamp(a.wx - dir * 0.38, -0.15, 1.15); a.timer = 1.7; a.cd = 2.3;
+      a.mode = 'retreat'; a.retreatTo = clamp(a.wx - dir * 0.38, 0.02, 0.98); a.timer = 1.7; a.cd = 2.3;
     } else {
-      G.energy = Math.max(0, G.energy - 12);
+      const dmg = applyDamage(12);
       G.hits++;
       G.shake = 0.32;
       sfx.hit();
@@ -1157,14 +1363,14 @@
         say('앗! <em>젓가락을 놓쳤다.</em> 얼른 다시 물어!', 2.1);
         fbubble(195, 520, '“잡았다!”', 1.4);
       } else {
-        toast('😱 꼬마 손에 잡힐 뻔!  -12');
+        toast('😱 꼬마 손에 잡힐 뻔!  -' + dmg);
         fbubble(195, 520, '“앗, 놓쳤다!”', 1.3);
       }
       const dir = (G.camX >= a.wx) ? 1 : -1;
       G.camX = clamp(G.camX + dir * 0.08, 0.08, 0.92);
-      a.mode = 'retreat'; a.retreatTo = clamp(a.wx - dir * 0.4, -0.2, 1.2); a.timer = 1.5; a.cd = 2.1;
+      a.mode = 'retreat'; a.retreatTo = clamp(a.wx - dir * 0.4, 0.02, 0.98); a.timer = 1.5; a.cd = 2.1;
     }
-    if (G.energy <= 0) finish(false);
+    if (isDead()) finish(false);
   }
 
   /* =========================================================
@@ -1172,37 +1378,69 @@
      ========================================================= */
   function update(dt){
     G.t += dt;
-    const f = G.flags;
+    G.rt = G.t - G.roundT0;
 
-    // 에피소드 전환
+    // 에피소드 전환 (라운드 로컬 시간 기준)
     for (let i = 0; i < EPISODES.length; i++){
-      if (G.t >= EPISODES[i].s && G.t < EPISODES[i].e && G.ep !== i){
+      if (G.rt >= EPISODES[i].s && G.rt < EPISODES[i].e && G.ep !== i){
         enterEpisode(i);
         break;
       }
     }
+    if (isEndless() && G.rt >= DUR){ nextRound(); }
 
-    // 이동
+    // 무한 모드: 시간이 지나면 배고파진다 (배부름 감소)
+    if (isEndless()){
+      const decay = Math.min(2.6, 1.4 + 0.18 * diffLv());
+      addFull(-decay * dt);
+      if (G.fullness <= 25 && !G.hungryWarned){
+        G.hungryWarned = true;
+        toast('🫠 배고파… 뭐 좀 먹어야 해!', 1.8);
+      }
+      if (G.fullness > 35) G.hungryWarned = false;
+      if (G.fullness <= 0){ finish(false); return; }
+    }
+
+    // 날기 (푸드덕): fly = 남은 체공 시간, alt = 고도(0~1)
+    if (G.flapCd > 0) G.flapCd -= dt;
+    if (G.fly > 0) G.fly = Math.max(0, G.fly - dt);
+    const wantAlt = (G.fly > 0.42) ? 1 : 0;
+    if (G.alt < wantAlt) G.alt = Math.min(wantAlt, G.alt + dt * 3.6);
+    else if (G.alt > wantAlt) G.alt = Math.max(wantAlt, G.alt - dt * 3.2);
+
+    // 전진 속도: 걷기는 자동 전진, 나는 동안은 ▲▼로 앞뒤 조절
+    let vzTarget;
+    if (G.alt > 0.05){
+      vzTarget = 1.45 + (keys.up ? 0.9 : 0) - (keys.down ? 1.75 : 0);
+    } else {
+      vzTarget = 1.2 * (isEndless() ? Math.min(1.45, 1 + 0.05 * diffLv()) : 1);
+    }
+    G.vz += (vzTarget - G.vz) * Math.min(1, dt * 5);
+    G.dist += G.vz * dt;
+
+    // 걸음 콩콩 (전진 속도에 맞춰)
+    const bobRate = (5.2 + 7.5 * Math.min(2, Math.abs(G.vz) / 1.2)) * (altitudeHigh() ? 0.3 : 1);
+    G.walkPhase += dt * bobRate;
+
+    // 좌우 이동
     const mv = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    const latSpeed = (G.alt > 0.05) ? 0.85 : 0.62;
     G.moving += (Math.abs(mv) - G.moving) * Math.min(1, dt * 12);
     if (mv !== 0){
-      G.camX = clamp(G.camX + mv * 0.62 * dt, 0.08, 0.92);
-      G.walkPhase += dt * 14;
+      G.camX = clamp(G.camX + mv * latSpeed * dt, 0.08, 0.92);
     }
 
     // 타이머
-    G.fly = Math.max(0, G.fly - dt);
     G.peckT = Math.max(0, G.peckT - dt);
     G.peckCd = Math.max(0, G.peckCd - dt);
     G.shake = Math.max(0, G.shake - dt);
     G.splashCd = Math.max(0, G.splashCd - dt);
 
-    updateEpisode(dt);
-    updateActors(dt);
-
-    // 아이템 상태
+    // 세상 오브젝트가 플레이어의 전진만큼 다가온다
+    const adv = G.vz * dt;
     for (let i = items.length - 1; i >= 0; i--){
       const it = items[i];
+      it.z -= adv;
       if (it.state === 'falling'){
         it.fallT += dt;
         const dur = it.fast ? 0.55 : 0.85;
@@ -1213,22 +1451,39 @@
         it.ttl -= dt;
         if (it.ttl <= 0){ removeItemAt(i); continue; }
       }
+      if (it.z < -0.9){ removeItemAt(i); continue; }
     }
+    for (let i = markers.length - 1; i >= 0; i--){
+      const m = markers[i];
+      m.z -= adv;
+      if (m.z < -1.5){
+        if (m.el.parentNode) m.el.parentNode.removeChild(m.el);
+        markers.splice(i, 1);
+      }
+    }
+    for (const a of actors) a.z -= adv;
+
+    updateEpisode(dt);
+    if (G.state !== 'playing') return;
+    updateActors(dt);
+    if (G.state !== 'playing') return;
 
     // 캡션 / 토스트
     if (G.capUntil >= 0 && G.t > G.capUntil){ G.capUntil = -1; hideCaption(); }
     if (G.toastUntil >= 0 && G.t > G.toastUntil){ G.toastUntil = -1; toastEl.classList.remove('show'); }
 
-    // 마지막 5초 카운트다운 틱
-    const remain = Math.max(0, DUR - G.t);
-    const sec = Math.ceil(remain);
-    if (sec <= 5 && sec > 0 && sec !== G.tickSec){ G.tickSec = sec; sfx.tick(); }
-
-    if (G.t >= DUR){ finish(true); }
+    // 1분 이야기 모드: 마지막 5초 카운트다운 틱 (무한 모드에서는 끔)
+    if (!isEndless()){
+      const remain = Math.max(0, DUR - G.t);
+      const sec = Math.ceil(remain);
+      if (sec <= 5 && sec > 0 && sec !== G.tickSec){ G.tickSec = sec; sfx.tick(); }
+      if (G.t >= DUR){ finish(true); }
+    }
   }
 
   function render(dt){
-    // 타이틀 화면: 배경 천천히 숨쉬기
+    G.sceneT += dt;
+    // 배경: 전진 줌인 + 고도에 따른 내려다보기 (지평선 고정)
     if (G.state === 'title'){
       G.titleT += dt;
       const zoom = 1.08 + 0.03 * (0.5 + 0.5 * Math.sin(G.titleT * 0.45));
@@ -1236,46 +1491,60 @@
         b.style.transform = 'translateX(0px) scale(' + (i === 0 ? zoom : 1.08) + ')';
       });
     } else {
-      const par = -(G.camX - 0.5) * 34;
-      const sceneZoom = 1.08 + (G.ep === 4 ? G.homeP * 0.26 : 0);
-      bgEls.forEach((b, i) => {
-        b.style.transform = 'translateX(' + par.toFixed(2) + 'px) scale(' + sceneZoom.toFixed(3) + ')';
+      const epIdx = Math.max(0, G.ep);
+      const et = clamp(G.rt - EPISODES[epIdx].s, 0, 12);
+      const fwdZoom = 1.05 + 0.16 * (et / 12);
+      const homeZoom = (G.ep === 4 ? G.homeP * 0.2 : 0);
+      const trans = 0.16 * (1 - Math.min(1, G.sceneT / 0.9));
+      const flyZoom = 1 + G.alt * 0.26;
+      const zoom = (fwdZoom + homeZoom + trans) * flyZoom;
+      const par = -(G.camX - 0.5) * 30;
+      bgEls.forEach((b) => {
+        b.style.transform = 'translateX(' + par.toFixed(2) + 'px) scale(' + zoom.toFixed(3) + ')';
       });
     }
 
-    // 카메라 (걷기 헤드밥 + 쪼기 딥 + 날기 + 흔들림)
-    const mv = G.state === 'playing' ? G.moving : 0;
-    const bobY = Math.sin(G.walkPhase) * 3.2 * mv;
-    const bobX = Math.sin(G.walkPhase * 0.5) * 2.4 * mv;
-    const rot = Math.sin(G.walkPhase * 0.5) * 0.5 * mv;
+    // 카메라 (걸음 콩콩 + 쪼기 딥 + 날기 상승 + 흔들림)
+    const playing = G.state === 'playing';
+    const speedN = playing ? clamp(Math.abs(G.vz) / 1.2, 0.4, 2.0) : 0;
+    const bobAmt = playing ? speedN * (1 - G.alt * 0.82) : 0;
+    const bobY = Math.sin(G.walkPhase) * 3.8 * bobAmt;
+    const bobX = Math.sin(G.walkPhase * 0.5) * 2.6 * bobAmt;
+    const bank = playing ? ((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) : 0;
+    const rot = Math.sin(G.walkPhase * 0.5) * 0.55 * bobAmt + bank * 2.4 * G.alt;
     const peck = G.peckT > 0 ? Math.sin((1 - G.peckT / 0.28) * Math.PI) : 0;
-    const flyAmt = Math.min(1, G.fly / 0.22);
     const sh = G.shake > 0 ? G.shake / 0.45 : 0;
     const shx = sh > 0 ? (Math.random() - 0.5) * 14 * sh : 0;
     const shy = sh > 0 ? (Math.random() - 0.5) * 10 * sh : 0;
-    const camScale = 1 - flyAmt * 0.035;
+    const lift = G.alt;
     camera.style.transform =
-      'translate3d(' + (bobX + shx).toFixed(2) + 'px,' + (bobY - peck * 15 + flyAmt * 13 + shy).toFixed(2) + 'px,0) ' +
-      'rotate(' + (rot + (sh > 0 ? (Math.random() - 0.5) * 1.2 * sh : 0)).toFixed(3) + 'deg) scale(' + camScale.toFixed(4) + ')';
+      'translate3d(' + (bobX + shx - bank * 6 * lift).toFixed(2) + 'px,' + (bobY - peck * 15 + lift * 6 + shy).toFixed(2) + 'px,0) ' +
+      'rotate(' + (rot + (sh > 0 ? (Math.random() - 0.5) * 1.2 * sh : 0)).toFixed(3) + 'deg)';
 
-    // POV (부리)
-    pov.style.transform = 'translateY(' + (-bobY * 0.55).toFixed(2) + 'px)';
-    povInner.style.transform = 'translateY(' + (peck * 17).toFixed(2) + 'px) scale(' + (1 + peck * 0.2).toFixed(3) + ')';
-    pov.classList.toggle('flying', G.fly > 0);
+    // POV (부리 · 날개)
+    pov.style.transform = 'translateY(' + (-bobY * 0.55 + lift * 8).toFixed(2) + 'px)';
+    povInner.style.transform = 'translateY(' + (peck * 17 - lift * 6).toFixed(2) + 'px) scale(' + (1 + peck * 0.2).toFixed(3) + ')';
+    pov.classList.toggle('flying', G.alt > 0.05 || G.fly > 0);
+
+    const airborneNow = playing && (G.alt > 0.05 || G.fly > 0);
+    flyPad.classList.toggle('hide', !airborneNow);
+
+    const lf = liftK();
 
     // 아이템
     for (const it of items){
-      const sx = 195 + (it.wx - G.camX) * K;
-      const gy = groundY(G.scene, it.depth);
-      const sc = 0.72 + it.depth * 0.42;
-      const off = it.state === 'falling' ? Math.pow(1 - it.p, 2) * 290 : 0;
+      const d = depthOf(it.z);
+      const sx = 195 + (it.wx - G.camX) * K * d;
+      const gy = G.horizon + (GROUND_BOTTOM - G.horizon) * d * lf;
+      const sc = (0.24 + 0.96 * d) * (1 + G.alt * 0.22);
+      const off = it.state === 'falling' ? Math.pow(1 - it.p, 2) * 300 * (0.35 + 0.65 * d) : 0;
       const node = it.el;
-      if (sx < -150 || sx > 540){ node.style.display = 'none'; continue; }
+      if (it.z > 16 || it.z < -0.9 || sx < -200 || sx > 590){ node.style.display = 'none'; continue; }
       node.style.display = 'block';
       node.style.left = sx.toFixed(1) + 'px';
       node.style.bottom = (H - gy + off).toFixed(1) + 'px';
       node.style.width = (it.baseW * sc).toFixed(1) + 'px';
-      node.style.zIndex = String(20 + Math.round(it.depth * 100));
+      node.style.zIndex = String(20 + Math.round(d * 100));
       const p = it.state === 'falling' ? it.p : 1;
       it.sh.style.transform = 'translateX(-50%) translateY(' + off.toFixed(1) + 'px) scale(' + (0.5 + 0.5 * p).toFixed(3) + ')';
       it.sh.style.opacity = String(0.25 + 0.75 * p);
@@ -1284,33 +1553,49 @@
 
     // 마커(부름 구역)
     for (const m of markers){
-      const sx = 195 + (m.wx - G.camX) * K;
-      const gy = groundY(G.scene, m.depth);
+      const d = depthOf(m.z);
+      const sx = 195 + (m.wx - G.camX) * K * d;
+      const gy = G.horizon + (GROUND_BOTTOM - G.horizon) * d * lf;
+      const sc = (0.3 + 0.85 * d) * (1 + G.alt * 0.2);
       m.el.style.left = sx.toFixed(1) + 'px';
-      m.el.style.bottom = (H - gy - 30).toFixed(1) + 'px';
-      m.el.style.display = (sx < -130 || sx > 520) ? 'none' : 'block';
+      m.el.style.bottom = (H - gy - 26 * sc).toFixed(1) + 'px';
+      m.el.style.transform = 'translateX(-50%) scale(' + sc.toFixed(3) + ')';
+      m.el.style.display = (m.z > 14 || m.z < -1.2 || sx < -170 || sx > 560) ? 'none' : 'block';
     }
 
     // 배우
     for (const a of actors){
-      const sx = 195 + (a.wx - G.camX) * K;
-      const gy = groundY(G.scene, a.depth);
-      if (sx < -140 || sx > 530){ a.el.style.display = 'none'; continue; }
+      const d = depthOf(a.z);
+      const sx = 195 + (a.wx - G.camX) * K * d;
+      const gy = G.horizon + (GROUND_BOTTOM - G.horizon) * d * lf;
+      const sc = (0.24 + 0.96 * d) * (1 + G.alt * 0.22);
+      if (a.z > 16 || a.z < -0.9 || sx < -220 || sx > 610){ a.el.style.display = 'none'; continue; }
       a.el.style.display = 'block';
       a.el.style.left = sx.toFixed(1) + 'px';
       a.el.style.bottom = (H - gy).toFixed(1) + 'px';
-      a.el.style.zIndex = String(120 + Math.round(a.depth * 100));
+      a.el.style.width = (a.baseW * sc).toFixed(1) + 'px';
+      a.el.style.zIndex = String(120 + Math.round(d * 100));
     }
 
     // HUD
     if (G.state === 'playing' || G.state === 'ending'){
-      const remain = Math.max(0, DUR - G.t);
-      timeNum.textContent = String(Math.ceil(remain));
-      timerPill.classList.toggle('low', remain <= 10 && G.state === 'playing');
+      const endless = isEndless();
+      if (endless){
+        timeNum.textContent = String(Math.min(999, Math.floor(G.t)));
+        timerPill.classList.remove('low');
+        tlIn.style.width = Math.min(100, (G.rt / DUR) * 100).toFixed(2) + '%';
+        epChip.textContent = EP_NAMES[Math.max(0, G.ep)] + ' · ' + G.round + '바퀴';
+        roundPill.textContent = '🔁 ' + G.round + '바퀴';
+      } else {
+        const remain = Math.max(0, DUR - G.t);
+        timeNum.textContent = String(Math.ceil(remain));
+        timerPill.classList.toggle('low', remain <= 10 && G.state === 'playing');
+        tlIn.style.width = Math.min(100, (G.t / DUR) * 100).toFixed(2) + '%';
+      }
       const fp = Math.round(G.fullness);
       fillIn.style.width = fp + '%';
       fillPct.textContent = fp + '%';
-      tlIn.style.width = Math.min(100, (G.t / DUR) * 100).toFixed(2) + '%';
+      fillBox.classList.toggle('low', endless && fp <= 25 && G.state === 'playing');
       hbIn.style.width = (G.homeP * 100).toFixed(1) + '%';
     }
   }
@@ -1326,49 +1611,99 @@
     if (r.fullness >= 35) return '동네 공원 평화주의자';
     return '오늘도 굶주린 길거리 비둘기';
   }
+  function titleForEndless(r){
+    if (r.rounds >= 5) return '전설의 K-비둘기 생존왕';
+    if (r.rounds >= 3) return '온 동네 평정한 터줏대감 비둘기';
+    if (r.rounds >= 2) return '두 바퀴를 버틴 근성 비둘기';
+    if (r.seconds >= 45) return '한 바퀴를 눈앞에 둔 비둘기';
+    if (r.chopstick && r.seconds >= 30) return '젓가락 끝까지 문 아빠둘기';
+    if (r.fried + r.puffer >= 8) return '먹을 복 있는 동네 비둘기';
+    return '오늘도 배고픈 길거리 비둘기';
+  }
+  function rowsFor(r){
+    const out = [];
+    if (r.mode === 'endless'){
+      out.push({ ico:'♾️', label:'생존 시간', value: r.seconds + '초', tone:'gold' });
+      out.push({ ico:'🔁', label:'도달한 바퀴', value: r.rounds + '바퀴', tone:'gold' });
+      out.push({ ico:'🍗', label:'먹은 튀김 부스러기', value: r.fried + '개', tone:'gold' });
+      out.push({ ico:'🍿', label:'먹은 뻥튀기', value: r.puffer + '개', tone:'gold' });
+      out.push({ ico:'🥢', label:'나무젓가락', value: r.chopstick ? '끝까지 사수!' : '아쉽게 놓침…', tone: r.chopstick ? 'good' : 'bad' });
+      out.push({ ico:'💥', label:'맞은 횟수', value: r.hits + '번', tone:'' });
+    } else {
+      out.push({ ico:'🍗', label:'먹은 튀김 부스러기', value: r.fried + '개', tone:'gold' });
+      out.push({ ico:'🍿', label:'먹은 뻥튀기', value: r.puffer + '개', tone:'gold' });
+      out.push({ ico:'🥢', label:'나무젓가락', value: r.chopstick ? '끝까지 사수!' : '아쉽게 놓침…', tone: r.chopstick ? 'good' : 'bad' });
+      out.push({ ico:'💥', label:'맞은 횟수', value: r.hits + '번', tone:'' });
+      out.push({ ico:'⭐', label:'배부름', value: r.fullness + '%', tone:'' });
+      out.push({ ico:'🕊️', label:'생존 여부', value: r.cleared ? '1분 살아남았다!' : '기절했다…', tone: r.cleared ? 'good' : 'bad' });
+    }
+    return out;
+  }
   function readNum(key){ try { const v = parseInt(localStorage.getItem(key) || '0', 10); return isNaN(v) ? 0 : v; } catch(e){ return 0; } }
   function readBest(){ try { return JSON.parse(localStorage.getItem('pigeon_life_best') || 'null'); } catch(e){ return null; } }
+  function readEndlessBest(){ try { return JSON.parse(localStorage.getItem('pigeon_life_endless_best') || 'null'); } catch(e){ return null; } }
 
   function finish(cleared){
     if (G.state !== 'playing') return;
     G.state = 'ending';
+    const endless = isEndless();
     if (!cleared){ G.alive = false; }
-    G.cleared = !!cleared && G.alive;
+    G.cleared = endless ? false : (!!cleared && G.alive);
     const fullness = Math.round(G.fullness);
-    const score = G.fried * 10 + G.puffer * 15 + (G.chopstick ? 60 : 0) + (G.cleared ? 30 : 0) + Math.round(fullness * 0.4);
-    const r = { cleared: G.cleared, fried: G.fried, puffer: G.puffer, chopstick: G.chopstick, hits: G.hits, fullness, score };
-    r.title = titleFor(r);
-
-    // localStorage 개별 키 저장
-    let best = readBest();
-    if (!best || r.score > (best.score || 0)){
-      best = { score: r.score, title: r.title, fried: r.fried, puffer: r.puffer, chopstick: r.chopstick, date: new Date().toISOString().slice(0, 10) };
-      try { localStorage.setItem('pigeon_life_best', JSON.stringify(best)); } catch(e){}
+    const r = {
+      mode: G.mode, cleared: G.cleared,
+      fried: G.fried, puffer: G.puffer, chopstick: G.chopstick, hits: G.hits, fullness,
+      seconds: Math.floor(G.t), rounds: G.round, score: 0, clears: 0, stickCount: 0, bestRounds: 0
+    };
+    let best;
+    if (!endless){
+      r.score = G.fried * 10 + G.puffer * 15 + (G.chopstick ? 60 : 0) + (r.cleared ? 30 : 0) + Math.round(fullness * 0.4);
+      r.title = titleFor(r);
+      best = readBest();
+      if (!best || r.score > (best.score || 0)){
+        best = { score: r.score, title: r.title, fried: r.fried, puffer: r.puffer, chopstick: r.chopstick, date: new Date().toISOString().slice(0, 10) };
+        try { localStorage.setItem('pigeon_life_best', JSON.stringify(best)); } catch(e){}
+      }
+      let clears = readNum('pigeon_life_clears');
+      if (r.cleared){ clears++; try { localStorage.setItem('pigeon_life_clears', String(clears)); } catch(e){} }
+      let stick = readNum('pigeon_life_chopstick');
+      if (r.cleared && r.chopstick){ stick++; try { localStorage.setItem('pigeon_life_chopstick', String(stick)); } catch(e){} }
+      r.clears = clears; r.stickCount = stick;
+    } else {
+      r.title = titleForEndless(r);
+      best = readEndlessBest();
+      if (!best || r.seconds > (best.seconds || 0) || (r.seconds === (best.seconds || 0) && r.rounds > (best.rounds || 0))){
+        best = { seconds: r.seconds, rounds: r.rounds, fried: r.fried, puffer: r.puffer, chopstick: r.chopstick, title: r.title, date: new Date().toISOString().slice(0, 10) };
+        try { localStorage.setItem('pigeon_life_endless_best', JSON.stringify(best)); } catch(e){}
+      }
+      let bestRounds = readNum('pigeon_life_endless_rounds');
+      if (r.rounds > bestRounds){ bestRounds = r.rounds; try { localStorage.setItem('pigeon_life_endless_rounds', String(bestRounds)); } catch(e){} }
+      r.bestRounds = bestRounds;
     }
-    let clears = readNum('pigeon_life_clears');
-    if (r.cleared){ clears++; try { localStorage.setItem('pigeon_life_clears', String(clears)); } catch(e){} }
-    let stick = readNum('pigeon_life_chopstick');
-    if (r.cleared && r.chopstick){ stick++; try { localStorage.setItem('pigeon_life_chopstick', String(stick)); } catch(e){} }
-    r.best = best; r.clears = clears; r.stickCount = stick;
+    r.best = best;
     G.result = r;
 
-    keys.left = false; keys.right = false;
+    keys.left = false; keys.right = false; keys.up = false; keys.down = false;
     hideCaption();
     toastEl.classList.remove('show');
     pads.classList.add('hide');
+    flyPad.classList.add('hide');
+    timerPill.classList.remove('low');
+    fillBox.classList.remove('low');
 
     // 일기장 DOM
+    endKicker.textContent = endless ? '한국에서 1분 살기 · ♾️ 무한 모드' : '한국에서 1분 살기 · 1화 비둘기';
+    endDate.textContent = endless ? '2015년 늦가을 · 끝없는 하루' : '2015년 늦가을 · 서울 어딘가';
     endStamp.textContent = r.cleared ? '생존' : '기절';
     endStamp.className = 'd-stamp ' + (r.cleared ? 'ok' : 'no');
-    endRows.innerHTML =
-      '<li><span>🍗 먹은 튀김 부스러기</span><b class="gold">' + r.fried + '개</b></li>' +
-      '<li><span>🍿 먹은 뻥튀기</span><b class="gold">' + r.puffer + '개</b></li>' +
-      '<li><span>🥢 나무젓가락</span><b class="' + (r.chopstick ? 'good' : 'bad') + '">' + (r.chopstick ? '끝까지 사수!' : '아쉽게 놓침…') + '</b></li>' +
-      '<li><span>💥 맞은 횟수</span><b>' + r.hits + '번</b></li>' +
-      '<li><span>⭐ 배부름</span><b>' + r.fullness + '%</b></li>' +
-      '<li><span>🕊️ 생존 여부</span><b class="' + (r.cleared ? 'good' : 'bad') + '">' + (r.cleared ? '1분 살아남았다!' : '기절했다…') + '</b></li>';
+    const rows = rowsFor(r);
+    endRows.innerHTML = rows.map(function(row){
+      return '<li><span>' + row.ico + ' ' + row.label + '</span><b class="' + row.tone + '">' + row.value + '</b></li>';
+    }).join('');
     endTitle.textContent = r.title;
-    endBest.textContent = '이번 점수 ' + r.score + '점 · 최고 ' + best.score + '점\n1분 생존 ' + clears + '번 · 젓가락 사수 ' + stick + '번';
+    endBest.textContent = endless
+      ? ('이번 ' + r.seconds + '초 · ' + r.rounds + '바퀴 · 최고 ' + (best.seconds || 0) + '초 · ' + Math.max(r.bestRounds, best.rounds || 0) + '바퀴')
+      : ('이번 점수 ' + r.score + '점 · 최고 ' + best.score + '점\n1분 생존 ' + r.clears + '번 · 젓가락 사수 ' + r.stickCount + '번');
     endBest.style.whiteSpace = 'pre-line';
 
     endEl.classList.remove('hidden');
@@ -1433,11 +1768,11 @@
 
     x.textAlign = 'center';
     x.fillStyle = '#8a7457'; x.font = font(800, 25, "Pretendard, 'Apple SD Gothic Neo', sans-serif");
-    x.fillText('한국에서 1분 살기 · 1화 비둘기', 390, 156);
+    x.fillText(r.mode === 'endless' ? '한국에서 1분 살기 · 무한 모드' : '한국에서 1분 살기 · 1화 비둘기', 390, 156);
     x.fillStyle = '#241a12'; x.font = font(400, 68, "Gaegu, 'Apple SD Gothic Neo', sans-serif");
     x.fillText('비둘기 일기장', 384, 240);
     x.fillStyle = '#8a7457'; x.font = font(700, 25, "Pretendard, 'Apple SD Gothic Neo', sans-serif");
-    x.fillText('2015년 늦가을 · 서울 어딘가', 390, 288);
+    x.fillText(r.mode === 'endless' ? '2015년 늦가을 · 끝없는 하루' : '2015년 늦가을 · 서울 어딘가', 390, 288);
 
     // 도장
     x.save();
@@ -1455,22 +1790,16 @@
     x.beginPath(); x.moveTo(92, 322); x.lineTo(688, 322); x.stroke(); x.setLineDash([]);
 
     // 성적 줄
-    const rows = [
-      ['먹은 튀김 부스러기', r.fried + '개', '#b06a12'],
-      ['먹은 뻥튀기', r.puffer + '개', '#b06a12'],
-      ['나무젓가락', r.chopstick ? '끝까지 사수!' : '아쉽게 놓침…', r.chopstick ? '#2f7a48' : '#b8382c'],
-      ['맞은 횟수', r.hits + '번', '#241a12'],
-      ['배부름', r.fullness + '%', '#241a12'],
-      ['생존 여부', r.cleared ? '1분 살아남았다!' : '기절했다…', r.cleared ? '#2f7a48' : '#b8382c']
-    ];
+    const rows = rowsFor(r);
+    const toneColor = { gold:'#b06a12', good:'#2f7a48', bad:'#b8382c', '':'#241a12' };
     let yy = 384;
     rows.forEach(function(row){
       x.textAlign = 'left';
       x.fillStyle = '#5b4a38'; x.font = font(700, 29, "Pretendard, 'Apple SD Gothic Neo', sans-serif");
-      x.fillText(row[0], 104, yy);
+      x.fillText(row.label, 104, yy);
       x.textAlign = 'right';
-      x.fillStyle = row[2]; x.font = font(800, 30, "Pretendard, 'Apple SD Gothic Neo', sans-serif");
-      x.fillText(row[1], 676, yy);
+      x.fillStyle = toneColor[row.tone] || '#241a12'; x.font = font(800, 30, "Pretendard, 'Apple SD Gothic Neo', sans-serif");
+      x.fillText(row.value, 676, yy);
       yy += 58;
     });
 
@@ -1487,8 +1816,13 @@
 
     // 최고 기록 / 생존 / 사수
     x.fillStyle = '#8a7457'; x.font = font(700, 23, "Pretendard, 'Apple SD Gothic Neo', sans-serif");
-    x.fillText('이번 점수 ' + r.score + '점 · 최고 ' + r.best.score + '점', 390, 936);
-    x.fillText('1분 생존 ' + r.clears + '번 · 젓가락 사수 ' + r.stickCount + '번', 390, 972);
+    if (r.mode === 'endless'){
+      x.fillText('이번 ' + r.seconds + '초 · 최고 ' + (r.best.seconds || 0) + '초', 390, 936);
+      x.fillText(r.rounds + '바퀴 도달 · 최고 ' + Math.max(r.bestRounds || 0, r.best.rounds || 0) + '바퀴', 390, 972);
+    } else {
+      x.fillText('이번 점수 ' + r.score + '점 · 최고 ' + r.best.score + '점', 390, 936);
+      x.fillText('1분 생존 ' + r.clears + '번 · 젓가락 사수 ' + r.stickCount + '번', 390, 972);
+    }
 
     // 바깥 푸터
     x.fillStyle = 'rgba(255,240,220,.95)'; x.font = font(800, 23, "Pretendard, 'Apple SD Gothic Neo', sans-serif");
@@ -1549,6 +1883,8 @@
   bindHold($('#btnR'), function(){ keys.right = true; }, function(){ keys.right = false; });
   bindHold($('#btnPeck'), function(){ doPeck(); });
   bindHold($('#btnFlap'), function(){ doFlap(); });
+  bindHold($('#btnFwd'), function(){ keys.up = true; }, function(){ keys.up = false; });
+  bindHold($('#btnBack'), function(){ keys.down = true; }, function(){ keys.down = false; });
 
   // 화면 탭 → 쪼기 (컨트롤/오버레이 제외)
   camera.addEventListener('pointerdown', function(e){
@@ -1563,13 +1899,17 @@
     if (e.repeat) return;
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A'){ keys.left = true; }
     else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D'){ keys.right = true; }
+    else if (e.key === 'w' || e.key === 'W'){ keys.up = true; }
+    else if (e.key === 's' || e.key === 'S'){ keys.down = true; }
     else if (e.key === ' ' || e.key === 'z' || e.key === 'Z' || e.key === 'ArrowDown'){ doPeck(); e.preventDefault(); }
     else if (e.key === 'ArrowUp' || e.key === 'x' || e.key === 'X'){ doFlap(); e.preventDefault(); }
-    else if (e.key === 'Enter' && G.state === 'title'){ startGame(); }
+    else if (e.key === 'Enter' && G.state === 'title'){ startGame(selectedMode); }
   });
   window.addEventListener('keyup', function(e){
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A'){ keys.left = false; }
     else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D'){ keys.right = false; }
+    else if (e.key === 'w' || e.key === 'W'){ keys.up = false; }
+    else if (e.key === 's' || e.key === 'S'){ keys.down = false; }
   });
 
   soundBtn.addEventListener('click', function(e){
@@ -1580,22 +1920,46 @@
     if (!G.muted) sfx.peck();
   });
 
-  $('#startBtn').addEventListener('click', function(){ startGame(); });
-  $('#againBtn').addEventListener('click', function(){ startGame(); });
+  // 모드 선택 (📖 1분 이야기 / ♾️ 무한 모드)
+  let selectedMode = 'episode';
+  function setSelectedMode(m){
+    selectedMode = (m === 'endless') ? 'endless' : 'episode';
+    modeCards.forEach(function(c){
+      const on = c.getAttribute('data-mode') === selectedMode;
+      c.classList.toggle('selected', on);
+      c.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    startBtn.textContent = selectedMode === 'endless' ? '♾️ 무한 도전 시작!' : '🐦 1분 시작하기';
+  }
+  modeCards.forEach(function(c){
+    c.addEventListener('click', function(){ setSelectedMode(c.getAttribute('data-mode')); });
+  });
+
+  startBtn.addEventListener('click', function(){ startGame(selectedMode); });
+  $('#againBtn').addEventListener('click', function(){ startGame(G.mode); });
   $('#saveBtn').addEventListener('click', function(){ saveDiary(); });
 
   // 시작 화면 최고 기록
   function refreshStartBest(){
+    const epEl = $('#recEp');
     const best = readBest();
     if (best && best.score != null){
       const clears = readNum('pigeon_life_clears');
-      const stick = readNum('pigeon_life_chopstick');
-      $('#startBest').textContent = '🏆 최고 ' + best.score + '점 · ' + (best.title || '') + '  |  1분 생존 ' + clears + '번 · 젓가락 사수 ' + stick + '번';
+      epEl.innerHTML = '<b>최고 ' + best.score + '점</b>1분 생존 ' + clears + '번';
     } else {
-      $('#startBest').textContent = '아직 기록이 없어요. 첫 번째 비둘기가 되어 보세요!';
+      epEl.innerHTML = '<b>아직 기록 없음</b>첫 비둘기가 되어 보세요';
+    }
+    const enEl = $('#recEndless');
+    const eb = readEndlessBest();
+    if (eb && eb.seconds != null){
+      const br = Math.max(readNum('pigeon_life_endless_rounds'), eb.rounds || 1);
+      enEl.innerHTML = '<b>최고 ' + eb.seconds + '초</b>최다 ' + br + '바퀴 도달';
+    } else {
+      enEl.innerHTML = '<b>아직 기록 없음</b>끝까지 살아남아 보세요';
     }
   }
   refreshStartBest();
+  setSelectedMode('episode');
 
   /* =========================================================
      메인 루프
@@ -1618,12 +1982,20 @@
     state: G,
     items: items,
     actors: actors,
-    start: startGame,
+    markers: markers,
+    keys: keys,
+    start: function(mode){ startGame(mode || selectedMode); },
+    selectMode: setSelectedMode,
     peck: doPeck,
     flap: doFlap,
-    setKeys: function(l, r){ keys.left = !!l; keys.right = !!r; },
+    setKeys: function(l, r, u, d){ keys.left = !!l; keys.right = !!r; keys.up = !!u; keys.down = !!d; },
     finish: finish,
-    diaryDataURL: function(){ try { return drawDiaryCanvas(G.result || { cleared:false, fried:0, puffer:0, chopstick:false, hits:0, fullness:0, score:0, title:'—', best:{score:0}, clears:0, stickCount:0 }).toDataURL('image/png'); } catch(e){ return 'ERR:' + e.message; } }
+    diaryDataURL: function(){
+      try {
+        const stub = { mode:'episode', cleared:false, fried:0, puffer:0, chopstick:false, hits:0, fullness:0, seconds:0, rounds:1, score:0, title:'—', best:{ score:0, seconds:0, rounds:0 }, clears:0, stickCount:0, bestRounds:0 };
+        return drawDiaryCanvas(G.result || stub).toDataURL('image/png');
+      } catch(e){ return 'ERR:' + e.message; }
+    }
   };
 })();
 </script>
