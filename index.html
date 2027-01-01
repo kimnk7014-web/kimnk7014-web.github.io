@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- 스튜디오 이름·소개는 여기와 아래 <header>·hero 문구만 바꾸면 됩니다. -->
 <title>나경 게임 스튜디오</title>
-<meta name="description" content="한입 크기 게임을 굽는 작은 스튜디오, 나경 게임 스튜디오. 비둘기 광장 살아남기·비둘기 복복복·비둘기 간택하기와 함께 놀아 보세요.">
+<meta name="description" content="한입 크기 게임을 굽는 작은 스튜디오, 나경 게임 스튜디오. 비둘기 광장 살아남기·비둘기 복복복·비둘기 간택하기·한국에서 1분 살기: 비둘기와 함께 놀아 보세요.">
 <meta name="theme-color" content="#fffaf0">
 <meta property="og:title" content="나경 게임 스튜디오">
-<meta property="og:description" content="한입 크기 게임을 굽는 작은 스튜디오. 🕊️ 비둘기 광장 살아남기, 🕊️ 비둘기 복복복, 🕊️ 비둘기 간택하기 플레이 가능!">
+<meta property="og:description" content="한입 크기 게임을 굽는 작은 스튜디오. 🕊️ 비둘기 광장 살아남기, 🕊️ 비둘기 복복복, 🕊️ 비둘기 간택하기, 🐦 한국에서 1분 살기: 비둘기 플레이 가능!">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕊️</text></svg>">
 <style>
@@ -647,6 +647,21 @@
   .art-boss .sp-boss-run { font-size: 34px; left: 46%; bottom: 7%; z-index: 2; }
   .art-boss .sp-boss-phone { font-size: 22px; left: 57%; bottom: 28%; z-index: 2; }
 
+  /* ---------- Game 5 art: 한국에서 1분 살기 — 비둘기 (1인칭 POV) ---------- */
+  .game-art.art-pigeonlife { background:#2a1d16; }
+  .art-pigeonlife .pl-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 64%; transform:scale(1.05); }
+  .art-pigeonlife::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(12,8,6,.5) 0%, rgba(12,8,6,0) 36%, rgba(12,8,6,.08) 62%, rgba(12,8,6,.66) 100%); }
+  .art-pigeonlife .art-label { z-index:4; }
+  .art-pigeonlife .pl-crumb { position:absolute; width:72px; left:13%; bottom:11%; transform:rotate(-8deg); z-index:1; filter:drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+  .art-pigeonlife .pl-beak { position:absolute; width:88px; left:50%; bottom:-6px; transform:translateX(-50%); z-index:2; filter:drop-shadow(0 -2px 4px rgba(0,0,0,.5)); }
+  .art-pigeonlife .pl-cap {
+    position:absolute; left:50%; top:23%; transform:translateX(-50%); z-index:3;
+    background:rgba(14,10,8,.68); color:#fff; border:1px solid rgba(255,255,255,.18);
+    border-radius:12px; padding:5px 11px; font-size:11.5px; font-weight:800;
+    white-space:nowrap; letter-spacing:-.02em; box-shadow:0 2px 8px rgba(0,0,0,.35);
+  }
+  .art-pigeonlife .pl-cap em { font-style:normal; color:#ffd35c; }
+
   /* ---------- Game 2 art: pigeon petting (blue park sky / bench) ---------- */
   .game-art.art-pigeonpet {
     background: linear-gradient(180deg, #9fd4f2 0%, #d3ecf8 55%, #f5efe0 100%);
@@ -1112,6 +1127,31 @@
               <span class="tag">#비둘기</span>
               <span class="tag">#간택하기</span>
               <span class="tag">#공원산책</span>
+            </div>
+            <span class="game-cta">지금 플레이하기 <span class="arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <a class="game-card" href="./pigeon-life/?v=1">
+          <div class="game-art art-pigeonlife" aria-hidden="true">
+            <img class="pl-bg" src="./pigeon-life/scene1-pojangmacha.jpg" alt="" draggable="false">
+            <img class="pl-crumb" src="./pigeon-life/crumb.webp" alt="" draggable="false">
+            <img class="pl-beak" src="./pigeon-life/beak.webp" alt="" draggable="false">
+            <span class="pl-cap">교복 입은 애가 갑자기 <em>학처럼</em> 섰다</span>
+            <span class="art-label">🐦 2015 늦가을 · 1인칭 비둘기</span>
+          </div>
+          <div class="game-body">
+            <div class="game-meta">
+              <span class="pill pill-live">▶ 플레이 가능</span>
+              <span class="pill">60초 1인칭 생존</span>
+            </div>
+            <h3>🐦 한국에서 1분 살기 : 비둘기</h3>
+            <p>2015년 늦가을 거리, 비둘기 눈높이에서 60초를 살아남아라! 교복 입은 학·세차 아저씨의 함정·뻥튀기, 그리고 끝까지 지켜 집에 가져가야 할 나무젓가락까지.</p>
+            <div class="tags">
+              <span class="tag">#비둘기</span>
+              <span class="tag">#1인칭</span>
+              <span class="tag">#60초생존</span>
+              <span class="tag">#나무젓가락</span>
             </div>
             <span class="game-cta">지금 플레이하기 <span class="arrow" aria-hidden="true">→</span></span>
           </div>
