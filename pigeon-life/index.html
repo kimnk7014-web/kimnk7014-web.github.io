@@ -631,7 +631,7 @@
           <span class="mc-name">1분 이야기<small>(60초)</small></span>
           <span class="mc-desc">에피소드 1화 · 60초 안에 집까지</span>
         </span>
-        <span class="mc-rec" id="recEp"><b>아직 기록 없음</b>첫 비둘기가 되어 보세요</span>
+        <span class="mc-rec" id="recEp"><b>아직 기록 없음</b>첫 도전!</span>
       </button>
       <button class="mode-card" data-mode="endless" role="radio" aria-checked="false">
         <span class="mc-ico">♾️</span>
@@ -639,7 +639,7 @@
           <span class="mc-name">무한 모드</span>
           <span class="mc-desc">시간 제한 없음 · 배부름 0이면 기절</span>
         </span>
-        <span class="mc-rec" id="recEndless"><b>아직 기록 없음</b>끝까지 살아남아 보세요</span>
+        <span class="mc-rec" id="recEndless"><b>아직 기록 없음</b>끝까지 살아남기</span>
       </button>
     </div>
     <button id="startBtn" class="s-btn">🐦 1분 시작하기</button>
@@ -1474,10 +1474,10 @@
 
     // 1분 이야기 모드: 마지막 5초 카운트다운 틱 (무한 모드에서는 끔)
     if (!isEndless()){
-      const remain = Math.max(0, DUR - G.t);
+      const remain = Math.max(0, DUR - G.rt);
       const sec = Math.ceil(remain);
       if (sec <= 5 && sec > 0 && sec !== G.tickSec){ G.tickSec = sec; sfx.tick(); }
-      if (G.t >= DUR){ finish(true); }
+      if (G.rt >= DUR){ finish(true); }
     }
   }
 
@@ -1587,10 +1587,10 @@
         epChip.textContent = EP_NAMES[Math.max(0, G.ep)] + ' · ' + G.round + '바퀴';
         roundPill.textContent = '🔁 ' + G.round + '바퀴';
       } else {
-        const remain = Math.max(0, DUR - G.t);
+        const remain = Math.max(0, DUR - G.rt);
         timeNum.textContent = String(Math.ceil(remain));
         timerPill.classList.toggle('low', remain <= 10 && G.state === 'playing');
-        tlIn.style.width = Math.min(100, (G.t / DUR) * 100).toFixed(2) + '%';
+        tlIn.style.width = Math.min(100, (G.rt / DUR) * 100).toFixed(2) + '%';
       }
       const fp = Math.round(G.fullness);
       fillIn.style.width = fp + '%';
@@ -1947,7 +1947,7 @@
       const clears = readNum('pigeon_life_clears');
       epEl.innerHTML = '<b>최고 ' + best.score + '점</b>1분 생존 ' + clears + '번';
     } else {
-      epEl.innerHTML = '<b>아직 기록 없음</b>첫 비둘기가 되어 보세요';
+      epEl.innerHTML = '<b>아직 기록 없음</b>첫 도전!';
     }
     const enEl = $('#recEndless');
     const eb = readEndlessBest();
@@ -1955,7 +1955,7 @@
       const br = Math.max(readNum('pigeon_life_endless_rounds'), eb.rounds || 1);
       enEl.innerHTML = '<b>최고 ' + eb.seconds + '초</b>최다 ' + br + '바퀴 도달';
     } else {
-      enEl.innerHTML = '<b>아직 기록 없음</b>끝까지 살아남아 보세요';
+      enEl.innerHTML = '<b>아직 기록 없음</b>끝까지 살아남기';
     }
   }
   refreshStartBest();
