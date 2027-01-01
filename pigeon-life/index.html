@@ -113,7 +113,7 @@
   }
   @keyframes zonePulse{ from{ filter: brightness(.95);} to{ filter: brightness(1.25);} }
   .zone .ztag{
-    position:absolute; left:50%; top: calc(100% + 4px); transform: translateX(-50%);
+    position:absolute; left:50%; bottom: calc(100% + 4px); transform: translateX(-50%);
     white-space:nowrap; background:#ffd35c; color:#33240f; font:800 12px/1 var(--f-read);
     border:2px solid #241a12; border-radius:99px; padding:5px 10px; box-shadow:0 2px 0 rgba(0,0,0,.35);
   }
@@ -174,11 +174,11 @@
   }
   #heldStick.on{ opacity:1; }
   .wing{
-    position:absolute; width:300px; bottom:46px; opacity:0; transition: opacity .14s ease;
+    position:absolute; width:272px; bottom:112px; opacity:0; transition: opacity .14s ease;
     filter: drop-shadow(0 8px 8px rgba(0,0,0,.4));
   }
-  #wingL{ left:-128px; transform-origin: 80% 80%; }
-  #wingR{ right:-128px; transform-origin: 20% 80%; transform: scaleX(-1); }
+  #wingL{ left:-112px; transform-origin: 80% 80%; }
+  #wingR{ right:-112px; transform-origin: 20% 80%; transform: scaleX(-1); }
   #pov.flying .wing{ opacity:1; animation: flapA .15s ease-in-out infinite alternate; }
   #pov.flying #wingR{ animation-name: flapB; }
   @keyframes flapA{ from{ transform: rotate(-24deg) translateY(8px);} to{ transform: rotate(15deg) translateY(-18px);} }
@@ -741,7 +741,7 @@
     opt = opt || {};
     const def = ITEM_DEF[kind];
     const node = el('div', 'item ' + kind + (opt.hint ? ' hint' : ''));
-    if (opt.hint) node.appendChild(el('b', 'tag', opt.hintText || '쪼기로 물어라!'));
+    if (opt.hint && opt.hintText !== false) node.appendChild(el('b', 'tag', opt.hintText || '쪼기로 물어라!'));
     const sh = el('i', 'sh');
     const img = document.createElement('img');
     img.src = def.src; img.alt = ''; img.draggable = false;
@@ -946,7 +946,7 @@
       if (G.t >= f.e2zone && !f.zone){
         f.zone = true;
         addZone(0.3, 0.8, '👋 이리 와~');
-        spawnItem('crumb', 0.3, 0.78, { rot: 8, hint: true, hintText: '미끼?!' });
+        spawnItem('crumb', 0.3, 0.78, { rot: 8, hint: true, hintText: false });
         fbubble(86, 322, '“야, 이리 와봐 ㅎㅎ”', 7.4);
         say("근데 '일로 오란다'고 진짜 가는 비둘기는 없다.", 4.6);
         sfx.tick();
