@@ -161,12 +161,14 @@
   #pov{ position:absolute; inset:0; z-index:9; pointer-events:none; overflow:hidden; }
   #povInner{ position:absolute; inset:0; transform-origin: 50% 100%; will-change: transform; }
   #beak{
-    position:absolute; left:50%; bottom:-14px; width:162px; transform: translateX(-50%);
+    position:absolute; left:50%; bottom:-8px; width:214px; transform: translateX(-50%);
     filter: drop-shadow(0 -3px 7px rgba(0,0,0,.45));
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 74%, rgba(0,0,0,.55) 90%, rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 74%, rgba(0,0,0,.55) 90%, rgba(0,0,0,0) 100%);
     pointer-events:none;
   }
   #heldStick{
-    position:absolute; left:50%; bottom:128px; width:172px; transform: translateX(-26%) rotate(-15deg);
+    position:absolute; left:50%; bottom:150px; width:184px; transform: translateX(-26%) rotate(-15deg);
     opacity:0; transition: opacity .16s ease;
     filter: drop-shadow(0 5px 5px rgba(0,0,0,.5));
   }
@@ -314,7 +316,7 @@
   }
   #caption .cap-in em{ font-style: normal; color:#ffe066; }
   #caption .cap-in .l2{ display:block; font-size:15px; font-weight:700; opacity:.96; margin-top:2px; }
-  #caption .cap-in.pop{ animation: capPop .28s cubic-bezier(.2,1.3,.4,1); }
+  #caption .cap-in.cpop{ animation: capPop .28s cubic-bezier(.2,1.3,.4,1); }
   @keyframes capPop{ from{ transform: scale(.9); opacity:.2;} to{ transform: scale(1); opacity:1;} }
 
   /* toast */
@@ -792,7 +794,7 @@
     node.style.width = width + 'px';
     const a = {
       kind, el: node, width, depth: kind === 'student' ? 0.86 : 0.9,
-      wx: kind === 'student' ? 1.1 : (G.camX > 0.5 ? -0.02 : 1.02),
+      wx: kind === 'student' ? (G.camX > 0.5 ? 1.12 : -0.12) : (G.camX > 0.5 ? 1.32 : -0.32),
       speed: kind === 'student' ? 0.115 : 0.15,
       mode: 'approach', timer: 0, retreatTo: 0, cd: 0, pause: kind === 'kid' ? 0.35 : 0
     };
@@ -811,9 +813,9 @@
   function say(html, dur){
     capText.innerHTML = html;
     capEl.classList.remove('off');
-    capText.classList.remove('pop');
+    capText.classList.remove('cpop');
     void capText.offsetWidth;
-    capText.classList.add('pop');
+    capText.classList.add('cpop');
     G.capUntil = G.t + (dur || 3.2);
   }
   function hideCaption(){ capEl.classList.add('off'); }
@@ -1293,7 +1295,7 @@
     for (const a of actors){
       const sx = 195 + (a.wx - G.camX) * K;
       const gy = groundY(G.scene, a.depth);
-      if (sx < -230 || sx > 620){ a.el.style.display = 'none'; continue; }
+      if (sx < -140 || sx > 530){ a.el.style.display = 'none'; continue; }
       a.el.style.display = 'block';
       a.el.style.left = sx.toFixed(1) + 'px';
       a.el.style.bottom = (H - gy).toFixed(1) + 'px';
@@ -1615,7 +1617,8 @@
     peck: doPeck,
     flap: doFlap,
     setKeys: function(l, r){ keys.left = !!l; keys.right = !!r; },
-    finish: finish
+    finish: finish,
+    diaryDataURL: function(){ try { return drawDiaryCanvas(G.result || { cleared:false, fried:0, puffer:0, chopstick:false, hits:0, fullness:0, score:0, title:'—', best:{score:0}, clears:0, stickCount:0 }).toDataURL('image/png'); } catch(e){ return 'ERR:' + e.message; } }
   };
 })();
 </script>
